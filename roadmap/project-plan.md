@@ -1,8 +1,22 @@
 # Project Plan (2 người, 4 tuần)
 
-Đọc file này trước. Task theo tuần ở [ROADMAP.md](../ROADMAP.md), chi tiết kỹ thuật ở [system-architecture.md](system-architecture.md).
+Chưa quen thuật ngữ thì đọc [glossary.md](glossary.md) trước. Paper và phần inference: [references.md](references.md).
+
+Task theo tuần ở [roadmap](README.md), chi tiết kỹ thuật ở [system-architecture.md](system-architecture.md).
 
 ## 1. Dự án này làm gì
+
+### Câu chuyện (tình huống minh họa, không phải chuyện có thật)
+
+Một team ads vừa train model dự đoán CTR mới. Offline, nó đoán đúng hơn model cũ. Họ A/B test: một nửa user dùng model mới, một nửa dùng model cũ. Sau hai tuần, nhóm model mới có doanh thu cao hơn 5%. Cả phòng đồng ý ship.
+
+Một tháng sau khi ship cho 100% user, doanh thu không tăng mà giảm.
+
+Không ai tính sai. Lỗi nằm ở cách test: mỗi advertiser chỉ có một ví, và hai nhóm tiêu chung ví đó. Nhóm model mới giành được nhiều tiền hơn từ nhóm cũ, nên trông thắng. Khi cả sàn dùng model mới thì không còn nhóm nào để giành nữa.
+
+Câu hỏi của dự án bắt đầu từ đây: **cách test nào đã báo trước được chuyện này, và ở mức ngân sách nào thì cách test cũ bắt đầu nói dối?**
+
+### Giải thích
 
 Trên các nền tảng quảng cáo, mỗi advertiser có một ngân sách ngày. Khi công ty A/B test một thuật toán mới, nhóm Treatment và nhóm Control **tiêu chung một ví**. Nhóm này tiêu nhiều hơn thì nhóm kia còn ít hơn. Kết quả A/B test vì vậy có thể sai, đôi khi sai cả dấu.
 
@@ -32,9 +46,10 @@ Bản thử này dùng first-price pacing equilibrium, 100 advertiser, 50.000 au
 | :--- | :--- | :--- |
 | **Simulator (CLI)** | Người clone repo | Chạy thí nghiệm theo `config.yaml`, `make reproduce` sinh lại số trong report |
 | **Technical report** | Recruiter, người làm experimentation | Vì sao từng thiết kế đúng hay sai, kèm biểu đồ có error bars |
+| **Experiment service** | Người dùng API, nhà tuyển dụng SWE | Gửi config, chạy thí nghiệm qua hàng đợi, lấy kết quả |
 | **Web demo một trang** | Người lướt 60 giây | Chọn mức ngân sách và thiết kế, thấy đáp án thật, số đo được, và quyết định ship đúng hay sai |
 
-Web demo là trang tĩnh (GitHub Pages), đọc file JSON kết quả đã tính sẵn, không có backend, không chạy simulator trong trình duyệt. Phần giao diện có thể viết bằng AI. Simulator và estimators thì người phụ trách phải tự giải thích được từng dòng.
+Web demo là trang tĩnh (GitHub Pages), đọc file JSON kết quả đã tính sẵn, nên chạy được cả khi service tắt và không chạy simulator trong trình duyệt. Simulator và estimators thì người phụ trách phải tự giải thích được từng dòng.
 
 ## 4. Trạng thái hiện tại
 
@@ -49,6 +64,7 @@ Web demo là trang tĩnh (GitHub Pages), đọc file JSON kết quả đã tính
 | :--- | :--- |
 | Metric chính là **revenue per auction**, clicks là phụ | Lift đều cho mọi advertiser thì clicks gần như không bias, revenue mới lộ |
 | Treatment đổi CTR **khác nhau theo advertiser** (đều trong -10% đến +20%, trung bình +5%) | Giống một ranking model mới: người thắng auction thay đổi |
+| **Treatment cuối cùng là model CTR mới** (matrix factorization so với CTR trung bình); lift giả định chỉ để kiểm tra pipeline | Model đổi người thắng thật, lift không do mình đặt |
 | Mô phỏng **7 ngày pre-period + 14 ngày thí nghiệm**, ngân sách reset mỗi ngày, 100.000 auction mỗi ngày | Switchback cần nhiều block, CUPED cần pre-period |
 | Budget-Split chia **user thành 2 bucket**, chia ngân sách theo tỉ lệ bucket, random bucket nhận treatment | Theo Liu et al. |
 | Cluster randomize theo **segment của advertiser**, market có tham số `leak` cho cạnh tranh chéo segment | Segment càng tách biệt thì thiết kế này càng đúng |
@@ -58,14 +74,16 @@ Web demo là trang tĩnh (GitHub Pages), đọc file JSON kết quả đã tính
 
 ## 6. Phân công
 
-- **DS:** dữ liệu vào và phân tích ra (market, traffic, router, writer, estimators, report, web demo).
-- **CM (CS + Math):** lõi đấu giá (simulator, auction, pacing, runner, CI, lý thuyết).
+- **DS:** dữ liệu vào và phân tích ra (market, traffic, router, writer, model CTR, estimators, report, web demo).
+- **CM (CS + Math), hướng SWE:** lõi đấu giá (simulator, auction, pacing, runner, CI) và experiment service (backend).
+
+Mỗi người có một phần để kể riêng: DS kể thiết kế thí nghiệm và thống kê, CM kể simulator hiệu năng cao và hệ thống chạy job.
 
 Mỗi người review PR của người kia, và phải giải thích được phần của nhau khi phỏng vấn.
 
 ## 7. Roadmap
 
-Task, branch, mốc hằng tuần, thứ tự cắt và hướng dẫn đọc paper: [ROADMAP.md](../ROADMAP.md).
+Task, branch, mốc hằng tuần, thứ tự cắt và hướng dẫn đọc paper: [roadmap](README.md).
 
 ## 8. Cách làm việc
 

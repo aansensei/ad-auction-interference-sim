@@ -1,6 +1,6 @@
 # Reference
 
-Background material the project builds on. Nothing here is imported by code.
+Background material the project builds on. Nothing here is imported by code. For what each paper says in plain language (Vietnamese), see [../roadmap/references.md](../roadmap/references.md). Which pages each person should read, with short explanations and a first task, is in [reading-guide-ds.md](reading-guide-ds.md) and [reading-guide-cs-math.md](reading-guide-cs-math.md).
 
 ## Anchor papers
 

@@ -6,6 +6,14 @@ This project simulates an ad auction market, computes the true effect of a new r
 
 > **Status: design stage.** The simulator is not written yet. The only runnable code is a small feasibility check, `scripts/toy_check.py`, and its tests.
 
+## A story (illustrative, not a real case)
+
+A team trains a better click model. In the A/B test, the new model earns 5% more, so they ship it. A month later, revenue is down.
+
+Nothing was computed wrong. Both halves of the test were spending the same advertiser budgets, so the new model looked good by taking money from the old one. Once everyone used it, there was nobody left to take from.
+
+This project asks which experiment design would have warned them.
+
 ## Early signal
 
 From the toy check (first-price pacing equilibrium, 100 advertisers, 50,000 auctions, 3 seeds, no confidence intervals). Numbers are revenue lift of treatment over control.
@@ -34,29 +42,35 @@ flowchart LR
     ana --> out["Report and static demo"]
 ```
 
-Full diagrams: [docs/system-architecture.md](docs/system-architecture.md).
+Full diagrams: [roadmap/system-architecture.md](roadmap/system-architecture.md).
 
 ## Planned deliverables
 
 - A reproducible simulator driven by `config.yaml`.
 - A technical report explaining why each design works or fails.
+- An experiment service (FastAPI, Postgres job queue, workers) that runs simulations on request.
 - A one-page static demo: pick a budget level and a design, compare the truth with what the experiment reports.
 
 ## Start here
 
-- [ROADMAP.md](ROADMAP.md): setup, reading list, weekly tasks and branches (Vietnamese).
-- [docs/project-plan.md](docs/project-plan.md): what, why and who does what (Vietnamese).
-- [docs/system-architecture.md](docs/system-architecture.md): market model, experiment designs, data contracts (Vietnamese).
+- [roadmap/README.md](roadmap/README.md): setup, goals, weekly tasks and branches (Vietnamese). **Read this first.**
+- [roadmap/glossary.md](roadmap/glossary.md): every term explained with one worked example (Vietnamese).
+- [roadmap/references.md](roadmap/references.md): what each paper contributes and how inference is done (Vietnamese).
+- [roadmap/project-plan.md](roadmap/project-plan.md): what, why and who does what (Vietnamese).
+- [roadmap/system-architecture.md](roadmap/system-architecture.md): market model, experiment designs, data contracts (Vietnamese).
 - [reference/README.md](reference/README.md): the papers this builds on.
 
 ## Layout
 
 | Path | Purpose |
 | :--- | :--- |
+| `roadmap/` | Plan, architecture, glossary, task list for both people |
+| `reference/` | Papers and per-role reading guides |
 | `configs/` | Experiment scenarios |
 | `engine/` | Simulator, traffic, treatment router, metrics writer, runner |
 | `algorithms/` | Market generator, auction, pacing |
 | `analytics/` | Ground truth, estimators, inference, plots |
+| `service/` | Experiment service: API and worker (planned) |
 | `scripts/` | Feasibility check and utilities |
 | `tests/` | Unit and integration tests |
 | `report/` | Technical report |

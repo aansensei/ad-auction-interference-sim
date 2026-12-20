@@ -25,7 +25,7 @@ flowchart TD
         traffic --> router
         router --> core["engine/simulator.py<br/>vòng lặp đấu giá"]
         runner -. "budget sau calibration" .-> core
-        core <--> pacing["algorithms/pacing.py<br/>PID, Dual Mirror Descent"]
+        core <--> pacing["algorithms/pacing.py<br/>PID (Dual Mirror Descent: stretch)"]
         core <--> auction["algorithms/auction.py<br/>first-price, reserve"]
         core --> writer["engine/writer.py"]
     end
@@ -78,6 +78,25 @@ Budget-Split cắt đường này bằng cách cho mỗi arm một ví riêng.
 
 Trước vòng chính, runner chạy một lần không giới hạn ngân sách (calibration) để suy ra budget của từng advertiser.
 
+### 2.4 Experiment service (sau Mốc 2)
+
+```mermaid
+flowchart LR
+    client["Client hoặc web"] -- "POST /runs" --> api["service/api<br/>FastAPI"]
+    api --> db[("Postgres<br/>runs, jobs, results")]
+    worker["service/worker"] -- "nhận job" --> db
+    worker --> sim["run_experiment(cfg)"]
+    sim --> worker
+    worker -- "ghi kết quả" --> db
+    client -- "GET /runs/id" --> api
+```
+
+- Run chạy lâu nên `POST /runs` trả `run_id` ngay, trạng thái là `queued`, `running`, `done`, `failed`.
+- Worker nhận job bằng `SELECT ... FOR UPDATE SKIP LOCKED`, không cần thêm message broker. Job quá hạn heartbeat được nhận lại, tối đa 3 lần.
+- Khóa cache là hash của config đã chuẩn hóa (gồm `master_seed`) và phiên bản code.
+- `POST` cần API key đọc từ biến môi trường, giới hạn `auctions_per_day`, số seed và số run đang chạy.
+- Service chỉ gọi `run_experiment(cfg)`, không chứa logic mô phỏng.
+
 ## 3. Mô hình thị trường
 
 - User và advertiser có embedding hạng thấp. CTR nền lấy từ $U V^T$, đưa về miền xác suất (trung bình khoảng 0,05).
@@ -85,6 +104,21 @@ Trước vòng chính, runner chạy một lần không giới hạn ngân sách
 - `value` là giá trị mỗi click. Giá thầu mỗi impression: $b_a = \mu_a \cdot \text{value}_a \cdot p_{u,a}$ với $\mu_a \in (0, 1]$ là pacing multiplier.
 - First-price: người thắng trả giá thầu của mình, trừ ví ngay khi hiển thị. Thầu dưới `reserve_price` bị loại.
 - **Treatment:** CTR của advertiser $a$ nhân $(1 + \text{lift}_a)$, với $\text{lift}_a$ đều trong $[-0{,}10;\ 0{,}20]$, cố định cho mỗi market.
+
+### 3.1 Model CTR làm thuật toán mới (sau Mốc 2)
+
+Simulator tách hai đại lượng: `true_ctr` (chỉ thị trường biết, dùng để rút click) và `pred_ctr` (sàn dự đoán, dùng để đặt giá và chọn người thắng).
+
+| Arm | Model | Học từ đâu |
+| :--- | :--- | :--- |
+| Control | CTR trung bình mỗi advertiser, có làm trơn | Click log pre-period |
+| Treatment | Logistic matrix factorization | Cùng click log đó |
+
+- Ở chế độ này treatment **không đổi `true_ctr`**. Lift chỉ đến từ việc chọn người thắng khác đi.
+- Pre-period có một phần nhỏ auction chọn advertiser ngẫu nhiên, để log không chỉ chứa người đã thắng.
+- Model đóng băng trong thời gian thí nghiệm, không train lại.
+- Vì giá thầu phụ thuộc `pred_ctr`, model đoán cao sẽ làm revenue tăng giả. Luôn báo cáo kèm calibration và giá trị advertiser nhận được (value x click).
+- Chế độ `synthetic_lift` giữ lại để kiểm tra pipeline, vì lift của nó biết trước. Ở chế độ này `pred_ctr` bằng `true_ctr` đã nhân `(1 + lift)` cho advertiser ở treatment, và click rút từ chính giá trị đó.
 
 ## 4. Thiết kế thí nghiệm
 
@@ -172,6 +206,8 @@ MetricsWriter(path).add(columns: dict[str, ndarray]); .close()
 # CM
 run_auction(bids, reserve) -> (winner_idx, price)
 Pacer.update(spend, elapsed_fraction) -> multiplier
+# DS (model CTR), simulator gọi
+predict_ctr(user_ids, adv_ids, arm) -> pred_ctr
 simulate(cfg, market, arrivals, assignment, budgets, rng, writer) -> None
 calibrate_budgets(cfg, market, arrivals, rng) -> budget float64[A]
 ```
@@ -187,4 +223,4 @@ calibrate_budgets(cfg, market, arrivals, rng) -> budget float64[A]
 
 ## 7. Hiệu năng
 
-Chưa đo. Batch đầy đủ khoảng 1.200 lần chạy (8 chế độ, 3 mức ngân sách, 50 seed), mỗi lần 2,1 triệu auction. Tuần 2 đo thời gian một lần chạy rồi quyết định có cần Numba hay giảm kích thước.
+Batch đầy đủ khoảng 1.200 lần chạy (8 chế độ, 3 mức ngân sách, 50 seed), mỗi lần 2,1 triệu auction. Một vòng lặp auction tối giản (100 advertiser, chọn người thắng bằng numpy) đo được khoảng 2 micro giây mỗi auction, tức vài giây cho một lần chạy. Đây chỉ là cận dưới, vì simulator thật còn có ví, segment, ghi bảng và hai arm. Tuần 2 đo lại trên simulator thật rồi mới quyết định có cần Numba hay giảm kích thước.
