@@ -1,192 +1,190 @@
-# System Architecture: Ad-Auction & Network Interference Simulator
+# System Architecture
 
-> **Tài liệu thiết kế hệ thống (System Design Doc)**  
-> **Mục tiêu:** Định nghĩa rõ luồng dữ liệu, ranh giới giữa các module (*Contract-First*), cấu trúc lưu trữ và chiến lược tối ưu hiệu năng để 2 thành viên (**DS** và **CS + Math**) có thể phát triển song song và tích hợp liền mạch.
+Thiết kế kỹ thuật. Mục tiêu, phân công và roadmap nằm ở [project-plan.md](project-plan.md). Đây là thiết kế dự kiến, phần code chưa được viết.
 
----
+## 1. Nguyên tắc
 
-## 1. Triết lý thiết kế (Architectural Principles)
+- **Hai tầng tách nhau:** simulator ghi Parquet, analytics chỉ đọc từ `data/`, không import code simulator.
+- **Một process cho vòng lặp lõi:** ngân sách khiến các auction phụ thuộc tuần tự, không gọi RPC trên từng auction.
+- **Tái lập:** mọi RNG tách từ `master_seed` bằng `numpy.random.SeedSequence.spawn`, không phụ thuộc thứ tự worker.
 
-1. **Contract-First & Decoupled Pipeline:** Hệ thống được tách làm 2 giai đoạn độc lập giao tiếp qua tầng lưu trữ **Partitioned Parquet**:
-   * **Online / Simulation Tier (cả 2 người, xem [project-plan.md](project-plan.md)):** Sinh dữ liệu, chạy đấu giá, điều tiết ngân sách và ghi log theo batch.
-   * **Offline / Analytics Tier (DS):** Đọc log trực tiếp từ đĩa bằng DuckDB/Polars (out-of-core), tính toán các estimator nhân quả và vẽ biểu đồ.
-2. **In-Process Execution cho vòng lặp lõi:** Để đạt thông lượng hàng trăm nghìn đến $10^6$ phiên đấu giá/giây, Simulation Engine và các thuật toán Bidding/Pacing chạy trong **cùng một process** (tránh chi phí serialize/network của RPC trên từng phiên đấu giá).
-3. **Deterministic Replay (Tái lập tuyệt đối):** Mọi nguồn sinh số ngẫu nhiên (Traffic, SVD noise, Click realization, Bandits) đều phải nhận nhánh seed độc lập từ một `master_seed` duy nhất. Cùng 1 file `config.yaml` phải xuất ra kết quả giống hệt nhau trên mọi máy.
+## 2. Sơ đồ kiến trúc
 
----
+### 2.1 Toàn hệ thống
 
-## 2. Sơ đồ kiến trúc tổng thể (High-Level Architecture)
+Màu xanh là phần của DS, màu cam là phần của CM.
 
-```text
-                       ┌──────────────────────────┐
-                       │       config.yaml        │
-                       │ (Market, Auction, Exp)   │
-                       └────────────┬─────────────┘
-                                    │
-                                    ▼
-┌───────────────────────────────────────────────────────────────────────────┐
-│                    MONTE CARLO RUNNER (CLI / Concurrency)                 │
-│                 (Chạy song song 50–100 seeds trên đa nhân CPU)            │
-└───────────────────────────────────┬───────────────────────────────────────┘
-                                    │ (Mỗi worker chạy 1 seed độc lập)
-                                    ▼
-┌───────────────────────────────────────────────────────────────────────────┐
-│                         SIMULATION ENGINE (DS + CS&M)                     │
-│                                                                           │
-│  ┌────────────────────┐      ┌──────────────────────┐                     │
-│  │  Market Generator  │      │   Traffic Generator  │                     │
-│  │ (SVD: R = U V^T+e) │      │ (Non-homog. Poisson) │                     │
-│  └─────────┬──────────┘      └──────────┬───────────┘                     │
-│            │ (Embeddings & Clusters)    │ (Event: timestamp, user_id)     │
-│            └──────────────┬─────────────┘                                 │
-│                           ▼                                               │
-│                ┌─────────────────────┐                                    │
-│                │  Treatment Router   │◄── Naive / Cluster / Switchback    │
-│                │ (Gán treatment_arm) │    / Budget-Split                  │
-│                └──────────┬──────────┘                                    │
-│                           ▼                                               │
-│                ┌─────────────────────┐                                    │
-│                │ Synthetic CTR Lift  │◄── Treatment: CTR x 1.05           │
-│                │ (hệ số cố định)     │                                    │
-│                └──────────┬──────────┘                                    │
-│                           ▼                                               │
-│  ┌─────────────────────────────────────────────────────────────────────┐  │
-│  │                AUCTION & OPTIMIZATION LAYER (CS + Math)             │  │
-│  │  1. Pacing (PID / Dual Mirror) ──► 2. Bid Shading (UCB, optional)   │  │
-│  │  3. Clearing (FPA / GSP + Reserve)                                  │  │
-│  └────────────────────────┬────────────────────────────────────────────┘  │
-│                           ▼                                               │
-│                ┌─────────────────────┐                                    │
-│                │ Batch Parquet Writer│ (Buffer 100k rows -> Flush to disk)│
-│                └──────────┬──────────┘                                    │
-└───────────────────────────┼───────────────────────────────────────────────┘
-                            │
-                            ▼
-┌───────────────────────────────────────────────────────────────────────────┐
-│                   COLUMNAR STORAGE (CS 544 — Parquet)                     │
-│                 data/exp_id={exp}/seed={s}/part-0.parquet                 │
-└───────────────────────────┬───────────────────────────────────────────────┘
-                            │ (Zero-copy / Out-of-core Scan)
-                            ▼
-┌───────────────────────────────────────────────────────────────────────────┐
-│           CAUSAL INFERENCE & ANALYTICS SUITE (DS — Econometrics)          │
-│                                                                           │
-│  ┌────────────────┐  ┌─────────────────────┐  ┌────────────────────────┐  │
-│  │ DuckDB / Polars│─►│ Sanity & GroundTruth│─►│ Estimators & Inference │  │
-│  │  Aggregations  │  │ - SRM Check (Chi2)  │  │ - 4 Designs + CUPED    │  │
-│  │                │  │ - True ATE (100% T) │  │ - Block Bootstrap / CI │  │
-│  └────────────────┘  └─────────────────────┘  └───────────┬────────────┘  │
-└───────────────────────────────────────────────────────────┼───────────────┘
-                                                            ▼
-                                            ┌───────────────────────────────┐
-                                            │  Technical Report & Figures   │
-                                            │  (Quarto / Markdown + Plots)  │
-                                            └───────────────────────────────┘
+```mermaid
+flowchart TD
+    cfg["config.yaml"] --> runner["engine/runner.py<br/>chạy nhiều seed"]
+
+    subgraph sim["Tầng mô phỏng"]
+        runner --> market["algorithms/market.py<br/>embedding, segment, value, lift"]
+        runner --> traffic["engine/traffic.py<br/>arrivals theo giờ"]
+        market --> router["engine/router.py<br/>gán arm và ví theo thiết kế"]
+        traffic --> router
+        router --> core["engine/simulator.py<br/>vòng lặp đấu giá"]
+        runner -. "budget sau calibration" .-> core
+        core <--> pacing["algorithms/pacing.py<br/>PID, Dual Mirror Descent"]
+        core <--> auction["algorithms/auction.py<br/>first-price, reserve"]
+        core --> writer["engine/writer.py"]
+    end
+
+    writer --> data[("data/<br/>metrics.parquet")]
+
+    subgraph ana["Tầng phân tích"]
+        data --> truth["Ground truth<br/>global T so với global C"]
+        data --> est["4 estimators<br/>CI, bootstrap, CUPED"]
+        truth --> decide["Tỉ lệ quyết định ship sai"]
+        est --> decide
+    end
+
+    decide --> report["report/<br/>Technical report"]
+    decide --> web["web/<br/>Demo tĩnh một trang"]
+
+    classDef ds fill:#dbeafe,stroke:#1d4ed8,color:#111
+    classDef cm fill:#ffedd5,stroke:#c2410c,color:#111
+    class market,traffic,router,writer,truth,est,decide,report,web ds
+    class runner,core,pacing,auction cm
 ```
 
----
+### 2.2 Vòng đời một auction
 
-## 3. Vòng đời của một phiên đấu giá (Single-Auction Lifecycle)
+```mermaid
+flowchart TD
+    a["User đến lúc t"] --> b["Lấy danh sách advertiser dự auction<br/>segment của user, cộng leak"]
+    b --> c["CTR từ embedding<br/>nhân 1 + lift nếu advertiser đang ở treatment"]
+    c --> d["Giá thầu = mu x value x CTR"]
+    d --> e{"Ví còn tiền và<br/>thầu từ reserve trở lên?"}
+    e -- "không ai" --> g["Không có người thắng"]
+    e -- "có" --> f["Người thầu cao nhất thắng<br/>trả đúng giá thầu"]
+    f --> h["Trừ ví, rút thăm click"]
+    h --> i["Pacing cập nhật mu"]
+    g --> j["Cộng dồn vào metrics"]
+    i --> j
+```
 
-Tại mỗi sự kiện người dùng truy cập ở thời điểm $t \in [0, 86400]$:
+### 2.3 Vì sao bias xảy ra
 
-1. **Event Arrival:** Traffic Generator sinh ra `(timestamp, user_id)` theo tiến trình Poisson không đồng nhất (ban ngày lưu lượng cao, ban đêm thấp).
-2. **Treatment Routing:** Treatment Router xác định `treatment_arm` $\in \{0, 1\}$ dựa trên chế độ thí nghiệm đang chạy:
-   * `naive_user`: Hash theo `user_id`.
-   * `cluster`: Tra cứu theo `user_cluster` hoặc cụm nhà quảng cáo.
-   * `switchback`: Xác định theo khung giờ $\lfloor t / T \rfloor$ với $T \in \{1\text{h}, 4\text{h}, 12\text{h}\}$.
-   * `budget_split`: Chia đôi ngân sách $B_i$ của từng nhà quảng cáo thành $B_i^{(0)} = 0.5 B_i$ và $B_i^{(1)} = 0.5 B_i$ hoạt động trên 2 ví độc lập.
-3. **CTR Computation:**
-   * Lấy embedding của User và Advertiser, tính CTR nền $p_{u,a}$ từ ma trận hạng thấp $R = U V^T$.
-   * Nếu `treatment_arm = 1` thì $p_{u,a} \leftarrow \min(1, (1 + \text{lift}) \cdot p_{u,a})$ với lift cố định (mặc định $0.05$). Đây là `true_ctr`, đồng thời là tín hiệu nhà quảng cáo dùng để đặt giá.
-4. **Bidding, Pacing & Shading:**
-   * Mỗi nhà quảng cáo $a$ còn ngân sách ($B_a(t) > 0$) tính giá trị kỳ vọng $v_{u,a} = \text{value}_a \cdot p_{u,a}$.
-   * Áp dụng hệ số điều tiết ngân sách $\mu_a(t)$ (từ PID hoặc Dual Mirror Descent) và hệ số hạ giá thầu $\alpha_{u,a}$ (từ UCB, tùy chọn, chỉ với First-Price Auction) để tạo ra giá thầu cuối cùng $b_{u,a}$.
-5. **Auction Clearing:**
-   * Lọc các giá thầu vượt qua giá sàn (*Reserve Price*).
-   * Xác định người thắng `winner_id` và giá thực trả `clearing_price` (FPA: trả đúng $b_{(1)}$; GSP: trả $b_{(2)}$).
-6. **Outcome Realization & State Update:**
-   * Rút thăm hành vi click thực tế `clicked` $\sim \text{Bernoulli}(\text{true\_ctr}_{u,a})$.
-   * Trừ ngân sách `remaining_budget` của `winner_id`, cập nhật trạng thái cho thuật toán Pacing và UCB.
-7. **Buffered Logging:** Đẩy bản ghi vào bộ đệm RAM; khi đủ kích thước batch (ví dụ: $100{,}000$ dòng), ghi nén xuống file Parquet.
+```mermaid
+flowchart LR
+    t["Auction của Treatment<br/>CTR cao hơn, thầu cao hơn"] --> w[("Ví chung của advertiser")]
+    c["Auction của Control"] --> w
+    w --> x["Treatment tiêu nhiều hơn,<br/>Control còn ít tiền hơn"]
+    x --> y["Chênh lệch đo được<br/>không phải lift thật"]
+```
 
----
+Budget-Split cắt đường này bằng cách cho mỗi arm một ví riêng.
 
-## 4. Hợp đồng Dữ liệu (Data Contracts)
+Trước vòng chính, runner chạy một lần không giới hạn ngân sách (calibration) để suy ra budget của từng advertiser.
 
-### 4.1. Input Contract (`config.yaml`)
-Mọi kịch bản thực nghiệm đều được điều khiển bằng file YAML chuẩn hóa, không hardcode tham số trong code:
+## 3. Mô hình thị trường
+
+- User và advertiser có embedding hạng thấp. CTR nền lấy từ $U V^T$, đưa về miền xác suất (trung bình khoảng 0,05).
+- Mỗi advertiser thuộc một segment. User có segment nhà. Advertiser dự auction của segment mình, và với xác suất `leak` dự auction của segment khác.
+- `value` là giá trị mỗi click. Giá thầu mỗi impression: $b_a = \mu_a \cdot \text{value}_a \cdot p_{u,a}$ với $\mu_a \in (0, 1]$ là pacing multiplier.
+- First-price: người thắng trả giá thầu của mình, trừ ví ngay khi hiển thị. Thầu dưới `reserve_price` bị loại.
+- **Treatment:** CTR của advertiser $a$ nhân $(1 + \text{lift}_a)$, với $\text{lift}_a$ đều trong $[-0{,}10;\ 0{,}20]$, cố định cho mỗi market.
+
+## 4. Thiết kế thí nghiệm
+
+| `design` | Đơn vị randomize | Cách áp treatment |
+| :--- | :--- | :--- |
+| `global_control`, `global_treatment` | cả thị trường | Ground truth |
+| `naive_user` | user | Arm theo hash của user, hai arm chung ví |
+| `cluster` | segment của advertiser | Advertiser thuộc segment treatment dùng CTR treatment trong mọi auction |
+| `switchback` | (ngày, khung giờ) | Cả thị trường đổi arm theo khung `T`, gán ngẫu nhiên |
+| `budget_split` | bucket user | 2 bucket, mỗi advertiser 2 ví chia theo tỉ lệ traffic của bucket, random bucket nhận treatment |
+
+Estimand là lift tương đối của revenue per auction: global treatment so với global control trên cùng market và cùng arrivals.
+
+**Quyết định sai:** dấu của quyết định ship theo thí nghiệm (CI nằm hoàn toàn trên 0 thì ship) khác với dấu của lift thật.
+
+## 5. Contract
+
+### 5.1 `config.yaml`
 
 ```yaml
 experiment:
-  exp_id: "budget_split_tight_fpa"
-  design: "budget_split"        # naive_user | cluster | switchback | budget_split | global_control | global_treatment
-  switchback_window_sec: 14400  # Dùng cho switchback (4h)
-  num_seeds: 50                 # Monte Carlo seeds, seed s chạy từ 1 đến num_seeds
+  design: budget_split          # global_control | global_treatment | naive_user | cluster | switchback | budget_split
+  switchback_window_sec: 14400
+  master_seed: 42
+  num_seeds: 50
 
 market:
   num_users: 50000
   num_advertisers: 200
-  latent_dim: 16                # Hạng k của ma trận SVD (U V^T)
-  num_clusters: 10              # Số cụm cạnh tranh
-  budget_regime: "tight"        # loose | medium | tight
-  total_auctions_per_day: 1000000
+  latent_dim: 16
+  num_segments: 20
+  leak: 0.1
+  lift_low: -0.10
+  lift_high: 0.20
+
+traffic:
+  auctions_per_day: 100000
+  pre_days: 7
+  experiment_days: 14
 
 auction:
-  mechanism: "first_price"      # first_price | gsp
-  reserve_price: 0.05
-  pacing_algo: "dual_mirror"    # none | pid | dual_mirror
-  bid_shading: "none"           # none | ucb (tùy chọn, chỉ dùng với first_price)
-
-ctr:
-  treatment_lift: 0.05          # Treatment nhân true_ctr với (1 + lift)
+  mechanism: first_price
+  reserve_price: 0.0
+  pacing: pid                   # none | pid | dual_mirror
+  budget_ratio: 0.4             # loose 2.0 | medium 1.0 | tight 0.4, nhân với chi tiêu không giới hạn
 
 output:
-  base_dir: "data/"
-  batch_size: 100000
-  compression: "snappy"
+  base_dir: data/
+  raw_log: false
 ```
 
-### 4.2. Output Storage Contract (`auction_logs.parquet`)
-Dữ liệu được phân vùng theo cấu trúc Hive-style để DuckDB/Polars chỉ đọc đúng phần cần thiết (*Partition Pruning*):
+### 5.2 Output `metrics.parquet`
 
-```text
-data/
-└── exp_id=budget_split_tight_fpa/
-    ├── seed=1/
-    │   └── part-0.parquet
-    ├── seed=2/
-    │   └── part-0.parquet
-    └── ...
+Một dòng cho mỗi tổ hợp khóa, đã cộng dồn, đủ cho mọi estimator mà không phải lưu hàng tỉ auction.
+
+Đường dẫn: `data/design={design}/budget={ratio}/seed={s}/metrics.parquet`
+
+| Cột | Kiểu | Ý nghĩa |
+| :--- | :--- | :--- |
+| `day` | int16 | Âm là pre-period, từ 0 là thí nghiệm |
+| `hour` | int8 | 0 đến 23 |
+| `arm` | int8 | Arm của auction. Với `cluster` là arm của advertiser thắng |
+| `user_bucket` | int16 | hash(user) mod 100 |
+| `adv_segment` | int16 | Segment của advertiser thắng, -1 nếu không ai thắng |
+| `auctions` | int64 | Số auction |
+| `revenue` | float64 | Tổng tiền trả |
+| `clicks` | int64 | Tổng click |
+
+`raw_log: true` ghi thêm log từng auction cho một seed để debug.
+
+### 5.3 Chữ ký hàm
+
+```python
+# DS
+generate_market(cfg, rng) -> Market
+#   Market: U, V, user_segment, adv_segment, value, lift
+
+generate_arrivals(cfg, rng) -> (day int16[N], timestamp int32[N], user_id int32[N])
+
+assign(cfg, arrivals, market, rng) -> Assignment
+#   auction_arm int8[N], adv_arm int8[A] (chỉ cluster), wallet int8[N] (chỉ budget_split)
+
+MetricsWriter(path).add(columns: dict[str, ndarray]); .close()
+
+# CM
+run_auction(bids, reserve) -> (winner_idx, price)
+Pacer.update(spend, elapsed_fraction) -> multiplier
+simulate(cfg, market, arrivals, assignment, budgets, rng, writer) -> None
+calibrate_budgets(cfg, market, arrivals, rng) -> budget float64[A]
 ```
 
-**Schema cố định (11 cột, tối ưu kiểu dữ liệu nhỏ nhất có thể):**
-* `timestamp` (`int64`), `auction_id` (`int64`)
-* `user_id` (`int32`), `user_cluster` (`int16`), `treatment_arm` (`int8`)
-* `winner_id` (`int32`), `winning_bid` (`float32`), `clearing_price` (`float32`)
-* `true_ctr` (`float32`), `clicked` (`int8`), `remaining_budget` (`float32`)
+## 6. Kiểm thử
 
----
+- `test_deterministic_replay`: cùng seed hai lần, so **nội dung** bảng (không hash byte file).
+- `test_auction_math`: giá thanh toán, reserve, hòa.
+- `test_budget_conservation`: không ví nào tiêu quá ngân sách, kể cả 2 ví của budget-split.
+- `test_pacing_converges`: multiplier gần với first-price pacing equilibrium giải offline (như `scripts/toy_check.py`).
+- `test_srm`: tỉ lệ chia theo đúng đơn vị randomize (user, segment, khung giờ), không đếm trên auction.
+- `test_aa`: lift bằng 0 thì mọi estimator cho kết quả quanh 0, CI coverage gần 95%.
 
-## 5. Ranh giới Module & Giao diện Code (Interface Boundaries)
+## 7. Hiệu năng
 
-Để tránh xung đột git khi 2 người làm song song, quyền sở hữu được chia **theo từng file** (một thư mục có thể có file của cả 2 người). Bảng chi tiết và chữ ký hàm nằm trong [project-plan.md](project-plan.md).
-
-| Module | Thư mục | Chủ sở hữu | Interface đầu vào / đầu ra |
-| :--- | :--- | :--- | :--- |
-| **Simulator, runner** | `engine/simulator.py`, `engine/runner.py` | CS + Math | Đọc `config.yaml`, gọi các hàm của 2 bên, xuất file `.parquet` qua writer. |
-| **Auctions, pacing, shading** | `algorithms/` (trừ `market.py`) | CS + Math | Hàm thuần túy: `Auction.clear()`, `Pacer.update()`, `Bidder.shade()`. Không tự đọc/ghi file. |
-| **Market, traffic, router, writer** | `algorithms/market.py`, `engine/traffic.py`, `engine/router.py`, `engine/writer.py` | DS | `generate_market()`, `generate_arrivals()`, `assign_arm()`, `ParquetWriter`. |
-| **Causal Analytics** | `analytics/` | DS | Chỉ đọc từ thư mục `data/` qua DuckDB/Polars. Không import code từ `engine/` hay `algorithms/`. |
-
----
-
-## 6. Chiến lược Hiệu năng, Kiểm thử & Tái lập
-
-* **Giới hạn bộ nhớ (Memory Budget):** Mỗi worker xử lý 1 seed không được vượt quá 512 MB RAM nhờ cơ chế ghi Parquet theo batch $100{,}000$ dòng (ước tính $\sim 10\text{–}15\text{ MB}$/seed trên đĩa cứng, tổng 100 seeds chỉ tốn $\sim 1.5\text{ GB}$).
-* **Benchmark bắt buộc:** Đo *Throughput* (auctions/giây) và *Peak RAM* của Simulation Engine.
-* **Kiểm thử tự động (CI/CD qua GitHub Actions):**
-  1. `test_deterministic_replay`: Chạy cùng 1 seed 2 lần, kiểm tra hash của file Parquet đầu ra phải khớp 100%.
-  2. `test_auction_math`: Kiểm tra tính đúng đắn của giá thanh toán FPA, GSP và Reserve Price.
-  3. `test_srm_sanity`: Kiểm tra tỷ lệ chia nhóm Control/Treatment bằng kiểm định $\chi^2$ ($p > 0.001$) để đảm bảo không có lỗi ở Treatment Router.
-* **Đóng gói 1 lệnh:** Toàn bộ pipeline từ build môi trường, chạy mô phỏng, tính toán thống kê đến xuất báo cáo được điều phối qua `Dockerfile` và `Makefile` (`make reproduce`).
+Chưa đo. Batch đầy đủ khoảng 1.200 lần chạy (8 chế độ, 3 mức ngân sách, 50 seed), mỗi lần 2,1 triệu auction. Tuần 2 đo thời gian một lần chạy rồi quyết định có cần Numba hay giảm kích thước.

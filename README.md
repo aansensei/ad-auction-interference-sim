@@ -1,40 +1,64 @@
-# Ad-Auction & Network Interference Simulator
+# Ad-Auction Interference Simulator
 
-A high-throughput ad auction simulator that quantifies the bias that budget-driven network interference (SUTVA violations) introduces into A/B tests, and compares four industry experiment designs: Naive user-level, Advertiser Cluster, Switchback, and Budget-Split.
+**Can an A/B test tell you to ship a change that actually loses money?** In an ad marketplace it can, because treatment and control spend the same advertiser budgets.
 
-## Research question
+This project simulates an ad auction market, computes the true effect of a new ranking model, and measures how often four experiment designs (Naive user-level, Advertiser Cluster, Switchback, Budget-Split) lead to the wrong launch decision as budgets get tight.
 
-When a new ranking algorithm raises true CTR, how do the bias and variance of the four designs change as the market moves from budget-abundant to budget-constrained?
+> **Status: design stage.** The simulator is not written yet. The only runnable code is a small feasibility check, `scripts/toy_check.py`, and its tests.
 
-Because the simulator is ours, we can run 100% Global Treatment and 100% Global Control to obtain the ground truth effect, which is never observable in production.
+## Early signal
+
+From the toy check (first-price pacing equilibrium, 100 advertisers, 50,000 auctions, 3 seeds, no confidence intervals). Numbers are revenue lift of treatment over control.
+
+| Budgets | True effect | Naive A/B says | Budget-Split says |
+| :--- | :--- | :--- | :--- |
+| Loose | +6.74% | +6.91% | +6.81% |
+| Medium | **-3.57%** | **+5.36%** | -3.07% |
+| Tight | 0.00% | +5.16% | +0.02% |
+
+With medium budgets the naive test recommends shipping a model that lowers revenue.
+
+```powershell
+python scripts/toy_check.py
+```
+
+Install with `pip install -r requirements.txt`. The script takes a few minutes.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    cfg["config.yaml"] --> sim["Simulator<br/>market, traffic, router,<br/>pacing, auction"]
+    sim --> data[("Parquet<br/>metrics")]
+    data --> ana["Analytics<br/>ground truth vs 4 designs"]
+    ana --> out["Report and static demo"]
+```
+
+Full diagrams: [docs/system-architecture.md](docs/system-architecture.md).
+
+## Planned deliverables
+
+- A reproducible simulator driven by `config.yaml`.
+- A technical report explaining why each design works or fails.
+- A one-page static demo: pick a budget level and a design, compare the truth with what the experiment reports.
+
+## Start here
+
+- [ROADMAP.md](ROADMAP.md): setup, reading list, weekly tasks and branches (Vietnamese).
+- [docs/project-plan.md](docs/project-plan.md): what, why and who does what (Vietnamese).
+- [docs/system-architecture.md](docs/system-architecture.md): market model, experiment designs, data contracts (Vietnamese).
+- [reference/README.md](reference/README.md): the papers this builds on.
 
 ## Layout
 
 | Path | Purpose |
 | :--- | :--- |
-| `configs/` | Experiment scenarios (loose, medium, tight budget) |
-| `engine/` | Simulation loop, traffic generation, treatment router, Parquet writer, CLI |
-| `algorithms/` | Market generator (low-rank SVD), FPA/GSP, pacing, bid shading, calibration |
-| `analytics/` | Ground truth, SRM check, estimators, CUPED, bootstrap, plots |
-| `tests/` | Deterministic replay, auction math, SRM sanity |
-| `report/` | Final technical report and figures |
-| `docs/` | Project plan, system architecture and data contracts |
-| `reference/` | Anchor papers |
-| `data/` | Simulation output (Hive-partitioned Parquet, not tracked) |
-
-## Contracts
-
-The simulator and the analytics suite only talk through two contracts, defined in [docs/system-architecture.md](docs/system-architecture.md):
-
-1. `config.yaml` as the input of a run.
-2. `auction_logs.parquet` (11 columns, partitioned by `exp_id` and `seed`) as the output.
-
-Module boundaries: `analytics/` reads only from `data/` and never imports from `engine/` or `algorithms/`. `algorithms/` exposes pure functions and classes and does no file I/O.
-
-## Reproducibility
-
-Every random source draws from a branch of one `master_seed`, so the same config yields identical output on any machine. The target is `make reproduce` regenerating every table in the report.
-
-## References
-
-See [reference/README.md](reference/README.md).
+| `configs/` | Experiment scenarios |
+| `engine/` | Simulator, traffic, treatment router, metrics writer, runner |
+| `algorithms/` | Market generator, auction, pacing |
+| `analytics/` | Ground truth, estimators, inference, plots |
+| `scripts/` | Feasibility check and utilities |
+| `tests/` | Unit and integration tests |
+| `report/` | Technical report |
+| `web/` | Static demo, deployed with GitHub Pages (planned) |
+| `data/` | Simulation output (not tracked) |
