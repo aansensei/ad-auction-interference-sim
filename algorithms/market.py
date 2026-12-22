@@ -2,6 +2,8 @@ from dataclasses import dataclass
 
 import numpy as np
 
+BASE_CTR = 0.05
+
 
 # shape: U (users, dim), V (advs, dim), rest = 1 number per user or adv
 @dataclass
@@ -31,3 +33,16 @@ def generate_market(cfg, rng):
     lift = rng.uniform(m["lift_low"], m["lift_high"], n_advs).astype(np.float32)
 
     return Market(U, V, user_segment, adv_segment, value, lift)
+
+
+def predict_ctr(market, user_ids, adv_ids, arm):
+    # dot(u, v) = taste match. / sqrt(dim) keeps its sd ~ 1 for any dim
+    u, v = market.U[user_ids], market.V[adv_ids]
+    match = (u * v).sum(axis=-1) / np.sqrt(u.shape[-1])
+
+    # sigmoid squashes any score into (0, 1). match = 0 gives BASE_CTR
+    base_logit = np.log(BASE_CTR / (1 - BASE_CTR))
+    ctr = 1 / (1 + np.exp(-(base_logit + 0.5 * match)))
+
+    # arm = 0 keeps ctr, arm = 1 multiplies by (1 + lift of that adv)
+    return ctr * (1 + arm * market.lift[adv_ids])
