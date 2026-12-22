@@ -15,8 +15,9 @@ Dự án làm gì và vì sao: [project-plan.md](project-plan.md). Thiết kế 
 | 1 | Simulator chạy bằng một lệnh (`make reproduce`), ai clone cũng ra cùng số | CM | Bằng chứng code chạy được |
 | 2 | **Bảng kết quả chính:** 4 kiểu test x 3 mức ngân sách, 50 seed, gồm bias, RMSE, độ phủ CI và tỉ lệ quyết định ship sai | DS | Câu trả lời của dự án |
 | 3 | Report kỹ thuật trong `report/`, có error bars và mục giới hạn | DS | Thứ để đọc và phỏng vấn |
-| 4 | Web demo một trang trong `web/` | DS | Xem trong 60 giây |
-| 5 | Experiment service: API, hàng đợi, worker, Docker | CM | Phần backend để kể |
+| 4 | **Web app** trong `web/`: Play, Check, Lab (mục 0.1) | DS | Người ngoài vào xài được, không cần cài gì |
+| 5 | Experiment service: API, hàng đợi, worker, Docker | CM | Chạy những thí nghiệm lớn mà trình duyệt chạy không nổi |
+| 6 | **Benchmark:** chấm điểm estimator của người khác bằng một lệnh | DS | Researcher dùng lại được |
 
 **Câu trả lời cuối** có dạng: "ở ngân sách vừa, Naive A/B bảo ship một model làm giảm doanh thu trong X% số lần, Budget-Split sai Y%". X và Y chưa biết. Kết quả nhạt mà đo đúng và giải thích được vẫn là kết quả tốt, nên không hứa trước con số lớn.
 
@@ -29,6 +30,30 @@ Dự án làm gì và vì sao: [project-plan.md](project-plan.md). Thiết kế 
 5. Mỗi người giải thích được phần của người kia trong 5 phút.
 
 Ba mốc ở mục 6 là cổng kiểm tra. Mốc 2 quan trọng nhất.
+
+### 0.1 Ai xài, xài để làm gì
+
+| Phần | Ai xài | Họ làm gì | Vì sao họ cần | Có từ khi |
+| :--- | :--- | :--- | :--- | :--- |
+| **Play: "Ship or not?"** | Recruiter, sinh viên ôn phỏng vấn A/B testing | Xem kết quả một A/B test, bấm Ship hoặc Không, rồi lật ra sự thật. Cuối game có điểm | Hiểu trong 2 phút, tự bị lừa một lần nên nhớ | Làm ngay, dùng số của toy check và ghi rõ nguồn |
+| **Check: "Can I trust this test?"** | Người chạy ads, marketer, PM | Nhập doanh thu hai nhóm trước và trong lúc test | Biết phần chênh lệch là tiền mới hay tiền lấy của nhóm kia | Sau Play, không cần simulator |
+| **Lab** | Data scientist, người học experimentation | Chỉnh ngân sách, số advertiser, `leak`, kiểu test rồi bấm chạy ngay trên web | Thử thiết kế trước khi làm thật | Sau Mốc 2 |
+| **Benchmark** | Researcher | Viết một hàm estimator, chạy một lệnh, nhận bias, RMSE, độ phủ CI, tỉ lệ quyết định sai | Có đáp án đúng để chấm, dữ liệu thật không có | Sau Mốc 3 |
+
+**Check tính gì.** Trước test hai nhóm thu 50 và 50, trong lúc test thu 55 và 45. A/B test báo hơn 22%, nhưng tổng vẫn 100, nên phần hơn là lấy của nhóm kia. Đây là dấu hiệu cảnh báo, không phải kết luận: doanh thu còn đổi theo mùa, nên trang phải nói rõ và có ô nhập xu hướng chung. Số người dùng nhập chỉ nằm trong trình duyệt của họ, không gửi đi đâu.
+
+**Lab chạy ở đâu.** Chạy chính code Python của repo trong trình duyệt bằng Pyodide, trong web worker, không viết lại simulator bằng JavaScript. Bản thử ngoài repo đo được khoảng 18 micro giây mỗi auction và khoảng 3 giây để tải, đo bằng Node, chưa đo trên điện thoại. Kết quả có link chia sẻ chứa config và seed, người mở link phải ra cùng số, và tải được dữ liệu về.
+
+**Benchmark nhận gì.** Một hàm `estimate(metrics, design) -> (lift, ci_low, ci_high)`. Estimators của mình trong `analytics/` dùng đúng chữ ký này, nên bảng kết quả chính và benchmark là cùng một đoạn code.
+
+**Điều kiện để Lab chạy được (CM lưu ý từ C1, C2):**
+
+- `algorithms/` và `engine/` chỉ import numpy, trừ `engine/writer.py` và `engine/runner.py`. Numba là tùy chọn, không có vẫn chạy.
+- `run_experiment(cfg)` trả kết quả trong bộ nhớ, việc ghi file nằm bên ngoài.
+- Chạy được với config nhỏ (ví dụ 5.000 auction, 50 advertiser).
+- Trình duyệt dùng số nguyên 32 bit, nên mảng dùng để đếm hoặc đánh chỉ số thì ép về `np.intp`.
+
+**Biết là xài được khi** đưa cho người ngoài mà không hướng dẫn: một người chơi xong Play dưới 2 phút và nói lại được vì sao bị lừa, một người mở link Lab ra đúng số, một người chấm được estimator của mình trong 15 phút theo README.
 
 ## 1. Bắt đầu
 
@@ -81,14 +106,14 @@ Không đọc reference vẫn code được tuần 1, nhưng sẽ không trả l
 | Simulator | `engine/`, `algorithms/` | Python | CM (market, traffic, router, writer: DS) |
 | Analytics | `analytics/` | Python, DuckDB | DS |
 | **Experiment service (backend)** | `service/` | FastAPI, Postgres, worker | CM |
-| Web demo (frontend) | `web/` | HTML và JavaScript tĩnh | DS |
+| Web app (frontend) | `web/` | HTML và JavaScript tĩnh, Lab thêm Pyodide | DS |
 
 **Experiment service** là nền tảng chạy thí nghiệm thu nhỏ: gửi config, job vào hàng đợi, worker chạy simulator, trả trạng thái và kết quả. Chỉ bắt đầu **sau Mốc 2**. Trước đó simulator phải gọi được qua một hàm `run_experiment(cfg)` để bọc API vào dễ. Thiết kế: [system-architecture.md](system-architecture.md).
 
-**Web demo** đọc `web/data/results.json` tính sẵn, nên vẫn chạy được khi service tắt.
+**Web app** không cần service: Play đọc `web/data/results.json` tính sẵn, Check tính tại chỗ, Lab chạy simulator trong trình duyệt. Service dành cho thí nghiệm lớn (nhiều seed, nhiều auction).
 
 **Deploy**
-- Web demo: **GitHub Pages**, miễn phí. Workflow `.github/workflows/pages.yml` chạy khi `web/` thay đổi trên `main`. Bật một lần: repo Settings, Pages, Source chọn "GitHub Actions".
+- Web app: **GitHub Pages**, miễn phí. Workflow `.github/workflows/pages.yml` chạy khi `web/` thay đổi trên `main`. Bật một lần: repo Settings, Pages, Source chọn "GitHub Actions".
 - Service: cần chỗ chạy container và Postgres. Chọn nhà cung cấp ở task C15 và xem giá lúc đó. `docker compose up` chạy được ở máy là bắt buộc, deploy công khai là phần cộng thêm.
 
 ## 4. CI/CD
@@ -136,6 +161,7 @@ Xong thì mở pull request vào `main`, người kia review, merge, xóa branch
 - [ ] **S3** Chốt chữ ký hàm và schema trong architecture doc. Chốt luôn: ở chế độ `synthetic_lift`, `pred_ctr` bằng `true_ctr` đã nhân `(1 + lift)` cho advertiser ở treatment. Khi có model CTR thì `true_ctr` không đổi và `pred_ctr` lấy từ model.
 - [ ] **S4** Thêm `pyarrow`, `duckdb` vào `requirements.txt`.
 - [ ] **S5** Bật bảo vệ branch `main` (cần pull request và CI xanh): repo Settings, Branches.
+- [ ] **S6** Hai người chọn license cho repo. Chưa có license thì người khác không được phép dùng lại code, kể cả repo public.
 
 ### Tuần 1: chạy được từ đầu đến cuối
 
@@ -162,7 +188,7 @@ Xong thì mở pull request vào `main`, người kia review, merge, xóa branch
 | D6 | DS | `feat/d6-ground-truth` | DuckDB, ground truth, SRM theo đơn vị randomize | A/A không báo động giả |
 | D7 | DS | `feat/d7-estimators-basic` | Estimators Naive và Budget-Split | So được với ground truth |
 
-**Mốc 2:** tái lập bảng trong README bằng simulator thật, 10 seed. **Chưa đạt thì không làm việc mới.**
+**Mốc 2:** tái lập bảng trong README bằng simulator thật, 10 seed. **Chưa đạt thì không làm việc mới**, trừ Play và Check vì không phụ thuộc simulator.
 
 ### Tuần 3: đủ 4 thiết kế và thống kê
 
@@ -184,7 +210,9 @@ Xong thì mở pull request vào `main`, người kia review, merge, xóa branch
 | ID | Ai | Branch | Task | Xong khi |
 | :--- | :--- | :--- | :--- | :--- |
 | D11 | DS | `feat/d11-report` | Technical report trong `report/` | Biểu đồ có error bars, có mục giới hạn và mục lý thuyết pacing |
-| D12 | DS | `feat/d12-web` | Web demo trong `web/` | Deploy được, xem được trên điện thoại, số khớp report |
+| D12 | DS | `feat/d12-web` | Play và Check trong `web/`. Bản đầu làm sớm, tuần 4 thay bằng số thật | Deploy được, xài được trên điện thoại, số khớp report |
+| D15 | DS | `feat/d15-lab` | Lab: chạy simulator trong trình duyệt, link chia sẻ, tải dữ liệu | Link mở ở máy khác ra cùng số, số khớp khi chạy bằng Python |
+| D16 | DS | `feat/d16-benchmark` | Benchmark: lệnh chấm estimator, một ví dụ mẫu, hướng dẫn | Người ngoài làm theo README là chấm được |
 | C10 | CM | `feat/c10-reproduce` | `make reproduce`, Dockerfile, benchmark | Máy sạch chạy ra đúng số |
 | C14 | CM | `feat/c14-cache-limits` | Cache theo hash của config, giới hạn kích thước run, API key cho `POST` | Gửi trùng config không chạy lại; request quá lớn bị từ chối |
 | C15 | CM | `feat/c15-service-deploy` | Docker Compose (api, worker, postgres), CI build image, deploy | Máy sạch `docker compose up` là chạy |
@@ -195,9 +223,9 @@ Xong thì mở pull request vào `main`, người kia review, merge, xóa branch
 
 1. Stretch.
 2. Switchback 1h và 12h, giữ 4h.
-3. Web demo (D12).
-4. Deploy công khai của service (giữ chạy được bằng Docker Compose).
-5. Cache và giới hạn (C14).
-6. Model CTR (D13, D14), quay về `synthetic_lift`.
+3. Deploy công khai của service (giữ chạy được bằng Docker Compose).
+4. Cache và giới hạn (C14).
+5. Model CTR (D13, D14), quay về `synthetic_lift`.
+6. Lab (D15).
 
-Không cắt: ground truth, Naive, Budget-Split, Cluster, Switchback 4h, 3 mức ngân sách, 50 seed, error bars.
+Không cắt: Play, Check, Benchmark, ground truth, Naive, Budget-Split, Cluster, Switchback 4h, 3 mức ngân sách, 50 seed, error bars.
