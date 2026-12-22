@@ -47,9 +47,10 @@ Bản thử này dùng first-price pacing equilibrium, 100 advertiser, 50.000 au
 | **Simulator (CLI)** | Người clone repo | Chạy thí nghiệm theo `config.yaml`, `make reproduce` sinh lại số trong report |
 | **Technical report** | Recruiter, người làm experimentation | Vì sao từng thiết kế đúng hay sai, kèm biểu đồ có error bars |
 | **Experiment service** | Người dùng API, nhà tuyển dụng SWE | Gửi config, chạy thí nghiệm qua hàng đợi, lấy kết quả |
-| **Web demo một trang** | Người lướt 60 giây | Chọn mức ngân sách và thiết kế, thấy đáp án thật, số đo được, và quyết định ship đúng hay sai |
+| **Web app** | Recruiter, người chạy ads, data scientist | Play (đoán ship hay không), Check (kiểm tra test của mình), Lab (tự chạy thí nghiệm) |
+| **Benchmark** | Researcher | Chấm estimator của họ với đáp án đúng |
 
-Web demo là trang tĩnh (GitHub Pages), đọc file JSON kết quả đã tính sẵn, nên chạy được cả khi service tắt và không chạy simulator trong trình duyệt. Simulator và estimators thì người phụ trách phải tự giải thích được từng dòng.
+Web app là trang tĩnh (GitHub Pages) nên chạy được cả khi service tắt. Chi tiết từng phần ở mục 0.1 của [roadmap](README.md). Simulator và estimators thì người phụ trách phải tự giải thích được từng dòng.
 
 ## 4. Trạng thái hiện tại
 

@@ -6,6 +6,7 @@ Thiết kế kỹ thuật. Mục tiêu, phân công và roadmap nằm ở [proje
 
 - **Hai tầng tách nhau:** simulator ghi Parquet, analytics chỉ đọc từ `data/`, không import code simulator.
 - **Một process cho vòng lặp lõi:** ngân sách khiến các auction phụ thuộc tuần tự, không gọi RPC trên từng auction.
+- **Lõi chỉ cần numpy:** `algorithms/` và `engine/` (trừ writer, runner) chạy được cả trong trình duyệt bằng Pyodide. Numba là tùy chọn.
 - **Tái lập:** mọi RNG tách từ `master_seed` bằng `numpy.random.SeedSequence.spawn`, không phụ thuộc thứ tự worker.
 
 ## 2. Sơ đồ kiến trúc
