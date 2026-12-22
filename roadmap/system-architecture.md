@@ -208,7 +208,8 @@ MetricsWriter(path).add(columns: dict[str, ndarray]); .close()
 run_auction(bids, reserve) -> (winner_idx, price)
 Pacer.update(spend, elapsed_fraction) -> multiplier
 # DS (model CTR), simulator gọi
-predict_ctr(user_ids, adv_ids, arm) -> pred_ctr
+predict_ctr(market, user_ids, adv_ids, arm) -> pred_ctr
+#   arm: 0/1 theo auction, hoặc theo advertiser (cluster). Pre-period truyền 0
 simulate(cfg, market, arrivals, assignment, budgets, rng, writer) -> None
 calibrate_budgets(cfg, market, arrivals, rng) -> budget float64[A]
 ```
