@@ -216,6 +216,8 @@ test('phone menu opens, closes and leads to the authors', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 800 });
   await ready(page, '/');
   await page.getByRole('button', { name: 'Open menu' }).click();
+  // half faded text fails the contrast check, so wait for the fade to end
+  await page.getByRole('dialog').evaluate(el => Promise.all(el.getAnimations({ subtree: true }).map(a => a.finished)));
   await noAxe(page);
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog')).toBeHidden();
