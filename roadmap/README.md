@@ -165,7 +165,7 @@ Xong thì mở pull request vào `main`, người kia review, merge, xóa branch
 
 | Trạng thái | Task |
 | :--- | :--- |
-| Xong, nằm trên `main` | C1, C2 (chưa có ví), D1 đến D5, D12 (bản đầu, chưa deploy) |
+| Xong, nằm trên `main` | C1, C2 (chưa có ví), D1 đến D5, D12 (bản đầu, chưa deploy), D20 |
 | Trên `main`, mới chạy trên dữ liệu giả | D6 đến D9, D13, D15, D16. Khi simulator có ví (C4) thì chạy lại trên kết quả của simulator |
 | Tiếp theo, cần cho Mốc 1 | C3 và một lệnh chạy hai global rồi ghi `metrics.parquet` |
 
