@@ -49,7 +49,7 @@ Full diagrams: [roadmap/system-architecture.md](roadmap/system-architecture.md).
 - A reproducible simulator driven by `config.yaml`.
 - A technical report explaining why each design works or fails.
 - An experiment service (FastAPI, Postgres job queue, workers) that runs simulations on request.
-- A static web app: play "Ship or not?", check whether your own A/B test can be trusted, or run a small experiment in the browser.
+- A static web app: play "Ship or not?", check whether your own A/B test can be trusted, or pick a test design before you run one.
 - A benchmark that scores your own estimator against the known truth.
 
 ## Start here
@@ -75,5 +75,5 @@ Full diagrams: [roadmap/system-architecture.md](roadmap/system-architecture.md).
 | `scripts/` | Feasibility check and utilities |
 | `tests/` | Unit and integration tests |
 | `report/` | Technical report |
-| `web/` | Static web app, deployed with GitHub Pages (planned) |
+| `frontend/` | Static web app, to be deployed on Vercel (first version on `feat/d12-web`) |
 | `data/` | Simulation output (not tracked) |

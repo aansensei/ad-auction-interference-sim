@@ -41,7 +41,7 @@ flowchart TD
     end
 
     decide --> report["report/<br/>Technical report"]
-    decide --> web["web/<br/>Demo tĩnh một trang"]
+    decide --> web["frontend/<br/>Web app tĩnh, đọc JSON"]
 
     classDef ds fill:#dbeafe,stroke:#1d4ed8,color:#111
     classDef cm fill:#ffedd5,stroke:#c2410c,color:#111
