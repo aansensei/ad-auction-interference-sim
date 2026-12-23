@@ -17,7 +17,7 @@ export default function Authors() {
       <h1 className="d1" tabIndex={-1}>Two authors.<br />One wallet.</h1>
       <div className="authors-card">
         <WalletCard seam={seam} smooth shadow>
-          {authors.map(a => <a key={a.github} className={`author-half ${a.side}`} href={`https://github.com/${a.github}`}
+          {authors.map(a => <a target="_blank" rel="noreferrer" key={a.github} className={`author-half ${a.side}`} href={`https://github.com/${a.github}`}
             onPointerEnter={event => { if (event.pointerType === 'mouse' && matchMedia('(hover: hover)').matches) setSeam(a.seam); }} onPointerLeave={event => { if (event.pointerType === 'mouse') setSeam(50); }} onFocus={() => setSeam(a.seam)} onBlur={() => setSeam(50)}>
             <span className="author-name">{a.first} <br />Nguyen</span>
             <span className="author-github">{a.github}<span className="sr-only"> on GitHub</span></span>

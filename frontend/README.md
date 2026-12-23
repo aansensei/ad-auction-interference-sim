@@ -2,7 +2,7 @@
 
 A static web app that shows how an A/B test can mislead when both groups spend the same advertiser budgets.
 
-Home, Play and Check are implemented using the existing toy-model results. Plan and Research show their methodology and wait for the full simulator outputs.
+Overview (`pages/Home`), Play, Check and the first part of Plan use the existing toy-model results. The rest of Plan and the benchmark table in Research wait for the full simulator outputs.
 
 ## Run it
 
@@ -24,7 +24,7 @@ engine + algorithms  ->  data/*.parquet  ->  analytics  ->  frontend/public/data
 
 | File | Written by | Used by | Exists |
 | :--- | :--- | :--- | :--- |
-| `public/data/results.json` | Copied from the table in the root README, later `analytics/` | Home, Play | First version |
+| `public/data/results.json` | Copied from the table in the root README, later `analytics/` | Overview, Play, Plan, Research | First version |
 | `public/data/plan.json` | `analytics/`, after the full batch | Plan | Not yet |
 | `public/data/benchmark.json` | `analytics/`, after the full batch | Research | Not yet |
 

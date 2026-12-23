@@ -2,7 +2,7 @@ import { useRef } from 'react';
 import { Link, NavLink } from 'react-router';
 import './Header.css';
 
-const routes = [['/play', 'Play'], ['/check', 'Check'], ['/plan', 'Plan'], ['/research', 'Research'], ['/about', 'About']];
+const routes = [['/', 'Overview'], ['/play', 'Play'], ['/check', 'Check'], ['/plan', 'Plan'], ['/research', 'Research'], ['/about', 'About']];
 
 export function Brand() {
   return <Link className="brand" to="/" viewTransition>

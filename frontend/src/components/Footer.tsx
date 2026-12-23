@@ -15,6 +15,7 @@ export default function Footer({ dark }: { dark: boolean }) {
         </div>
         <nav aria-labelledby="footer-explore">
           <h2 id="footer-explore">Explore</h2>
+          <Link to="/" viewTransition>Overview</Link>
           <Link to="/play" viewTransition>Play</Link>
           <Link to="/check" viewTransition>Check</Link>
           <Link to="/plan" viewTransition>Plan</Link>
@@ -23,14 +24,14 @@ export default function Footer({ dark }: { dark: boolean }) {
         <nav aria-labelledby="footer-project">
           <h2 id="footer-project">Project</h2>
           <Link to="/about" viewTransition>About</Link>
-          <a href={REPO}>Source code</a>
-          <a href={`${REPO}/issues`}>Report an issue</a>
+          <a target="_blank" rel="noreferrer" href={REPO}>Source code</a>
+          <a target="_blank" rel="noreferrer" href={`${REPO}/issues`}>Report an issue</a>
         </nav>
         <nav aria-labelledby="footer-authors">
           <h2 id="footer-authors">Authors</h2>
           <Link to="/authors" viewTransition>Meet the authors</Link>
-          <a href="https://github.com/aansensei">An Nguyen</a>
-          <a href="https://github.com/kitgcoat118">Toan Nguyen</a>
+          <a target="_blank" rel="noreferrer" href="https://github.com/aansensei">An Nguyen</a>
+          <a target="_blank" rel="noreferrer" href="https://github.com/kitgcoat118">Toan Nguyen</a>
         </nav>
       </div>
       <div className="footer-legal">

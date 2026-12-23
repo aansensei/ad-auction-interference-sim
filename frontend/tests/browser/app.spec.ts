@@ -145,8 +145,8 @@ test('axe on every page and both Play faces', async ({ page }) => {
     if (path === '/') {
       await scrollCut(page, .6);
       await noAxe(page);
-      await page.locator('.home-results').scrollIntoViewIfNeeded();
-      await expect(page.locator('.result-row')).toHaveCount(3);
+      await page.locator('.home-findings').scrollIntoViewIfNeeded();
+      await expect(page.locator('.finding-market')).toHaveCount(3);
       await noAxe(page);
     }
     if (path === '/play') {
@@ -229,6 +229,36 @@ test('phone menu opens, closes and leads to the authors', async ({ page }) => {
   await expect(main.getByRole('heading', { level: 1 })).toBeFocused();
   await expect(main.getByRole('link', { name: /An Nguyen.*aansensei/ })).toHaveAttribute('href', 'https://github.com/aansensei');
   await expect(main.getByRole('link', { name: /Toan Nguyen.*kitgcoat118/ })).toHaveAttribute('href', 'https://github.com/kitgcoat118');
+});
+
+test('author cards turn over and keep hidden links out of reach', async ({ page }) => {
+  await ready(page, '/about');
+  const cards = page.locator('.author-card');
+  await expect(cards).toHaveCount(2);
+  const turn = page.getByRole('button', { name: 'Turn over the card of An Nguyen' });
+  await turn.scrollIntoViewIfNeeded();
+  await expect(page.locator('.author-cards')).toHaveClass(/ on/);
+  const github = cards.first().locator('a').last();
+  const canFocus = () => github.evaluate((a: HTMLElement) => { a.focus({ preventScroll: true }); return document.activeElement === a; });
+  expect(await canFocus()).toBe(false);
+  await turn.click();
+  expect(await canFocus()).toBe(true);
+  await expect(github).toHaveAttribute('href', 'https://github.com/aansensei');
+  await expect(github).toHaveAttribute('target', '_blank');
+  await page.waitForTimeout(1100);
+  await noAxe(page);
+});
+
+test('budget picker changes both reported effects and the verdict', async ({ page }) => {
+  await ready(page, '/plan');
+  const picker = page.locator('.picker');
+  await expect(picker).toContainText('+5.4%');
+  await expect(picker).toContainText('Would ship a loss');
+  await picker.getByRole('button', { name: 'Tight' }).click();
+  await expect(picker).toContainText('+5.2%');
+  await expect(picker).toContainText('Would ship no gain');
+  await picker.getByRole('button', { name: 'Loose' }).click();
+  await expect(picker.getByText('Right call')).toHaveCount(2);
 });
 
 test('every icon in the page head and manifest exists', async ({ page, request }) => {

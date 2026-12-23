@@ -1,0 +1,5 @@
+.copy-block { background: var(--black); color: var(--paper); border-radius: 22px; padding: 14px 14px 26px 26px; display: flex; flex-direction: column; min-width: 0; }
+.copy-block button { align-self: flex-end; min-height: 44px; min-width: 84px; border: 0; border-radius: 999px; background: #2c2c2e; color: var(--paper); font-size: .875rem; transition: background .2s; }
+.copy-block pre { order: 2; margin: 4px 0 0; padding-right: 12px; font: .875rem/1.7 ui-monospace, "SF Mono", Consolas, monospace; letter-spacing: 0; overflow-x: auto; }
+.copy-block pre:focus-visible, .copy-block button:focus-visible { outline-color: var(--orange); }
+@media (hover: hover) { .copy-block button:hover { background: #48484a; } }

@@ -1,33 +1,90 @@
 import { PageMeta } from '../../components/PageMeta';
-import WalletCard from '../../components/WalletCard/WalletCard';
-import { useSource, sourceMessage } from '../../data/source';
-import { percent } from '../../lib/format';
+import DesignFigure from '../../components/DesignFigure';
+import CopyBlock from '../../components/CopyBlock';
+import CheckScale from './CheckScale';
+import TwoWorlds from './TwoWorlds';
+import { designs, useSource, sourceMessage } from '../../data/source';
+import { designNames, percent } from '../../lib/format';
 import './Research.css';
+
+// APA 7, sorted by first author
+const references = [
+  { short: 'Basse et al., 2016', entry: <>Basse, G. W., Soufiani, H. A., &amp; Lambert, D. (2016). Randomization and the pernicious effects of limited budgets on auction experiments. In <i>Proceedings of the 19th International Conference on Artificial Intelligence and Statistics</i> (Vol. 51, pp. 1412–1420). PMLR. <a target="_blank" rel="noreferrer" href="https://proceedings.mlr.press/v51/basse16b.html">https://proceedings.mlr.press/v51/basse16b.html</a></>, pdf: 'https://arxiv.org/pdf/1605.09171', learned: 'Budgets can badly bias an auction test, and giving each group its own pot of money reduces that. It is an early form of the split wallet.' },
+  { short: 'Bojinov et al., 2023', entry: <>Bojinov, I., Simchi-Levi, D., &amp; Zhao, J. (2023). Design and analysis of switchback experiments. <i>Management Science</i>, <i>69</i>(7), 3759–3777. <a target="_blank" rel="noreferrer" href="https://doi.org/10.1287/mnsc.2022.4583">https://doi.org/10.1287/mnsc.2022.4583</a></>, pdf: 'https://arxiv.org/pdf/2009.00148', learned: 'A version can keep having an effect after it is switched off, so the length of each time block matters. That is why we compare blocks of 1, 4 and 12 hours.' },
+  { short: 'Conitzer et al., 2022', entry: <>Conitzer, V., Kroer, C., Panigrahi, D., Schrijvers, O., Stier-Moses, N. E., Sodomka, E., &amp; Wilkens, C. A. (2022). Pacing equilibrium in first price auction markets. <i>Management Science</i>, <i>68</i>(12), 8515–8535. <a target="_blank" rel="noreferrer" href="https://doi.org/10.1287/mnsc.2022.4310">https://doi.org/10.1287/mnsc.2022.4310</a></>, pdf: 'https://arxiv.org/pdf/1811.07166', learned: 'When every advertiser paces a budget in first-price auctions, the market settles on one outcome, and it can be computed. Our toy model computes it.' },
+  { short: 'Johari et al., 2024', entry: <>Johari, R., Li, H., Murthy, A., &amp; Weintraub, G. Y. (2024). <i>When does interference matter? Decision-making in platform experiments</i> (arXiv:2410.06580). arXiv. <a target="_blank" rel="noreferrer" href="https://doi.org/10.48550/arXiv.2410.06580">https://doi.org/10.48550/arXiv.2410.06580</a></>, pdf: 'https://arxiv.org/pdf/2410.06580', learned: 'A biased test does not always lead to a bad decision, and removing bias can make a test less sensitive. So we count wrong decisions, not only bias.' },
+  { short: 'Liao et al., 2025', entry: <>Liao, L., Kroer, C., Leonenkov, S., Schrijvers, O., Shi, L., Stier-Moses, N., &amp; Zhang, C. (2025). Interference among first-price pacing equilibria: A bias and variance analysis. In <i>The Thirteenth International Conference on Learning Representations</i>. <a target="_blank" rel="noreferrer" href="https://openreview.net/forum?id=6bDJ3CIm5w">https://openreview.net/forum?id=6bDJ3CIm5w</a></>, pdf: 'https://arxiv.org/pdf/2402.07322', learned: 'Budgets cut into very small pieces make a test work worse. Testing inside nearly separate submarkets helps, but any leak between them brings some bias back.' },
+  { short: 'Liu et al., 2021', entry: <>Liu, M., Mao, J., &amp; Kang, K. (2021). Trustworthy and powerful online marketplace experimentation with budget-split design. In <i>Proceedings of the 27th ACM SIGKDD Conference on Knowledge Discovery &amp; Data Mining</i> (pp. 3319–3329). Association for Computing Machinery. <a target="_blank" rel="noreferrer" href="https://doi.org/10.1145/3447548.3467193">https://doi.org/10.1145/3447548.3467193</a></>, pdf: 'https://arxiv.org/pdf/2012.08724', learned: 'Splitting both the users and every budget creates two markets that share no money. In their own tests, the usual approach typically overstated the effect.' },
+];
+
+const methods = {
+  naive_user: 'Naive user-level randomization. Both groups share advertiser budgets.',
+  budget_split: 'Budget-Split. Randomize users and split the wallet (Liu et al., 2021).',
+  switchback: 'Switchback. The whole market alternates between versions in time blocks (Bojinov et al., 2023).',
+  cluster: 'Advertiser Cluster. Randomize groups of advertisers with little competition across groups. The submarket idea comes from Liao et al. (2025).',
+};
+const quickStart = `git clone https://github.com/aansensei/ad-auction-interference-sim
+cd ad-auction-interference-sim
+pip install -r requirements.txt
+python -m benchmark.make_sample --seeds 10
+python -m benchmark.run --estimator benchmark/example_estimator.py`;
+const apa = 'Nguyen, A., & Nguyen, T. (2026). Ad-auction interference simulator [Computer software]. GitHub. https://github.com/aansensei/ad-auction-interference-sim';
+const bibtex = `@software{nguyen2026adauction,
+  author = {Nguyen, An and Nguyen, Toan},
+  title  = {Ad-Auction Interference Simulator},
+  year   = {2026},
+  url    = {https://github.com/aansensei/ad-auction-interference-sim}
+}`;
 
 export default function Research() {
   const source = useSource('benchmark');
+  const results = useSource('results');
   return <section className="section page research-page">
     <PageMeta title="Test your estimator" description="Understand how the simulated market finds the real effect, and benchmark experiment designs against it." />
-    <div className="research-inner">
-      <h1 className="d2" tabIndex={-1}>Test your estimator where the answer is known.</h1>
+    <div className="inner">
+      <h1 className="d1" tabIndex={-1}>Live the same <br />day twice.</h1>
       <p className="lead page-lead">A real experiment never shows the true effect. A simulated market can run twice, once with each version, so the answer is known.</p>
-      <div className="research-code"><pre><code>{'def estimate(metrics, design):\n    ...\n    return lift, ci_low, ci_high'}</code></pre><div aria-hidden="true"><WalletCard seam={50} /></div></div>
-      <p>You will get bias, RMSE, interval coverage and the share of wrong decisions. The benchmark opens when the simulator passes its own checks.</p>
-      {source.status === 'ready' ? <div className="benchmark-results">
-        <h2 className="d3">Estimator results</h2>
+      {results.status === 'ready' && <TwoWorlds data={results.data} />}
+
+      <div className="research-row">
+        <div><h2 className="d3">Test your estimator</h2><p>Write one function. The benchmark returns its bias, RMSE, interval coverage and share of wrong decisions.</p></div>
+        <div>
+          <CopyBlock label="benchmark commands" text={quickStart} />
+          <p className="cap">These commands run on practice data. Scores on the full simulator come later.</p>
+          {source.status === 'ready' ? <div className="benchmark-results">
+        <h3 className="d3">Estimator results</h3>
         {source.data.rows.length ? <table><thead><tr><th>Estimator</th><th>Bias</th><th>RMSE</th><th>CI coverage</th><th>Wrong calls</th></tr></thead><tbody>{source.data.rows.map((r,i) => <tr key={i}><th scope="row">{r.estimator}</th><td>{percent(r.bias_pct,2)}</td><td>{r.rmse_pct.toFixed(2)}%</td><td>{(r.ci_coverage*100).toFixed(1)}%</td><td>{(r.wrong_decision_rate*100).toFixed(1)}%</td></tr>)}</tbody></table> : <p>Not run yet.</p>}
         <p className="cap">{source.data.source}. {source.data.seeds} seeds.</p>
-      </div> : <p className="cap benchmark-status" role="status">{sourceMessage(source.status)}</p>}
-      <h2 className="d3">What this does not show</h2>
-      <p>The market is synthetic. It explains how shared budgets mislead a test, not how large the error is at a real company. The toy model uses first-price pacing equilibrium with 100 advertisers, 50,000 auctions and 3 seeds. It has no confidence intervals. It assumes the same market can be run with each version for everyone.</p>
-      <h2 className="d3">The four designs</h2>
-      <dl><div><dt>Usual A/B</dt><dd>Naive user-level randomization. Both groups share advertiser budgets.</dd></div><div><dt>Split budget</dt><dd>Budget-Split. Randomize users and split the wallet.</dd></div><div><dt>Switch every 4 hours</dt><dd>Switchback. The whole market alternates between versions in time blocks.</dd></div><div><dt>Category split</dt><dd>Advertiser Cluster. Randomize groups of advertisers with little competition across groups.</dd></div></dl>
-      <h2 className="d3">How Check works</h2>
-      <p>We compare revenue during the test with the revenue expected from each group before the test, adjusted for the shared growth rate. The old group's loss as a share of the new group's gain is a warning sign, not proof.</p>
-      <ul><li>50% or more: most of the win may be moved money.</li><li>10% to below 50%: some may be moved money.</li><li>Below 10%: no sign in these numbers.</li><li>No positive gain: the new version did not grow.</li></ul>
-      <p>These cutoffs are rules of thumb, not statistical tests. Chance or a change in demand can look the same.</p>
-      <h2 className="d3">Read the papers</h2>
-      <ul className="research-links"><li><a href="https://arxiv.org/abs/2012.08724">Trustworthy Online Marketplace Experimentation with Budget-split Design</a> (Liu, Mao and Kang, 2021)</li><li><a href="https://arxiv.org/abs/2402.07322">Interference Among First-Price Pacing Equilibria: A Bias and Variance Analysis</a> (Liao et al., 2025)</li><li><a href="https://github.com/aansensei/ad-auction-interference-sim">Project repository</a></li></ul>
+      </div> : source.status !== 'missing' && <p className="cap benchmark-status" role="status">{sourceMessage(source.status)}</p>}
+        </div>
+      </div>
+
+      <h2 className="d3 research-title">The four designs</h2>
+      <div className="method-grid">{designs.map(d => <article key={d}><DesignFigure design={d} /><div><h3>{designNames[d]}</h3><p>{methods[d]}</p></div></article>)}</div>
+
+      <div className="research-row">
+        <div><h2 className="d3">How Check works</h2><p>How much of the new group's gain did the old group lose?</p></div>
+        <div>
+          <CheckScale />
+          <p>We compare revenue during the test with the revenue expected from each group before the test, adjusted for the shared growth rate. The old group's loss as a share of the new group's gain is a warning sign, not proof.</p>
+          <p>If the new version did not grow, there is no win to question. These cutoffs are rules of thumb, not statistical tests. Chance or a change in demand can look the same.</p>
+        </div>
+      </div>
+
+      <div className="research-row">
+        <h2 className="d3">What this does not show</h2>
+        <p>The market is synthetic. It explains how shared budgets mislead a test, not how large the error is at a real company. The toy model uses first-price pacing equilibrium (Conitzer et al., 2022) with 100 advertisers, 50,000 auctions and 3 seeds. It has no confidence intervals. It assumes the same market can be run with each version for everyone.</p>
+      </div>
+
+      <div className="research-row">
+        <div><h2 className="d3">Cite this project</h2><p>If it helps your work, a citation helps ours.</p></div>
+        <div className="research-cite"><CopyBlock label="APA citation" text={apa} /><CopyBlock label="BibTeX citation" text={bibtex} /></div>
+      </div>
+
+      <h2 className="d3 research-title">References</h2>
+      <p>Shared budgets misleading a test is a known problem. We did not discover it. These are the papers this project learns from.</p>
+      <ul className="research-refs">{references.map(r => <li key={r.pdf}><p className="ref-learned">{r.learned}</p><div><p>{r.entry}</p><a target="_blank" rel="noreferrer" className="cap" href={r.pdf}>Free PDF<span className="sr-only"> of {r.short}</span></a></div></li>)}</ul>
+      <p className="research-code-link"><a target="_blank" rel="noreferrer" href="https://github.com/aansensei/ad-auction-interference-sim">Project code on GitHub</a></p>
     </div>
   </section>;
 }

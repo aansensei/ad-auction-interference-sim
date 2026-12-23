@@ -12,6 +12,8 @@ An advertiser has $100 a day. In the test, the new version spends $55 of it and 
 
 Give the new version to everyone and there is nobody left to take from. The gain disappears, and in some markets revenue even falls.
 
+This bias is known (Basse et al., 2016; Liu et al., 2021). What this project adds is an open simulator that compares four designs across budget levels and scores them by how often they lead to the wrong launch decision, a question Johari et al. (2024) study for other marketplaces.
+
 ## A story (illustrative, not a real case)
 
 A team trains a better click model. In the A/B test, the new model earns 5% more, so they ship it. A month later, revenue is down.
@@ -22,7 +24,7 @@ This project asks which experiment design would have warned them.
 
 ## Early signal
 
-From the toy check (first-price pacing equilibrium, 100 advertisers, 50,000 auctions, 3 seeds, no confidence intervals). Numbers are revenue lift of treatment over control.
+From the toy check (first-price pacing equilibrium, Conitzer et al., 2022; 100 advertisers, 50,000 auctions, 3 seeds, no confidence intervals). Numbers are revenue lift of treatment over control.
 
 | Budgets | True effect | Naive A/B says | Budget-Split says |
 | :--- | :--- | :--- | :--- |
@@ -47,6 +49,15 @@ cd frontend
 npm ci
 npm run dev
 ```
+
+## Designs compared
+
+| Design | How it assigns treatment | Based on |
+| :--- | :--- | :--- |
+| Naive user-level | Users are split, wallets are shared | Common practice |
+| Budget-Split | Users and every advertiser's budget are split | Liu et al. (2021) |
+| Switchback | The whole market switches version over time | Bojinov et al. (2023) |
+| Advertiser Cluster | Groups of advertisers that rarely compete get different versions | Submarket idea from Liao et al. (2025) |
 
 ## Architecture
 
@@ -94,3 +105,28 @@ Full diagrams: [roadmap/system-architecture.md](roadmap/system-architecture.md).
 | `report/` | Technical report |
 | `frontend/` | Static web app, to be deployed on Vercel |
 | `data/` | Simulation output (not tracked) |
+
+## Cite this project
+
+Nguyen, A., & Nguyen, T. (2026). *Ad-auction interference simulator* [Computer software]. GitHub. https://github.com/aansensei/ad-auction-interference-sim
+
+GitHub also builds APA and BibTeX from [CITATION.cff](CITATION.cff) through "Cite this repository".
+
+## References
+
+APA 7th edition. The note under each source is our own summary of what this project took from it.
+
+- Basse, G. W., Soufiani, H. A., & Lambert, D. (2016). Randomization and the pernicious effects of limited budgets on auction experiments. In *Proceedings of the 19th International Conference on Artificial Intelligence and Statistics* (Vol. 51, pp. 1412–1420). PMLR. https://proceedings.mlr.press/v51/basse16b.html ([free preprint](https://arxiv.org/abs/1605.09171))
+  - Budgets can badly bias an auction test, and giving each group its own pot of money reduces that. It is an early form of the split wallet.
+- Bojinov, I., Simchi-Levi, D., & Zhao, J. (2023). Design and analysis of switchback experiments. *Management Science*, *69*(7), 3759–3777. https://doi.org/10.1287/mnsc.2022.4583 ([free preprint](https://arxiv.org/abs/2009.00148))
+  - A version can keep having an effect after it is switched off, so the length of each time block matters. That is why we compare blocks of 1, 4 and 12 hours.
+- Conitzer, V., Kroer, C., Panigrahi, D., Schrijvers, O., Stier-Moses, N. E., Sodomka, E., & Wilkens, C. A. (2022). Pacing equilibrium in first price auction markets. *Management Science*, *68*(12), 8515–8535. https://doi.org/10.1287/mnsc.2022.4310 ([free preprint](https://arxiv.org/abs/1811.07166))
+  - When every advertiser paces a budget in first-price auctions, the market settles on one outcome, and it can be computed. Our toy model computes it.
+- Johari, R., Li, H., Murthy, A., & Weintraub, G. Y. (2024). *When does interference matter? Decision-making in platform experiments* (arXiv:2410.06580). arXiv. https://doi.org/10.48550/arXiv.2410.06580
+  - A biased test does not always lead to a bad decision, and removing bias can make a test less sensitive. So we count wrong decisions, not only bias.
+- Liao, L., Kroer, C., Leonenkov, S., Schrijvers, O., Shi, L., Stier-Moses, N., & Zhang, C. (2025). Interference among first-price pacing equilibria: A bias and variance analysis. In *The Thirteenth International Conference on Learning Representations*. https://openreview.net/forum?id=6bDJ3CIm5w ([free preprint](https://arxiv.org/abs/2402.07322))
+  - Budgets cut into very small pieces make a test work worse. Testing inside nearly separate submarkets helps, but any leak between them brings some bias back.
+- Liu, M., Mao, J., & Kang, K. (2021). Trustworthy and powerful online marketplace experimentation with budget-split design. In *Proceedings of the 27th ACM SIGKDD Conference on Knowledge Discovery & Data Mining* (pp. 3319–3329). Association for Computing Machinery. https://doi.org/10.1145/3447548.3467193 ([free preprint](https://arxiv.org/abs/2012.08724))
+  - Splitting both the users and every budget creates two markets that share no money. In their own tests, the usual approach typically overstated the effect.
+
+More related work: [reference/README.md](reference/README.md). How this project differs: [roadmap/references.md](roadmap/references.md) (Vietnamese).

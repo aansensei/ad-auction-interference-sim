@@ -61,7 +61,7 @@ button, .button, .wallet-card { user-select: none; -webkit-user-select: none; -w
     --fold-right: env(viewport-segment-width 1 0);
     --fold-gap: calc(env(viewport-segment-left 1 0) - env(viewport-segment-right 0 0));
   }
-  main > .section:not(.check-page), .cut-container, .home-results, .home-door { max-width: var(--fold-left); }
+  main > .section:not(.check-page), .cut-container, .home-door { max-width: var(--fold-left); }
 }
 
 @media (max-width: 1279px) {

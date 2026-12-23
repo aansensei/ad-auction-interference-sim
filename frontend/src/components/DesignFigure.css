@@ -1,0 +1,18 @@
+.design-figure { width: min(320px,100%); }
+.figure-budget_split { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.figure-budget_split .wallet-card { aspect-ratio: .793; border-radius: 16px; transition: transform .8s cubic-bezier(.22,1,.36,1); }
+.figure-budget_split:not(.on) .wallet-card:first-child { transform: translateX(6px); }
+.figure-budget_split:not(.on) .wallet-card:last-child { transform: translateX(-6px); }
+.figure-budget_split.on .wallet-card:first-child { transform: rotate(-3deg); }
+.figure-budget_split.on .wallet-card:last-child { transform: rotate(3deg); }
+.figure-switchback { display: grid; grid-template-columns: repeat(6,1fr); gap: 6px; }
+.figure-switchback .wallet-card { aspect-ratio: .33; border-radius: 9px; transform-origin: bottom; transition: transform .55s cubic-bezier(.22,1,.36,1); }
+.figure-switchback:not(.on) .wallet-card { transform: scaleY(.12); transition-duration: .3s; }
+.figure-switchback.on .wallet-card:nth-child(2) { transition-delay: .18s; }
+.figure-switchback.on .wallet-card:nth-child(3) { transition-delay: .36s; }
+.figure-switchback.on .wallet-card:nth-child(4) { transition-delay: .54s; }
+.figure-switchback.on .wallet-card:nth-child(5) { transition-delay: .72s; }
+.figure-switchback.on .wallet-card:nth-child(6) { transition-delay: .9s; }
+.figure-cluster { display: grid; grid-template-columns: repeat(2,1fr); gap: 12px; }
+.figure-cluster .wallet-card { border-radius: 12px; }
+@media (prefers-reduced-motion: reduce) { .design-figure .wallet-card { transition: none; } }

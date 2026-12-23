@@ -2,7 +2,7 @@
 
 Mỗi tài liệu giải quyết gì, mình lấy gì từ nó, và đọc xong phải trả lời được gì. Thuật ngữ xem ở [glossary.md](glossary.md).
 
-Hai paper chính mới được đọc phần abstract, phần mở đầu và các đoạn mô tả thiết kế, chưa đọc chứng minh. Hai tài liệu bổ trợ được tóm tắt theo kiến thức chung, chưa đối chiếu bản gốc.
+Hai paper chính mới được đọc phần abstract, phần mở đầu và các đoạn mô tả thiết kế, chưa đọc chứng minh. Bài Switchback mới đọc abstract và phần mở đầu. Bài CUPED được tóm tắt theo kiến thức chung, chưa đối chiếu bản gốc.
 
 ## 1. Liu, Mao, Kang: Budget-split Design (LinkedIn)
 
@@ -28,7 +28,9 @@ Hai paper chính mới được đọc phần abstract, phần mở đầu và c
 - **Đọc:** abstract và phần 1. CM đọc thêm phần định nghĩa pacing equilibrium.
 - **Trả lời được:** pacing equilibrium là gì? Submarket không tách hẳn thì sao?
 
-## 3. Bojinov và cộng sự: thiết kế Switchback (Management Science)
+## 3. Bojinov, Simchi-Levi, Zhao: thiết kế Switchback
+
+[arXiv:2009.00148](https://arxiv.org/abs/2009.00148)
 
 - **Ý tưởng:** khi không chia được user, đổi cả hệ thống qua lại giữa hai arm theo thời gian, gán ngẫu nhiên từng khung.
 - **Vấn đề chính:** carryover, và số khung ít nên variance lớn.
@@ -70,24 +72,29 @@ Hiện tượng chung ví làm A/B test bị lệch **không phải phát hiện
 
 | Công trình | Họ đã làm gì | Mình khác ở đâu |
 | :--- | :--- | :--- |
-| Basse, Azari Soufiani, Lambert (2016). [Randomization and The Pernicious Effects of Limited Budgets on Auction Experiments](https://arxiv.org/abs/1605.09171) | Chỉ ra ngân sách làm A/B test đấu giá bị lệch | Mình so nhiều kiểu test và chấm bằng quyết định ship |
-| Johari, Li, Murthy, Weintraub (2024). [When Does Interference Matter? Decision-Making in Platform Experiments](https://arxiv.org/abs/2410.06580) | Hỏi đúng câu "lệch thì quyết định có sai không", cho hàng tái sử dụng được như phòng cho thuê | Ví tiền có thể cạn, nên hai bản khác nhau vẫn thu bằng nhau |
-| Johari, Page, Weintraub (2023). [Price Experimentation and Interference](https://arxiv.org/abs/2310.17165) | Vẽ vùng mà A/B test giá báo ngược dấu | Mình vẽ cho đấu giá quảng cáo có ví |
-| Bright, Delarue, Lobel (2022). [Reducing Marketplace Interference Bias Via Shadow Prices](https://arxiv.org/abs/2205.02274) | Lấy dữ liệu A/B test đã chạy, giải lại hai thế giới rồi trừ nhau (Two-LP), cho bài toán ghép cặp | Replay (D19) đem ý này sang đấu giá có ví |
-| Liao, Kroer (2023). [Statistical Inference and A/B Testing for First-Price Pacing Equilibria](https://arxiv.org/abs/2301.02276) | Thống kê cho A/B test đã chia ví, trong mô hình pacing equilibrium | Mình xét cả test chưa chia ví |
-| Shekhar, Howard (2026). [Choosing Online Experiment Designs under Interference](https://arxiv.org/abs/2605.25290) | So nhiều kiểu test, gồm cả 4 kiểu của mình, bằng điểm rủi ro | Mình chạy đấu giá có ví và chấm bằng tỉ lệ quyết định sai |
-| Zalando (2026). [ZMS Budget Split](https://engineering.zalando.com/posts/2026/09/scaling-reliable-experimentation-in-two-sided-adtech-marketplace.html) | Dùng Budget-Split thật, chia ví của mọi campaign tham gia | D18 hỏi: chỉ chia ví của một số advertiser thì sao |
+| [Basse et al. (2016)](https://arxiv.org/abs/1605.09171) | Chỉ ra ngân sách làm A/B test đấu giá bị lệch, và gợi ý tách túi tiền riêng cho mỗi nhóm, trước bài Budget-Split | Mình so nhiều kiểu test và chấm bằng quyết định ship |
+| [Johari et al. (2024)](https://arxiv.org/abs/2410.06580) | Hỏi đúng câu "lệch thì quyết định có sai không", cho hàng tái sử dụng được như phòng cho thuê | Ví tiền có thể cạn, nên hai bản khác nhau vẫn thu bằng nhau |
+| [Johari et al. (2023)](https://arxiv.org/abs/2310.17165) | Vẽ vùng mà A/B test giá báo ngược dấu | Mình vẽ cho đấu giá quảng cáo có ví |
+| [Bright et al. (2025)](https://arxiv.org/abs/2205.02274) | Lấy dữ liệu A/B test đã chạy, giải lại hai thế giới rồi trừ nhau (Two-LP), cho bài toán ghép cặp | Replay (D19) đem ý này sang đấu giá có ví |
+| [Liao & Kroer (2023)](https://arxiv.org/abs/2301.02276) | Thống kê cho A/B test đã chia ví, trong mô hình pacing equilibrium | Mình xét cả test chưa chia ví |
+| [Shekhar & Howard (2026)](https://arxiv.org/abs/2605.25290) | So nhiều kiểu test, gồm cả 4 kiểu của mình, bằng điểm rủi ro | Mình chạy đấu giá có ví và chấm bằng tỉ lệ quyết định sai |
+| [Restelli & Garcia Alvarado (2026)](https://engineering.zalando.com/posts/2026/09/scaling-reliable-experimentation-in-two-sided-adtech-marketplace.html), Zalando | Dùng Budget-Split thật, chia ví của mọi campaign tham gia | D18 hỏi: chỉ chia ví của một số advertiser thì sao |
+
+Tên bài đầy đủ theo APA 7: [reference/README.md](../reference/README.md).
 
 Mới tìm kiếm có giới hạn, nên chỉ được nói "chưa tìm thấy ai làm", không nói "đầu tiên".
+
+Mô hình thị trường của toy check là first-price pacing equilibrium của [Conitzer et al. (2022)](https://arxiv.org/abs/1811.07166).
 
 ## 7. Quy tắc dẫn nguồn
 
 Áp dụng cho README, report, web và resume.
 
 1. Dùng ý, công thức, định nghĩa hay con số của người khác thì dẫn nguồn **ngay tại chỗ đó**, kèm link.
-2. Mỗi nguồn ghi đủ: tác giả, năm, tên bài, link. Chép từ trang arXiv hoặc trang tạp chí **bản mới nhất**, không chép lại từ bài khác hay từ kết quả tìm kiếm, vì tên và danh sách tác giả có thể sai.
+2. Viết theo **APA 7**. Trong bài ghi (Liu et al., 2021), cuối bài có danh sách xếp theo họ tác giả. Có bản đăng chính thức thì dẫn bản đó, chưa có thì dẫn arXiv. Chép từ trang gốc, không chép lại từ bài khác hay từ kết quả tìm kiếm, vì tên và danh sách tác giả có thể sai.
 3. Chỉ dẫn bài đã mở ra đọc đoạn liên quan. Chưa đọc thì chưa dẫn.
 4. Viết bằng lời của mình. Trích nguyên văn thì để trong ngoặc kép.
 5. Số của mình dẫn mã trong [results.md](results.md). Không để người đọc lẫn số của mình với số của paper.
 6. README và report có mục **References** ở cuối. Web có danh sách nguồn ở trang Research, và chỗ nào dùng ý của paper thì link tới đó.
-7. Mục 6 thêm bài mới thì cập nhật luôn README, report và web.
+7. Ở README và trang Research, dưới mỗi nguồn ghi một hai câu mình học được gì từ nó, viết lại bằng lời của mình.
+8. Danh sách đầy đủ nằm ở [reference/README.md](../reference/README.md). Thêm bài mới thì thêm ở đó trước, rồi tới chỗ dùng nó.
