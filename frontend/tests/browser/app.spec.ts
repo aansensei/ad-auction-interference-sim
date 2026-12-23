@@ -3,7 +3,7 @@ import AxeBuilder from '@axe-core/playwright';
 import plan from '../fixtures/plan.json' with { type: 'json' };
 import benchmark from '../fixtures/benchmark.json' with { type: 'json' };
 
-const routes = ['/', '/play', '/check', '/plan', '/research', '/about', '/authors', '/not-found'];
+const routes = ['/', '/today', '/play', '/check', '/plan', '/research', '/about', '/authors', '/not-found'];
 
 async function ready(page: Page, path: string) {
   await page.goto(path);

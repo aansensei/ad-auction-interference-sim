@@ -7,7 +7,7 @@ import './Why.css';
 const words = 'Ad platforms trust the A/B test. But when two versions spend the same budgets, the winner may only be taking money from the loser. After launch, nobody can see what would have happened instead. So we built a market that can live the same day twice.'.split(' ');
 
 const doors = [
-  { to: '/check', who: 'You run ads', what: 'See if a win was new money or moved money.' },
+  { to: '/today', who: 'You run ads', what: "See today's daily budget and whether your money lasts the month." },
   { to: '/plan', who: 'You design tests', what: 'Compare four ways to split a market before you start.' },
   { to: '/research', who: 'You build estimators', what: 'Score yours where the real effect is known.' },
 ];

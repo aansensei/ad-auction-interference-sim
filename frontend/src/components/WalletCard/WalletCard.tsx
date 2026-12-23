@@ -13,16 +13,20 @@ type Props = {
   line?: boolean;
   shadow?: boolean;
   smooth?: boolean;
+  reverse?: boolean;
   className?: string;
 };
 
-export default function WalletCard({ seam = 50, lightX, lightY, children, line = true, shadow = false, smooth = false, className = '' }: Props) {
+export default function WalletCard({ seam = 50, lightX, lightY, children, line = true, shadow = false, smooth = false, reverse = false, className = '' }: Props) {
   const reduced = useReducedMotion();
   const card = useRef<HTMLDivElement>(null);
   const local = useMotionValue(typeof seam === 'number' ? seam : seam.get());
   const position = typeof seam === 'number' ? local : seam;
   const zero = useMotionValue(0);
-  const clip = useTransform(position, x => `inset(0 0 0 ${Math.max(0, Math.min(100, x))}%)`);
+  const clip = useTransform(position, x => {
+    const clamped = Math.max(0, Math.min(100, x));
+    return reverse ? `inset(0 ${100 - clamped}% 0 0)` : `inset(0 0 0 ${clamped}%)`;
+  });
   const seamLeft = useTransform(position, x => `${x}%`);
   const seamOpacity = useTransform(position, x => x > 0 && x < 100 ? 1 : 0);
   const shineX = useTransform(lightX ?? zero, x => x * 24 + '%');

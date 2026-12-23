@@ -17,6 +17,7 @@ export default function Footer({ dark }: { dark: boolean }) {
         <nav aria-labelledby="footer-explore">
           <h2 id="footer-explore">Explore</h2>
           <Link to="/" viewTransition>Overview</Link>
+          <Link to="/today" viewTransition>Today</Link>
           <Link to="/play" viewTransition>Play</Link>
           <Link to="/check" viewTransition>Check</Link>
           <Link to="/plan" viewTransition>Plan</Link>

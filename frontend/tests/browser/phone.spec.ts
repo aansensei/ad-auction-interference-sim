@@ -3,7 +3,7 @@ import AxeBuilder from '@axe-core/playwright';
 import plan from '../fixtures/plan.json' with { type: 'json' };
 import benchmark from '../fixtures/benchmark.json' with { type: 'json' };
 
-const routes = ['/', '/play', '/check', '/plan', '/research', '/about', '/authors', '/not-found'];
+const routes = ['/', '/today', '/play', '/check', '/plan', '/research', '/about', '/authors', '/not-found'];
 const upright = [[360, 640], [344, 882], [393, 852], [440, 956], [466, 678], [669, 951], [720, 800], [884, 690]];
 const sizes = [...upright, ...upright.map(([w,h]) => [h,w])];
 test.use({ isMobile: true, hasTouch: true });
