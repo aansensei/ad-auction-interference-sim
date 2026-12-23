@@ -33,8 +33,8 @@ def _unpack(result, design, seed):
     return lift, low, high
 
 
-def own_estimator(metrics, design):
-    est = estimate(metrics, design)
+def own_estimator(metrics, design, days=None):
+    est = estimate(metrics, design, days=days)
     low, high = interval(est)
     return est.lift, low, high
 

@@ -55,6 +55,7 @@ Ba mốc ở mục 6 là cổng kiểm tra. Mốc 2 quan trọng nhất.
 - `run_experiment(cfg)` trả kết quả trong bộ nhớ, việc ghi file nằm bên ngoài.
 - Chạy được với config nhỏ (ví dụ 5.000 auction, 50 advertiser).
 - Batch cho Plan cần 3 mức `leak` và chạy 28 ngày thí nghiệm. Kết quả 7 và 14 ngày cắt ra từ cùng lần chạy đó.
+- Lưu batch cho Plan ở `{root}/leak={low,medium,high}/design=.../budget=.../seed=.../metrics.parquet`, budget là `2.0`, `1.0`, `0.4`. `python -m analytics.plan` đọc đúng cấu trúc này.
 - Trình duyệt dùng số nguyên 32 bit, nên mảng dùng để đếm hoặc đánh chỉ số thì ép về `np.intp`.
 
 **Biết là xài được khi** đưa cho người ngoài mà không hướng dẫn: một người chơi xong Play dưới 2 phút và nói lại được vì sao bị lừa, một người dùng Plan chọn được kiểu test cho tình huống của họ, một người chấm được estimator của mình trong 15 phút theo README.
@@ -163,7 +164,7 @@ Xong thì mở pull request vào `main`, người kia review, merge, xóa branch
 | Trạng thái | Task |
 | :--- | :--- |
 | Xong, nằm trên `main` | C1, C2 (chưa có ví), D1 đến D5, D12 (bản đầu, chưa deploy) |
-| Trên `main`, mới chạy trên dữ liệu giả | D6 đến D9, D13, D16. Khi simulator có ví (C4) thì chạy lại trên kết quả của simulator |
+| Trên `main`, mới chạy trên dữ liệu giả | D6 đến D9, D13, D15, D16. Khi simulator có ví (C4) thì chạy lại trên kết quả của simulator |
 | Tiếp theo, cần cho Mốc 1 | C3 và một lệnh chạy hai global rồi ghi `metrics.parquet` |
 
 ### Ngày 1 và 2 (làm chung, không cần branch)

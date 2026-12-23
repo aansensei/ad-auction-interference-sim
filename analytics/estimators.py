@@ -74,8 +74,10 @@ def cluster_estimate(experiment, pre, arm):
     return Estimate(log_lift=log_lift, se=float(np.sqrt(var)), df=min(ks) - 1)
 
 
-def _estimate_cluster(path, metric):
-    exp_ids, exp_y, exp_n = unit_totals(path, "adv_segment", metric=metric, period="experiment")
+def _estimate_cluster(path, metric, days=None):
+    exp_ids, exp_y, exp_n = unit_totals(
+        path, "adv_segment", metric=metric, period="experiment", days=days
+    )
     pre_ids, pre_y, pre_n = unit_totals(path, "adv_segment", metric=metric, period="pre")
 
     # union keeps segments seen in only one period, w/ 0 filled in the other
@@ -97,15 +99,15 @@ def _estimate_cluster(path, metric):
     return cluster_estimate(e_by_arm[seg_arm, cols], p_by_arm[seg_arm, cols], seg_arm)
 
 
-def estimate(path, design, metric="revenue"):
+def estimate(path, design, metric="revenue", days=None):
     if design in ("naive_user", "budget_split"):
         # se by bucket, not by auction: auctions of one user are not independent
-        _, y, n = unit_totals(path, "user_bucket", metric=metric, period="experiment")
+        _, y, n = unit_totals(path, "user_bucket", metric=metric, period="experiment", days=days)
         return ratio_estimate(y, n)
     if design in SWITCHBACK_DESIGNS:
         # se by day: budgets reset daily, so windows inside a day affect each other
-        _, y, n = unit_totals(path, "day", metric=metric, period="experiment")
+        _, y, n = unit_totals(path, "day", metric=metric, period="experiment", days=days)
         return ratio_estimate(y, n)
     if design == "cluster":
-        return _estimate_cluster(path, metric)
+        return _estimate_cluster(path, metric, days=days)
     raise ValueError(f"unknown design: {design}")
