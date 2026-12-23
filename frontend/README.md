@@ -1,0 +1,111 @@
+# Same Wallet, frontend
+
+A static web app that shows how an A/B test can mislead when both groups spend the same advertiser budgets.
+
+Home, Play and Check are implemented using the existing toy-model results. Plan and Research show their methodology and wait for the full simulator outputs.
+
+## Run it
+
+```bash
+cd frontend
+npm ci
+npm run dev
+```
+
+Other commands: `npm run typecheck`, `npm test`, `npm run build`, then `npm run test:browser` (tests the production preview).
+
+## How it connects to the simulator
+
+The app never imports Python and never talks to a database. It reads JSON files, so the two sides can be built separately.
+
+```text
+engine + algorithms  ->  data/*.parquet  ->  analytics  ->  frontend/public/data/*.json  ->  pages
+```
+
+| File | Written by | Used by | Exists |
+| :--- | :--- | :--- | :--- |
+| `public/data/results.json` | Copied from the table in the root README, later `analytics/` | Home, Play | First version |
+| `public/data/plan.json` | `analytics/`, after the full batch | Plan | Not yet |
+| `public/data/benchmark.json` | `analytics/`, after the full batch | Research | Not yet |
+
+A missing `plan.json` or `benchmark.json` is normal. The page then says what it is waiting for and shows no numbers.
+
+### Units
+
+- Lift, bias and RMSE are percentages: `5.36` means 5.36%.
+- Rates are fractions from 0 to 1: `0.08` means 8 out of 100.
+- Every file has a `source` sentence. The app prints it next to the numbers.
+- Design names match the Python side: `naive_user`, `budget_split`, `switchback`, `cluster`.
+- Budget levels: `loose`, `medium`, `tight`.
+
+### results.json
+
+```json
+{
+  "version": 1,
+  "source": "Toy model, 3 seeds, no confidence intervals",
+  "ship_threshold_pct": 0.5,
+  "results": {
+    "loose":  { "truth": 6.74,  "naive_user": 6.91, "budget_split": 6.81 },
+    "medium": { "truth": -3.57, "naive_user": 5.36, "budget_split": -3.07 },
+    "tight":  { "truth": 0.00,  "naive_user": 5.16, "budget_split": 0.02 }
+  }
+}
+```
+
+### plan.json
+
+One row for each combination of market, design and duration. The values below only show the types.
+
+```text
+{
+  "version": 1,
+  "source": string,
+  "seeds": integer,
+  "rows": [{
+    "budget": "loose" | "medium" | "tight",
+    "leak": "low" | "medium" | "high",
+    "days": 7 | 14 | 28,
+    "design": "naive_user" | "budget_split" | "switchback" | "cluster",
+    "wrong_decision_rate": number,
+    "wrong_decision_se": number,
+    "bias_pct": number,
+    "rmse_pct": number
+  }]
+}
+```
+
+Shorter durations can be cut from the same 28 day run, so they do not need extra simulation.
+
+### benchmark.json
+
+```text
+{
+  "version": 1,
+  "source": string,
+  "seeds": integer,
+  "rows": [{ "estimator": string, "bias_pct": number, "rmse_pct": number,
+             "ci_coverage": number, "wrong_decision_rate": number }]
+}
+```
+
+### To plug in real results
+
+1. Export the JSON from `analytics/` into `public/data/`.
+2. Run `npm test`. The data checks fail if a field is missing or a unit looks wrong.
+3. Open the page. No component needs to change.
+
+### If the experiment service is added later
+
+All loading goes through `src/data/source.ts`. Only that file changes when a result comes from the API instead of a JSON file. Pages receive the same types either way.
+
+## Where things live
+
+| Path | What it holds |
+| :--- | :--- |
+| `src/data/` | Types, loading and validation |
+| `src/lib/` | Pure functions: Check maths, Play scoring, number formats |
+| `src/motion/` | Springs and shared animations |
+| `src/components/WalletCard/` | The metal card, used on every page |
+| `src/pages/` | One folder for each page |
+| `src/styles/` | Colour, type and spacing tokens |

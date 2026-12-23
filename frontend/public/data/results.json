@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "source": "Toy model, 3 seeds, no confidence intervals",
+  "ship_threshold_pct": 0.5,
+  "results": {
+    "loose": { "truth": 6.74, "naive_user": 6.91, "budget_split": 6.81 },
+    "medium": { "truth": -3.57, "naive_user": 5.36, "budget_split": -3.07 },
+    "tight": { "truth": 0.0, "naive_user": 5.16, "budget_split": 0.02 }
+  }
+}

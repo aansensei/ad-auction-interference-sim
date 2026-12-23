@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "source": "Test fixture only",
+  "seeds": 2,
+  "rows": [
+    {
+      "estimator": "Test estimator",
+      "bias_pct": 0.1,
+      "rmse_pct": 0.2,
+      "ci_coverage": 0.95,
+      "wrong_decision_rate": 0.1
+    }
+  ]
+}

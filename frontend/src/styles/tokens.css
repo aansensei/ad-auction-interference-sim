@@ -1,0 +1,13 @@
+:root {
+  color-scheme: light;
+  --paper: #f5f5f7;
+  --white: #ffffff;
+  --ink: #1d1d1f;
+  --soft: #6e6e73;
+  --line: #d2d2d7;
+  --orange: #f26a1b;
+  --orange-text: #b43f00;
+  --black: #000000;
+  --nav-height: 52px;
+  --content: 1072px;
+}
