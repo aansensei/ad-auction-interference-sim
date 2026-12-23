@@ -28,7 +28,7 @@ DEFAULT_CFG = {
 }
 
 
-def build_mock(cfg, path, seed):
+def build_mock(cfg, path, seed, lift=0.05):
     # order of rng calls matters: market, then arrivals, then router, then outcomes
     rng = np.random.default_rng(seed)
     market = generate_market(cfg, rng)
@@ -41,8 +41,8 @@ def build_mock(cfg, path, seed):
 
     # pre-period (day < 0) is never treated, even though the router labels an arm
     treated = (arm == 1) & (day >= 0)
-    revenue = rng.exponential(1.0, n) * np.where(treated, 1.05, 1.0)
-    clicks = rng.random(n) < 0.05 * np.where(treated, 1.05, 1.0)
+    revenue = rng.exponential(1.0, n) * np.where(treated, 1 + lift, 1.0)
+    clicks = rng.random(n) < 0.05 * np.where(treated, 1 + lift, 1.0)
 
     w = MetricsWriter(path)
     w.add(
