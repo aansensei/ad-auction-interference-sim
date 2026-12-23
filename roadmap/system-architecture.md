@@ -117,6 +117,9 @@ Simulator tách hai đại lượng: `true_ctr` (chỉ thị trường biết, d
 
 - Ở chế độ này treatment **không đổi `true_ctr`**. Lift chỉ đến từ việc chọn người thắng khác đi.
 - Pre-period có một phần nhỏ auction chọn advertiser ngẫu nhiên, để log không chỉ chứa người đã thắng.
+- **Cỡ market:** các lần chạy có model CTR dùng `num_users: 2000` và `latent_dim: 4`. Các lần chạy `synthetic_lift` giữ 50.000 user và 16 chiều. Lý do: với 100.000 auction mỗi ngày, 50.000 user thì mỗi người có chưa tới 1 click trong 5 ngày, model không học được gu. 2.000 user thì khoảng 15 click mỗi người.
+- Hai cỡ market là hai bộ kết quả riêng, không trộn vào cùng một bảng. Lần chạy có model cần ground truth của chính cỡ đó.
+- Xác suất của matrix factorization được chỉnh lại (hai tham số) trên một ngày không dùng để train, vì đấu giá hay chọn trúng quảng cáo bị đoán cao.
 - Model đóng băng trong thời gian thí nghiệm, không train lại.
 - Vì giá thầu phụ thuộc `pred_ctr`, model đoán cao sẽ làm revenue tăng giả. Luôn báo cáo kèm calibration và giá trị advertiser nhận được (value x click).
 - Chế độ `synthetic_lift` giữ lại để kiểm tra pipeline, vì lift của nó biết trước. Ở chế độ này `pred_ctr` bằng `true_ctr` đã nhân `(1 + lift)` cho advertiser ở treatment, và click rút từ chính giá trị đó.
@@ -147,9 +150,9 @@ experiment:
   num_seeds: 50
 
 market:
-  num_users: 50000
+  num_users: 50000              # 2000 khi dùng model CTR, xem mục 3.1
   num_advertisers: 200
-  latent_dim: 16
+  latent_dim: 16                # 4 khi dùng model CTR
   num_segments: 20
   leak: 0.1
   lift_low: -0.10

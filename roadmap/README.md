@@ -8,7 +8,7 @@ Dự án làm gì và vì sao: [project-plan.md](project-plan.md). Thiết kế 
 
 **Câu hỏi:** khi các advertiser dùng chung ngân sách, kiểu A/B test nào còn cho quyết định ship đúng, và ở mức ngân sách nào thì kiểu nào bắt đầu sai?
 
-**Sản phẩm cuối** (hiện có `scripts/toy_check.py` và bản đầu của web app trên branch `feat/d12-web`):
+**Sản phẩm cuối** (hiện có `scripts/toy_check.py` và bản đầu của web app trong `frontend/`):
 
 | # | Sản phẩm | Ai | Vai trò |
 | :--- | :--- | :--- | :--- |
@@ -121,13 +121,13 @@ Không đọc reference vẫn code được tuần 1, nhưng sẽ không trả l
 
 ## 4. CI/CD
 
-- **CI** (`ci.yml`): mỗi push và pull request vào `main` chạy `ruff check` và `pytest`. Từ khi merge `feat/d12-web` thì thêm typecheck, test và build cho `frontend/`.
+- **CI** (`ci.yml`): mỗi push và pull request vào `main` chạy `ruff check` và `pytest`. Với `frontend/` thì chạy thêm typecheck, test và build.
 - **CD:** Vercel tự deploy `frontend/` khi `main` thay đổi, sau khi nối project.
 - Chỉ merge khi CI xanh.
 
 ## 5. Branch
 
-**Làm tới đâu tạo branch tới đó.** Hiện có 3 branch: `feat/d1-market` (DS), `feat/d12-web` (DS) và `feat/c1-auction` (CM). Tên các branch sau lấy theo cột Branch ở mục 6.
+**Làm tới đâu tạo branch tới đó.** Đang làm: `feat/d6-ground-truth` (DS, chờ review), `feat/d13-ctr-models` (DS) và `feat/c1-auction` (CM). Tên các branch sau lấy theo cột Branch ở mục 6.
 
 Bắt đầu một branch đã có:
 
@@ -136,7 +136,7 @@ git fetch origin
 ```
 
 ```powershell
-git switch feat/d1-market
+git switch feat/c1-auction
 ```
 
 ```powershell
@@ -156,6 +156,15 @@ git push -u origin feat/d2-traffic
 Xong thì mở pull request vào `main`, người kia review, merge, xóa branch.
 
 ## 6. Task
+
+**Tiến độ (23/12/2026)**
+
+| Trạng thái | Task |
+| :--- | :--- |
+| Xong, nằm trên `main` | D1 đến D5, D12 (bản đầu, chưa deploy) |
+| Đang review | D6 đến D9, [pull request 3](https://github.com/aansensei/ad-auction-interference-sim/pull/3). Mới chạy trên dữ liệu giả |
+| Đang làm | D13 |
+| Tiếp theo, cần cho Mốc 1 | C1, C2, C3 |
 
 ### Ngày 1 và 2 (làm chung, không cần branch)
 
@@ -199,7 +208,7 @@ Xong thì mở pull request vào `main`, người kia review, merge, xóa branch
 | :--- | :--- | :--- | :--- | :--- |
 | D8 | DS | `feat/d8-switchback-cluster` | Estimators Switchback (1h, 4h, 12h) và Cluster | Chạy đủ 6 chế độ |
 | D9 | DS | `feat/d9-inference` | Cluster-robust SE, block bootstrap, CI coverage | Coverage A/A gần 95% |
-| D13 | DS | `feat/d13-ctr-models` | Model CTR: trung bình theo advertiser (control) và logistic matrix factorization (treatment) | Treatment có log loss thấp hơn trên dữ liệu giữ lại, có biểu đồ calibration |
+| D13 | DS | `feat/d13-ctr-models` | Model CTR: trung bình theo advertiser (control) và logistic matrix factorization (treatment). Market 2.000 user, 4 chiều | Treatment có log loss thấp hơn trên dữ liệu giữ lại, có biểu đồ calibration |
 | D14 | DS | `feat/d14-model-treatment` | Dùng model làm treatment, chạy lại đủ thiết kế | Bảng offline metric, lift thật, lift từng thiết kế đo, quyết định đúng hay sai |
 | C7 | CM | `feat/c7-runner` | Runner đa tiến trình, 50 seed | Full batch bằng một lệnh |
 | C9 | CM | `feat/c9-speed` | Numba nếu batch quá chậm | Đo trước và sau |

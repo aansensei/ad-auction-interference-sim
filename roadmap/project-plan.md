@@ -56,9 +56,11 @@ Web app là trang tĩnh trong `frontend/`, deploy bằng Vercel, nên chạy đ�
 
 - [x] Plan, architecture, paper tham khảo.
 - [x] `scripts/toy_check.py` chạy được, kiểm tra hiện tượng.
-- [ ] Simulator: **chưa có**.
-- [x] Web app: bản đầu trên branch `feat/d12-web`, Play dùng số toy model, Plan và Research chờ simulator.
-- [ ] Analytics, report: **chưa có**.
+- [x] Market, traffic, router, writer (D1 đến D5).
+- [ ] Đấu giá, ví ngân sách, simulator: **chưa có**. Đây là phần đang quyết định Mốc 1 và Mốc 2.
+- [x] Web app: bản đầu trong `frontend/`, chưa deploy. Play dùng số toy model, Plan và Research chờ simulator.
+- [ ] Analytics (D6 đến D9): đang review, mới chạy trên dữ liệu giả.
+- [ ] Report: **chưa có**.
 
 ## 5. Các quyết định thiết kế đã chốt
 
