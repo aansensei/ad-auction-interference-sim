@@ -21,12 +21,6 @@
 .lean-cards { position: absolute; right: -7vw; top: 9vh; width: 58vw; display: grid; gap: 26px; }
 .lean-cards .wallet-card { width: 78%; }
 .lean-cards .wallet-card + .wallet-card { margin-left: 22%; }
-.home-results { background: var(--paper); min-height: 90svh; }
-.result-rows { display: grid; gap: 44px; margin-top: 64px; }
-.result-row { display: grid; grid-template-columns: 120px 1fr; gap: 32px; align-items: center; }
-.result-values { grid-column: 2; display: flex; gap: 28px; flex-wrap: wrap; margin-top: -30px; font-variant-numeric: tabular-nums; }
-.result-values b { font-weight: 600; }
-.results-source { margin-top: 28px; }
 @media (min-width: 821px) and (max-width: 1100px) {
   .giant-card { right: -36vw; width: 96vw; top: -8vh; }
   .home-play-door .door-copy .d1, .home-check-door .door-copy .d1 { font-size: clamp(42px, 5.6vw, 62px); }
@@ -38,9 +32,6 @@
   .lean-cards { width: 112vw; right: -24vw; top: 5svh; gap: 16px; }
   .lean-cards .wallet-card { width: 66%; }
   .home-check-door { min-height: 96svh; }
-  .result-row { grid-template-columns: 1fr; gap: 4px; }
-  .result-values { grid-column: 1; margin-top: 0; gap: 12px 20px; }
-  .result-rows { gap: 36px; }
 }
 @media (min-width: 1600px) {
   .home-door { min-height: min(100svh, 1200px); }
@@ -79,7 +70,6 @@
 
 @media (max-width: 1279px) {
   .hero h1, .door-copy, .hero .lead { overflow-wrap: anywhere; }
-  .result-values { overflow-wrap: anywhere; }
 }
 /* Fill tall phone scenes without adding a second scroll region. */
 @media (max-width: 820px) and (min-height: 501px) {

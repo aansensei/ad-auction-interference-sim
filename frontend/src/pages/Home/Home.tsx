@@ -3,6 +3,8 @@ import type { Results, SourceState } from '../../data/source';
 import { useSource, sourceMessage } from '../../data/source';
 import { PageMeta } from '../../components/PageMeta';
 import Hero from './Hero';
+import Findings from './Findings';
+import Why from './Why';
 import { useReducedMotion } from 'motion/react';
 import { Doors } from './Scenes';
 import { percent } from '../../lib/format';
@@ -10,21 +12,6 @@ import './Home.css';
 import { useShortLandscape } from '../../motion/useShortLandscape';
 
 const Cut = lazy(() => import('./Cut'));
-const ResultsChart = lazy(() => import('./ResultsChart'));
-
-function DeferredResults({ result }: { result: SourceState<Results> }) {
-  const target = useRef<HTMLDivElement>(null);
-  const [ready, setReady] = useState(false);
-  useEffect(() => {
-    const observer = new IntersectionObserver(entries => {
-      if (entries.some(e => e.isIntersecting)) { setReady(true); observer.disconnect(); }
-    }, { rootMargin: '600px' });
-    if (target.current) observer.observe(target.current);
-    return () => observer.disconnect();
-  }, []);
-  const placeholder = <section className="section home-results center"><h2 className="d2">The usual test holds up only when budgets are loose.</h2></section>;
-  return <div ref={target}>{ready ? <Suspense fallback={placeholder}><ResultsChart result={result} /></Suspense> : placeholder}</div>;
-}
 
 function DeferredCut({ result }: { result: SourceState<Results> }) {
   const marker = useRef<HTMLDivElement>(null);
@@ -61,9 +48,10 @@ export default function Home() {
   return <>
     <PageMeta title="Same Wallet" description="Two versions. One wallet. See how shared advertiser budgets can mislead an A/B test." />
     <Hero />
+    <Findings result={results} />
+    <Why />
     <DeferredCut result={results} />
     <Doors data={results.status === 'ready' ? results.data : undefined} />
-    <DeferredResults result={results} />
   </>;
 }
 

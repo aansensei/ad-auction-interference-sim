@@ -11,6 +11,13 @@ export function correctAnswer(data: Results, round: number, ship: boolean) {
   const [budget] = rounds[round];
   return ship === shouldShip(data.results[budget].truth, data.ship_threshold_pct);
 }
+export function verdict(data: Results, budget: Budget, design: TestedDesign) {
+  const row = data.results[budget];
+  const says = shouldShip(row[design], data.ship_threshold_pct), real = shouldShip(row.truth, data.ship_threshold_pct);
+  if (says === real) return 'Right call';
+  if (!says) return 'Would drop a real gain';
+  return row.truth < 0 ? 'Would ship a loss' : 'Would ship no gain';
+}
 export function trustingScore(data: Results) {
   return rounds.reduce((score, [budget, design], i) => score + Number(correctAnswer(data, i, shouldShip(data.results[budget][design], data.ship_threshold_pct))), 0);
 }
