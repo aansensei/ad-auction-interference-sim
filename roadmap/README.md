@@ -21,7 +21,7 @@ Dự án làm gì và vì sao: [project-plan.md](project-plan.md). Thiết kế 
 
 **Câu trả lời cuối** có dạng: "ở ngân sách vừa, Naive A/B bảo ship một model làm giảm doanh thu trong X% số lần, Budget-Split sai Y%". X và Y chưa biết. Kết quả nhạt mà đo đúng và giải thích được vẫn là kết quả tốt, nên không hứa trước con số lớn.
 
-**Xong khi đủ 6 điều:**
+**Xong khi đủ 7 điều:**
 
 1. Simulator tái lập được hiện tượng: Naive lệch xa ground truth khi ngân sách thiếu, và không lệch khi ngân sách dư.
 2. Test A/A (hai nhóm giống hệt) cho kết quả quanh 0, độ phủ CI gần 95%. Thấp hơn một chút vẫn chấp nhận được và phải ghi vào report, như paper Liao.
@@ -29,6 +29,7 @@ Dự án làm gì và vì sao: [project-plan.md](project-plan.md). Thiết kế 
 4. Máy sạch chạy `make reproduce` ra đúng số trong report.
 5. Mỗi người giải thích được phần của người kia trong 5 phút.
 6. Mọi con số trong README, report, web và resume đều có mã trong [results.md](results.md).
+7. README, report và web dẫn nguồn đủ theo [quy tắc dẫn nguồn](references.md#7-quy-tắc-dẫn-nguồn).
 
 Ba mốc ở mục 6 là cổng kiểm tra. Mốc 2 quan trọng nhất.
 
@@ -222,19 +223,29 @@ Xong thì mở pull request vào `main`, người kia review, merge, xóa branch
 
 | ID | Ai | Branch | Task | Xong khi |
 | :--- | :--- | :--- | :--- | :--- |
-| D11 | DS | `feat/d11-report` | Technical report trong `report/` | Biểu đồ có error bars, có mục giới hạn và mục lý thuyết pacing, mỗi con số dẫn mã trong `results.md` |
-| D12 | DS | `feat/d12-web` | Web app trong `frontend/`: Play, Check, khung Plan và Research. Bản đầu dùng số toy model, tuần 4 thay bằng số thật | Deploy được trên Vercel, xài được trên điện thoại, số khớp report |
+| D11 | DS | `feat/d11-report` | Technical report trong `report/` | Biểu đồ có error bars, có mục giới hạn và mục lý thuyết pacing, mỗi con số dẫn mã trong `results.md`, có mục References |
+| D12 | DS | `feat/d12-web` | Web app trong `frontend/`: Play, Check, khung Plan và Research. Bản đầu dùng số toy model, tuần 4 thay bằng số thật | Deploy được trên Vercel, xài được trên điện thoại, số khớp report, trang Research có danh sách nguồn |
 | D15 | DS | `feat/d15-plan` | Xuất `plan.json` từ batch đầy đủ cho trang Plan | Trang Plan hiện tỉ lệ quyết định sai kèm sai số, khớp report |
 | D16 | DS | `feat/d16-benchmark` | Benchmark: lệnh chấm estimator, một ví dụ mẫu, hướng dẫn, xuất `benchmark.json` cho trang Research | Người ngoài làm theo README là chấm được |
 | C10 | CM | `feat/c10-reproduce` | `make reproduce`, Dockerfile, benchmark | Máy sạch chạy ra đúng số |
 | C14 | CM | `feat/c14-cache-limits` | Cache theo hash của config, giới hạn kích thước run, API key cho `POST` | Gửi trùng config không chạy lại; request quá lớn bị từ chối |
 | C15 | CM | `feat/c15-service-deploy` | Docker Compose (api, worker, postgres), CI build image, deploy | Máy sạch `docker compose up` là chạy |
 
+**Sau Mốc 3, theo thứ tự** (lý do ở [project-plan.md](project-plan.md), mục Điểm riêng của dự án):
+
+| ID | Ai | Branch | Task | Xong khi |
+| :--- | :--- | :--- | :--- | :--- |
+| D17 | DS | `feat/d17-decision-map` | Bản đồ quyết định sai: mức ngân sách x kiểu thay đổi (đều, lẫn lộn, advertiser nhỏ tăng và lớn giảm). Tách khen nhầm với chê nhầm | Có hình kèm sai số cho report và trang Plan |
+| D18 | DS | `feat/d18-partial-split` | Chỉ chia ví của advertiser hay hết tiền, chọn bằng dữ liệu pre-period. So với Naive, Budget-Split đủ, và chia ngẫu nhiên cùng số ví | Biết cần chia bao nhiêu ví, và khi nào chia thiếu tệ hơn không chia |
+| D19 | DS | `feat/d19-replay` | Sửa kết quả test Naive bằng log giá thầu | So với Naive, với cách giữ nguyên hệ số pacing, và với Budget-Split. Có trường hợp hỏng |
+
+D18 cần simulator cho phép chọn advertiser nào có hai ví. D19 cần chế độ ghi log giá thầu trước pacing, gồm cả advertiser thua và advertiser bị loại vì hết tiền, chỉ bật cho vài run. Hai việc này thuộc phần CM, **hỏi CM trước khi chốt**.
+
 **Stretch:** Lab chạy simulator trong trình duyệt, CUPED (D10, branch `feat/d10-cuped`), Dual Mirror Descent (C8), GSP, debiasing theo Liao et al., chia ngân sách nhiều arm hơn để tìm chỗ budget-split hỏng.
 
 ## 7. Trễ thì cắt theo thứ tự
 
-1. Stretch.
+1. Stretch, D19, rồi D18.
 2. Switchback 1h và 12h, giữ 4h.
 3. Deploy công khai của service (giữ chạy được bằng Docker Compose).
 4. Cache và giới hạn (C14).

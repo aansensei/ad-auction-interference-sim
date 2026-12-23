@@ -85,13 +85,26 @@ Web app là trang tĩnh trong `frontend/`, deploy bằng Vercel, nên chạy đ�
 
 | Câu hỏi | Các lựa chọn | Chốt trước |
 | :--- | :--- | :--- |
-| Khi nào thì ship? | Cận dưới của CI lớn hơn 0 (architecture doc và code analytics), hoặc lift lớn hơn 0,5% (Play đang dùng, vì số toy chưa có CI) | Bảng kết quả chính ở Mốc 3 |
+| Khi nào thì ship? | Cận dưới của CI lớn hơn 0 (architecture doc và code analytics), hoặc lift lớn hơn 0,5% (Play đang dùng, vì số toy chưa có CI). DS nghiêng về 0,5%: khi mọi ví cạn, lift thật bằng 0, nên mốc 0 biến sai số làm tròn thành "nên ship" | Bảng kết quả chính ở Mốc 3 |
 | `leak` mặc định bao nhiêu? | Giữ 0,1, hoặc hạ xuống 0,01. Thử sớm 4 seed, 5.000 auction một ngày, chưa có ví: với 0,1 mỗi auction có khoảng 19 đối thủ khác segment so với 10 cùng segment, và Cluster báo +26% trong khi lift thật là +6,6%. Với 0 thì Cluster khớp | C5, vì đổi `leak` phải calibrate lại ngân sách |
+
+### Điểm riêng của dự án
+
+Bias do chung ví đã có người nghiên cứu ([references.md](references.md), mục 6). Phần mình thêm, xếp theo thứ tự ưu tiên:
+
+1. **Bản đồ quyết định sai (D17).** Ví cạn cỡ nào, thay đổi kiểu nào thì Naive khen nhầm bản dở, và khi nào chê nhầm bản tốt.
+   - Ví dụ tính tay: một advertiser có ví 400 đô, bản nào cũng tiêu hết 400. Lift thật bằng 0. Bản mới trả giá cao hơn 5%, hai nhóm chung một ví, nên Naive báo +5%.
+   - Liu et al. viết là chưa gặp trường hợp đổi dấu, nhưng có thể xảy ra khi thay đổi giúp nhóm cạn ví và hại nhóm dư ví. Mình tìm xem nó xảy ra lúc nào.
+2. **Chia ví một phần (D18).** Budget-Split chia ví của mọi advertiser. Nếu chỉ chia ví của những ai hay hết tiền thì có đủ không? Chia thiếu thì có tệ hơn không chia không?
+3. **Replay (D19).** Test Naive đã chạy xong thì sửa lại bằng log giá thầu được không, và khi nào thì cách sửa này hỏng.
+
+Cả ba là **giả thuyết**, cần simulator có ví. Ra kết quả ngược lại thì vẫn báo cáo.
 
 ### Dự án không khẳng định điều gì
 
 Giữ mục này đi kèm mọi lần giới thiệu dự án (report, web, resume).
 
+- Không nói mình phát hiện ra bias do chung ví, và không nói "đầu tiên".
 - Mọi con số đến từ **sàn giả lập**, không phải dữ liệu của công ty nào.
 - Kết quả đúng cho các mức ngân sách, độ cạnh tranh và cách đấu giá đã chạy. Không suy ra mọi sàn quảng cáo đều vậy.
 - Trang Check đưa ra **dấu hiệu cảnh báo**, không kết luận test của người dùng sai.
