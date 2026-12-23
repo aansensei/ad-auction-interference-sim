@@ -30,6 +30,8 @@ async function layout(page: Page) {
       const node = walker.currentNode;
       const el = node.parentElement!;
       if (!node.textContent?.trim() || el.closest('script, style, .sr-only, [aria-hidden="true"], .skip-link, pre')) continue;
+      // a closed panel hides its text on purpose
+      if (!el.checkVisibility({ visibilityProperty: true })) continue;
       const range = document.createRange();
       range.selectNodeContents(node);
       for (const r of Array.from(range.getClientRects())) {
@@ -48,6 +50,12 @@ async function layout(page: Page) {
   expect(problems).toEqual([]);
 }
 
+async function openDisclaimer(page: Page) {
+  await page.getByRole('button', { name: /^Disclaimer/ }).tap();
+  await expect(page.getByText('Last updated:')).toBeVisible();
+  await layout(page);
+}
+
 for (const [width, height] of sizes) {
   test(`phone layouts ${width}x${height}, all eight pages`, async ({ page }) => {
     await page.setViewportSize({ width, height });
@@ -59,6 +67,7 @@ for (const [width, height] of sizes) {
       if (path === '/plan') await expect(page.getByText('10.0 out of 100')).toBeVisible();
       if (path === '/research') await expect(page.getByText('Test estimator')).toBeVisible();
       await layout(page);
+      if (path === '/about') await openDisclaimer(page);
     }
   });
 }
@@ -179,6 +188,7 @@ for (const [width,height] of [[393,852],[852,393]]) {
       await ready(page,path);
       await page.addStyleTag({content:'html {font-size: 200% !important}'});
       await layout(page);
+      if (path === '/about') await openDisclaimer(page);
       if (path === '/play') {
         await page.getByRole('button', { name: 'Ship it', exact: true }).tap();
         await layout(page);

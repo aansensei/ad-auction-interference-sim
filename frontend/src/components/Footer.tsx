@@ -1,6 +1,7 @@
 import { Link } from 'react-router';
 import WalletCard from './WalletCard/WalletCard';
 import { Brand } from './Header';
+import Disclaimer from './Disclaimer';
 import './Footer.css';
 
 const REPO = 'https://github.com/aansensei/ad-auction-interference-sim';
@@ -38,6 +39,7 @@ export default function Footer({ dark }: { dark: boolean }) {
         <p>&copy; 2026 An Nguyen and Toan Nguyen</p>
         <p>Simulated data. It says nothing about any real company.</p>
       </div>
+      <Disclaimer />
       <div className="footer-card" aria-hidden="true">
         <WalletCard seam={50}><span className="wallet-engraved footer-word">Same Wallet</span></WalletCard>
       </div>

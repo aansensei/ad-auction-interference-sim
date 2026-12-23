@@ -1,4 +1,4 @@
-.footer { padding: 0 max(24px, var(--safe-right)) 0 max(24px, var(--safe-left)); background: var(--paper); color: var(--soft); font-size: 14px; letter-spacing: -.012em; overflow: hidden; }
+.footer { padding: 0 max(24px, var(--safe-right)) 0 max(24px, var(--safe-left)); background: var(--paper); color: var(--soft); font-size: 14px; letter-spacing: -.012em; overflow: clip; }
 .footer-inner { max-width: var(--content); margin: auto; padding-top: 56px; border-top: 1px solid var(--line); }
 .footer-grid { display: grid; grid-template-columns: 1.9fr 1fr 1fr 1fr; gap: 40px 32px; }
 .footer-brand .brand { color: var(--ink); }
