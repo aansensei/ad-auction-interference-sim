@@ -3,6 +3,7 @@ import { Outlet, ScrollRestoration, useLocation } from 'react-router';
 import Header from './Header';
 import Footer from './Footer';
 import './Layout.css';
+import { observeScroll } from '../motion/observeScroll';
 
 export default function Layout() {
   const { pathname } = useLocation();
@@ -13,14 +14,11 @@ export default function Layout() {
       document.querySelector<HTMLElement>('main h1')?.focus({ preventScroll: true });
       previous.current = pathname;
     }
-    const update = () => {
-      const section = document.querySelector('.home-play-door');
-      const rect = section?.getBoundingClientRect();
-      setOverBlack(Boolean(pathname === '/' && rect && rect.top < 28 && rect.bottom > 28));
-    };
-    update();
-    window.addEventListener('scroll', update, { passive: true });
-    return () => window.removeEventListener('scroll', update);
+    const section = pathname === '/' ? document.querySelector<HTMLElement>('.home-play-door') : null;
+    if (!section) { setOverBlack(false); return; }
+    return observeScroll(section, (y, { top, height }) => {
+      setOverBlack(top < y + 28 && top + height > y + 28);
+    });
   }, [pathname]);
   const dark = pathname === '/play' || overBlack;
   return <>

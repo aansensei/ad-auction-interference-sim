@@ -5,7 +5,13 @@ import './Header.css';
 const routes = [['/play', 'Play'], ['/check', 'Check'], ['/plan', 'Plan'], ['/research', 'Research'], ['/about', 'About']];
 
 export function Brand() {
-  return <Link className="brand" to="/" viewTransition><span className="brand-mark" aria-hidden="true" />Same Wallet</Link>;
+  return <Link className="brand" to="/" viewTransition>
+    <svg className="brand-mark" viewBox="0 0 102 72" aria-hidden="true">
+      <path className="brand-silver" d="M0 0h21l15 30v42ZM51 0l15 30v42L51 42Z" />
+      <path className="brand-orange" d="M36 30 51 0v42L36 72ZM66 30 81 0h21L66 72Z" />
+    </svg>
+    Same Wallet
+  </Link>;
 }
 
 export default function Header({ dark }: { dark: boolean }) {

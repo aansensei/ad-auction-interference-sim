@@ -23,6 +23,7 @@ export default function Check() {
   const [values, setValues] = useState(example);
   const [isExample, setIsExample] = useState(true);
   const [announcement, setAnnouncement] = useState('');
+  const fields = useRef<Array<HTMLInputElement | null>>([]);
   const selection = useRef<{ element: HTMLInputElement; caret: number } | null>(null);
   const result = check(values[0], values[1], values[2], values[3], values[4]);
   const summary = result ? `${result.heading} Test reports ${percent(result.reported * 100)}. Both groups together ${percent(result.total * 100)}.` : 'Enter four amounts above zero and an expected change greater than minus 100 percent.';
@@ -41,8 +42,26 @@ export default function Check() {
     setValues(old => old.map((v, i) => i === index ? formatted.text : v));
     setIsExample(false);
   }
+  useEffect(() => {
+    const viewport = window.visualViewport;
+    const reveal = () => {
+      const field = document.activeElement;
+      if (field instanceof HTMLInputElement && fields.current.includes(field)) field.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    };
+    viewport?.addEventListener('resize', reveal);
+    return () => viewport?.removeEventListener('resize', reveal);
+  }, []);
   function field(index: number, label: string) {
-    return <label><span>{label}</span><input type="text" inputMode="decimal" value={values[index]} onChange={e => update(index, e)} autoComplete="off" spellCheck={false} /></label>;
+    return <label><span>{label}</span><input ref={el => { fields.current[index] = el; }} type="text" inputMode="decimal" enterKeyHint={index === 4 ? 'done' : 'next'} value={values[index]} onChange={e => update(index, e)} onKeyDown={e => {
+      if (e.key !== 'Enter') return;
+      e.preventDefault();
+      if (index === 4) e.currentTarget.blur();
+      else fields.current[index + 1]?.focus();
+    }} autoComplete="off" spellCheck={false} /></label>;
+  }
+  function toggleSign() {
+    setValues(old => old.map((v, i) => i !== 4 ? v : v.startsWith('-') ? v.slice(1) : '-' + v.replace(/^\+/, '')));
+    setIsExample(false);
   }
   return <section className="check-page section page">
     <PageMeta title="New money, or moved money?" description="Check whether a test's revenue win may have come from shared advertiser budgets. Your numbers stay in your browser." />
@@ -53,7 +72,7 @@ export default function Check() {
         <form onSubmit={e => e.preventDefault()}>
           <fieldset><legend>Before</legend><div className="input-group">{field(0, 'Old version')}{field(1, 'New version')}</div></fieldset>
           <fieldset><legend>During</legend><div className="input-group">{field(2, 'Old version')}{field(3, 'New version')}</div></fieldset>
-          <fieldset><legend>Growth you expected anyway</legend><div className="input-group">{field(4, 'Percent')}</div></fieldset>
+          <fieldset><legend>Growth you expected anyway</legend><div className="input-group percent-group">{field(4, 'Percent')}<button type="button" className="sign-button" aria-label={values[4].startsWith('-') ? 'Make growth positive' : 'Make growth negative'} onPointerDown={e => { if (document.activeElement === fields.current[4]) e.preventDefault(); }} onClick={toggleSign}>±</button></div></fieldset>
           <div className="check-privacy"><span className="cap">{isExample ? 'These are example numbers. Yours never leave this browser.' : 'Your numbers never leave this browser.'}</span>
             <button type="button" className="clear-button" onClick={() => { setValues(blank); setIsExample(false); }}>Clear</button></div>
         </form>

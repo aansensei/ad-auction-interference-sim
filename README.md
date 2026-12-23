@@ -4,7 +4,13 @@
 
 This project simulates an ad auction market, computes the true effect of a new ranking model, and measures how often four experiment designs (Naive user-level, Advertiser Cluster, Switchback, Budget-Split) lead to the wrong launch decision as budgets get tight.
 
-> **Status: design stage.** The simulator is not written yet. The only runnable code is a small feasibility check, `scripts/toy_check.py`, and its tests.
+> **Status: early stage.** The full simulator is not written yet. Two things run today: a small feasibility check, `scripts/toy_check.py`, and the Same Wallet web app in `frontend/`, which shows the numbers from that check.
+
+## The problem
+
+An advertiser has $100 a day. In the test, the new version spends $55 of it and the old version $45. The new version looks 22% better, but the advertiser still spent $100.
+
+Give the new version to everyone and there is nobody left to take from. The gain disappears, and in some markets revenue even falls.
 
 ## A story (illustrative, not a real case)
 
@@ -31,6 +37,16 @@ python scripts/toy_check.py
 ```
 
 Install with `pip install -r requirements.txt`. The script takes a few minutes.
+
+## Web app
+
+Play a launch decision game, or check your own test for moved money. Needs Node.js.
+
+```powershell
+cd frontend
+npm ci
+npm run dev
+```
 
 ## Architecture
 
@@ -75,5 +91,5 @@ Full diagrams: [roadmap/system-architecture.md](roadmap/system-architecture.md).
 | `scripts/` | Feasibility check and utilities |
 | `tests/` | Unit and integration tests |
 | `report/` | Technical report |
-| `frontend/` | Static web app, to be deployed on Vercel (first version on `feat/d12-web`) |
+| `frontend/` | Static web app, to be deployed on Vercel |
 | `data/` | Simulation output (not tracked) |

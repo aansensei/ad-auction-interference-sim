@@ -9,3 +9,7 @@
   .about-row { grid-template-columns: 1fr; gap: 12px; padding: 28px 0; }
   .about-worlds { gap: 12px; margin-top: 24px; }
 }
+
+@media (pointer: coarse) {
+  .about-row a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; }
+}

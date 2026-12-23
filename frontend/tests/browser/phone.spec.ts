@@ -1,0 +1,189 @@
+import { test, expect, type Page, type Locator } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
+import plan from '../fixtures/plan.json' with { type: 'json' };
+import benchmark from '../fixtures/benchmark.json' with { type: 'json' };
+
+const routes = ['/', '/play', '/check', '/plan', '/research', '/about', '/authors', '/not-found'];
+const upright = [[360, 640], [344, 882], [393, 852], [440, 956], [466, 678], [669, 951], [720, 800], [884, 690]];
+const sizes = [...upright, ...upright.map(([w,h]) => [h,w])];
+test.use({ isMobile: true, hasTouch: true });
+
+async function ready(page: Page, path: string) {
+  await page.goto(path);
+  await expect(page.locator('main h1')).toBeVisible();
+  if (path === '/play') await expect(page.getByRole('button', { name: 'Ship it', exact: true })).toBeVisible();
+  if (path === '/') await expect(page.getByRole('slider')).toHaveAttribute('aria-valuetext', 'New version 55 dollars, old version 45 dollars');
+}
+
+async function layout(page: Page) {
+  const problems = await page.evaluate(() => {
+    const issues: string[] = [];
+    if (document.documentElement.scrollWidth > innerWidth + 1) issues.push('Horizontal overflow');
+    for (const el of document.querySelectorAll<HTMLElement>('button, a[href], input, select')) {
+      if (el.closest('[aria-hidden="true"], .sr-only') || el.classList.contains('skip-link')) continue;
+      const r = el.getBoundingClientRect();
+      if (!r.width || !r.height) continue;
+      if (r.width < 43.5 || r.height < 43.5) issues.push('Small target: ' + (el.textContent?.trim() || el.getAttribute('aria-label') || el.tagName) + ' ' + r.width.toFixed(1) + 'x' + r.height.toFixed(1));
+    }
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) {
+      const node = walker.currentNode;
+      const el = node.parentElement!;
+      if (!node.textContent?.trim() || el.closest('script, style, .sr-only, [aria-hidden="true"], .skip-link, pre')) continue;
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      for (const r of Array.from(range.getClientRects())) {
+        if (!r.width || !r.height) continue;
+        if (r.left < -1 || r.right > innerWidth + 1) issues.push('Text outside viewport: ' + node.textContent.trim());
+        for (let parent: HTMLElement | null = el; parent; parent = parent.parentElement) {
+          const style = getComputedStyle(parent);
+          if (style.overflowX !== 'hidden' && style.overflowY !== 'hidden' && style.overflowX !== 'clip' && style.overflowY !== 'clip') continue;
+          const box = parent.getBoundingClientRect();
+          if (r.left < box.left - 2 || r.right > box.right + 2 || r.top < box.top - 2 || r.bottom > box.bottom + 2) issues.push('Clipped text: ' + node.textContent.trim());
+        }
+      }
+    }
+    return [...new Set(issues)];
+  });
+  expect(problems).toEqual([]);
+}
+
+for (const [width, height] of sizes) {
+  test(`phone layouts ${width}x${height}, all eight pages`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.route('**/data/plan.json', route => route.fulfill({ json: plan }));
+    await page.route('**/data/benchmark.json', route => route.fulfill({ json: benchmark }));
+    for (const path of routes) {
+      await ready(page, path);
+      if (path === '/plan') await expect(page.getByText('10.0 out of 100')).toBeVisible();
+      if (path === '/research') await expect(page.getByText('Test estimator')).toBeVisible();
+      await layout(page);
+    }
+  });
+}
+
+async function fullyVisible(locator: Locator, page: Page) {
+  await expect(locator).toBeVisible();
+  const box = (await locator.boundingBox())!;
+  const { width, height } = page.viewportSize()!;
+  expect(box.x).toBeGreaterThanOrEqual(-1);
+  expect(box.y).toBeGreaterThanOrEqual(0);
+  expect(box.x + box.width).toBeLessThanOrEqual(width + 1);
+  expect(box.y + box.height).toBeLessThanOrEqual(height + 1);
+}
+
+for (const [width,height] of [[852,393],[678,466],[640,360],[882,344],[956,440]]) {
+  test(`all six rounds fit in short landscape ${width}x${height}`, async ({ page }) => {
+    await page.setViewportSize({ width,height });
+    await ready(page, '/play');
+    for (let i = 1; i <= 6; i++) {
+      await expect(page.locator('h1')).toHaveText(`Test ${i} of 6`);
+      const ship = page.getByRole('button', { name: 'Ship it', exact: true });
+      await fullyVisible(ship, page);
+      await fullyVisible(page.getByRole('button', { name: "Don't ship" }), page);
+      await fullyVisible(page.locator('.deck'), page);
+      await ship.tap();
+      await page.waitForTimeout(750);
+      const next = page.getByRole('button', { name: i === 6 ? 'See your score' : 'Next test' });
+      await fullyVisible(next, page);
+      await fullyVisible(page.locator('.play-say'), page);
+      await next.tap();
+    }
+    await expect(page.getByRole('heading', { name: 'Your score' })).toBeVisible();
+  });
+}
+
+test('fold and rotate preserve Check values and Play round and score', async ({ page }) => {
+  await page.setViewportSize({ width:466, height:678 });
+  await ready(page, '/check');
+  const input = page.getByRole('group', { name: 'During' }).getByRole('textbox', { name: 'New version' });
+  await input.fill('60000');
+  for (const [width,height] of [[669,951],[951,669],[466,678]]) {
+    await page.setViewportSize({ width,height });
+    await expect(input).toHaveValue('60,000');
+    await expect(page.getByTestId('check-reported')).toHaveText('+30.4%');
+  }
+  await ready(page, '/play');
+  for (let i = 0; i < 2; i++) {
+    await page.getByRole('button', { name: 'Ship it', exact: true }).tap();
+    await page.getByRole('button', { name: 'Next test' }).tap();
+  }
+  await expect(page.locator('h1')).toHaveText('Test 3 of 6');
+  for (const [width,height] of [[669,951],[951,669],[466,678]]) {
+    await page.setViewportSize({ width,height });
+    await expect(page.locator('h1')).toHaveText('Test 3 of 6');
+  }
+  for (let i = 3; i <= 6; i++) {
+    await page.getByRole('button', { name: 'Ship it', exact: true }).tap();
+    await page.getByRole('button', { name: i === 6 ? 'See your score' : 'Next test' }).tap();
+  }
+  await expect(page.locator('.score-number')).toHaveText('2 of 6');
+});
+
+test('Check typing: Next, Done, decimal keyboard and sign', async ({ page }) => {
+  await page.setViewportSize({ width:852,height:393 });
+  await ready(page, '/check');
+  const fields = page.locator('form input');
+  for (let i = 0; i < 5; i++) {
+    await expect(fields.nth(i)).toHaveAttribute('inputmode', 'decimal');
+    await expect(fields.nth(i)).toHaveAttribute('enterkeyhint', i === 4 ? 'done' : 'next');
+  }
+  await fields.nth(0).focus();
+  await fullyVisible(page.getByTestId('check-reported'), page);
+  await fullyVisible(page.getByTestId('check-total'), page);
+  for (let i = 0; i < 4; i++) {
+    await page.keyboard.press('Enter');
+    await expect(fields.nth(i+1)).toBeFocused();
+  }
+  await fields.nth(4).fill('5');
+  await page.getByRole('button', {name: 'Make growth negative'}).tap();
+  await expect(fields.nth(4)).toHaveValue('-5');
+  await page.getByRole('button', {name: 'Make growth positive'}).tap();
+  await expect(fields.nth(4)).toHaveValue('5');
+  await fields.nth(4).focus();
+  await page.keyboard.press('Enter');
+  await expect(fields.nth(4)).not.toBeFocused();
+});
+
+for (const [width,height] of [[393,852],[852,393]]) {
+  test(`axe phone ${width}x${height}, all routes and Play back`, async ({ page }) => {
+    await page.setViewportSize({ width,height });
+    for (const path of routes) {
+      await ready(page, path);
+      const violations = (await new AxeBuilder({ page }).analyze()).violations;
+      expect(violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>n.target)}))).toEqual([]);
+      if (path==='/play') {
+        await page.getByRole('button',{name:'Ship it',exact:true}).tap();
+        await page.waitForTimeout(800);
+        expect((await new AxeBuilder({page}).analyze()).violations).toEqual([]);
+      }
+    }
+  });
+}
+
+test('short landscape cut uses both still states', async ({ page }) => {
+  await page.setViewportSize({width:852,height:393});
+  await ready(page,'/');
+  await page.getByTestId('cut-story').scrollIntoViewIfNeeded();
+  await expect(page.locator('.cut-static .cut-stage')).toHaveCount(2);
+  await expect(page.getByTestId('cut-reported').first()).toHaveText('+5.4%');
+  await expect(page.getByTestId('cut-reported').last()).toHaveText('\u22123.1%');
+});
+
+for (const [width,height] of [[393,852],[852,393]]) {
+  test(`large text reflows at 200 percent ${width}x${height}`, async ({ page }) => {
+    await page.setViewportSize({width,height});
+    await page.emulateMedia({reducedMotion:'reduce'});
+    for (const path of routes) {
+      await ready(page,path);
+      await page.addStyleTag({content:'html {font-size: 200% !important}'});
+      await layout(page);
+      if (path === '/play') {
+        await page.getByRole('button', { name: 'Ship it', exact: true }).tap();
+        await layout(page);
+      }
+    }
+  });
+}
+

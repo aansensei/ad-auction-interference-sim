@@ -1,2 +1,2 @@
-.skip-link { position: fixed; z-index: 20; top: 4px; left: 4px; clip-path: inset(50%); background: var(--white); color: var(--ink); padding: 12px; }
+.skip-link { position: fixed; z-index: 20; top: max(4px, var(--safe-top)); left: max(4px, var(--safe-left)); clip-path: inset(50%); background: var(--white); color: var(--ink); padding: 12px; }
 .skip-link:focus { clip-path: none; }

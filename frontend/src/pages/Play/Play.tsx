@@ -13,7 +13,9 @@ import { deal, flip } from '../../motion/springs';
 import './Play.css';
 
 function Game({ source }: { source: SourceState<Results> }) {
-  const reduced = useReducedMotion();
+  const prefersReduced = useReducedMotion();
+  const [paused, setPaused] = useState(false);
+  const reduced = prefersReduced || paused;
   const angle = useMotionValue(0);
   const light = useTransform(angle, [0, 180], [-1, 1]);
   const shine = useTransform(light, x => x * 24 + "%");
@@ -22,11 +24,26 @@ function Game({ source }: { source: SourceState<Results> }) {
   const [visible, setVisible] = useState(false);
   const [copied, setCopied] = useState('');
   const actionsRef = useRef<HTMLDivElement>(null);
+  const deckRef = useRef<HTMLDivElement>(null);
   const title = useRef<HTMLHeadingElement>(null);
   const ended = index === rounds.length;
   const answered = !ended && answers.length > index;
   const previous = useRef({ index, answered, ended });
   const score = answers.filter(Boolean).length;
+  useEffect(() => {
+    if (!deckRef.current) return;
+    let onscreen = true;
+    const update = () => setPaused(document.hidden || !onscreen);
+    const observer = new IntersectionObserver(([entry]) => { onscreen = entry.isIntersecting; update(); });
+    observer.observe(deckRef.current);
+    document.addEventListener('visibilitychange', update);
+    update();
+    return () => {
+      observer.disconnect();
+      document.removeEventListener('visibilitychange', update);
+    };
+  }, [source.status, ended]);
+  useEffect(() => { if (reduced && answered) setVisible(true); }, [reduced, answered]);
   useEffect(() => {
     if (previous.current.index === index && previous.current.answered === answered && previous.current.ended === ended) return;
     previous.current = { index, answered, ended };
@@ -37,10 +54,10 @@ function Game({ source }: { source: SourceState<Results> }) {
     return () => cancelAnimationFrame(frame);
   }, [index, answered, ended]);
 
-  if (source.status !== 'ready') return <>
+  if (source.status !== 'ready') return <div className="play-round">
     <h1 className="d3 center" ref={title} tabIndex={-1}>Ship or not?</h1>
     <p role="status" className="cap center">{sourceMessage(source.status)}</p>
-  </>;
+  </div>;
   const data = source.data;
 
   function answer(ship: boolean) {
@@ -74,9 +91,9 @@ function Game({ source }: { source: SourceState<Results> }) {
   </>;
 
   const [budget, design] = rounds[index], row = data.results[budget];
-  return <>
+  return <div className="play-round">
     <h1 className="d3 center" tabIndex={-1} ref={title}>Test {index + 1} of {rounds.length}</h1>
-    <div className="deck">
+    <div className="deck" ref={deckRef}>
       {[2, 1].map(i => <MotionDiv className="deck-under" key={i} aria-hidden="true" animate={{ y: -i * 16, scale: 1 - i * .05, opacity: rounds.length - index - 1 >= i ? 1 : 0 }} transition={reduced ? { duration: 0 } : deal}><WalletCard seam={100} line={false} /></MotionDiv>)}
       <MotionDiv key={index} className="deck-deal shared-wallet" initial={reduced ? false : { y: -22, scale: .94, opacity: .3 }} animate={{ y: 0, scale: 1, opacity: 1 }} transition={reduced ? { duration: 0 } : deal}>
         <MotionDiv className={'flip-card' + (reduced ? ' calm' : '')} animate={{ rotateY: answered && !reduced ? 180 : 0 }} transition={reduced ? { duration: 0 } : flip}
@@ -102,7 +119,7 @@ function Game({ source }: { source: SourceState<Results> }) {
     <div className="play-say" aria-live="polite">
       {answered && <><h2 className="d3">{answers[index] ? 'Good call.' : 'Wrong call.'}</h2><p>{explanation[design][budget]}</p><p className="cap play-source">{data.source}.</p></>}
     </div>
-  </>;
+  </div>;
 }
 
 export default function Play() {
