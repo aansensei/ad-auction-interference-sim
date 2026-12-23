@@ -87,6 +87,7 @@ Full diagrams: [roadmap/system-architecture.md](roadmap/system-architecture.md).
 | `engine/` | Simulator, traffic, treatment router, metrics writer, runner |
 | `algorithms/` | Market generator, auction, pacing |
 | `analytics/` | Ground truth, estimators, inference, plots |
+| `benchmark/` | Script and guide to score an estimator against known truth |
 | `service/` | Experiment service: API and worker (planned) |
 | `scripts/` | Feasibility check and utilities |
 | `tests/` | Unit and integration tests |

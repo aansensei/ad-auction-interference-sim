@@ -5,7 +5,7 @@ import numpy as np
 
 from analytics.estimators import estimate
 from analytics.ground_truth import true_lift
-from analytics.inference import SHIP_THRESHOLD, interval, ship
+from analytics.inference import SHIP_THRESHOLD, interval
 from analytics.read import metrics_path
 
 GLOBAL_DESIGNS = ("global_control", "global_treatment")
@@ -21,8 +21,26 @@ def _rate_se(rate, n):
     return float(np.sqrt(rate * (1.0 - rate) / n))
 
 
-def evaluate(root, design, budget, seeds):
-    """Compare a design against per-seed ground truth over the given seed ids."""
+def _unpack(result, design, seed):
+    try:
+        lift, low, high = (float(v) for v in result)
+    except (TypeError, ValueError) as exc:
+        raise ValueError(f"{design} seed={seed}: expected 3 numbers (lift, low, high)") from exc
+    if not np.isfinite([lift, low, high]).all():
+        raise ValueError(f"{design} seed={seed}: values must be finite, got {(lift, low, high)}")
+    if low > high:
+        raise ValueError(f"{design} seed={seed}: ci_low ({low}) > ci_high ({high})")
+    return lift, low, high
+
+
+def own_estimator(metrics, design):
+    est = estimate(metrics, design)
+    low, high = interval(est)
+    return est.lift, low, high
+
+
+def score(estimator, root, design, budget, seeds):
+    """Score an estimator against per-seed ground truth over the given seed ids."""
     seed_list = list(seeds)
     if not seed_list:
         raise ValueError("need at least 1 seed")
@@ -37,12 +55,11 @@ def evaluate(root, design, budget, seeds):
         c_path = _require_file(metrics_path(root, "global_control", budget, seed))
         # same seed and budget: each seed is its own market
         truth = true_lift(t_path, c_path)
-        est = estimate(est_path, design)
-        low, high = interval(est)
+        lift, low, high = _unpack(estimator(est_path, design), design, seed)
         truths.append(truth)
-        lifts.append(est.lift)
+        lifts.append(lift)
         covered.append(low <= truth <= high)
-        wrong.append(ship(est) != (truth > SHIP_THRESHOLD))
+        wrong.append((low > SHIP_THRESHOLD) != (truth > SHIP_THRESHOLD))
 
     truths = np.asarray(truths, dtype=np.float64)
     lifts = np.asarray(lifts, dtype=np.float64)
@@ -66,7 +83,11 @@ def evaluate(root, design, budget, seeds):
     }
 
 
-def _find_designs(root, budget):
+def evaluate(root, design, budget, seeds):
+    return score(own_estimator, root, design, budget, seeds)
+
+
+def find_designs(root, budget):
     return sorted(
         d.name.removeprefix("design=")
         for d in Path(root).glob("design=*")
@@ -81,7 +102,7 @@ def main():
     p.add_argument("--budget", default="1.0")
     p.add_argument("--seeds", type=int, default=10)
     a = p.parse_args()
-    designs = _find_designs(a.root, a.budget)
+    designs = find_designs(a.root, a.budget)
     if not designs:
         raise SystemExit(f"no runs found in {a.root} for budget={a.budget}")
     for design in designs:
