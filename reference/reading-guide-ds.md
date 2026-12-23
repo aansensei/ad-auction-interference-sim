@@ -38,7 +38,7 @@ Everything else in this guide can wait until you hit the task that needs it.
 
 ## Part 1: Liu, Mao, Kang (LinkedIn, 2021), Budget-split Design
 
-File: [papers/liu-mao-kang-2021-budget-split.pdf](papers/liu-mao-kang-2021-budget-split.pdf). Read about 12 pages in total.
+Paper: [open the PDF on arXiv](https://arxiv.org/pdf/2012.08724v1). Page numbers below match this version. Read about 12 pages in total.
 
 | # | Read | Pages | Time | Why you need it |
 | :--- | :--- | :--- | :--- | :--- |
