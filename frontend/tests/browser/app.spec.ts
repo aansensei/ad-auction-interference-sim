@@ -20,6 +20,27 @@ async function scrollCut(page: Page, progress: number) {
   await page.waitForTimeout(800);
 }
 
+test('disclaimer opens and closes from the footer with mouse and keyboard', async ({ page }) => {
+  for (const path of ['/about', '/play']) {
+    await ready(page, path);
+    const button = page.getByRole('button', { name: /^Disclaimer/ });
+    const advice = page.getByRole('heading', { name: 'Not professional advice', level: 3 });
+    await expect(button).toHaveAttribute('aria-expanded', 'false');
+    await expect(advice).toHaveCount(0);
+    await button.click();
+    await expect(button).toHaveAttribute('aria-expanded', 'true');
+    await expect(page.locator('.disclaimer-items h3')).toHaveCount(9);
+    await expect(advice).toBeInViewport();
+    await page.waitForTimeout(1300);
+    // the page scrolls, the footer itself must not
+    expect(await page.locator('.footer').evaluate(e => e.scrollTop)).toBe(0);
+    expect((await button.boundingBox())!.y).toBeLessThan(160);
+    await noAxe(page);
+    await button.press('Enter');
+    await expect(advice).toHaveCount(0);
+  }
+});
+
 test('wallet follows pointer, limits, catches moving seam and keyboard', async ({ page }) => {
   await ready(page, '/');
   const slider = page.getByRole('slider');

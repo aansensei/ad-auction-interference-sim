@@ -143,6 +143,10 @@ python -m pytest -q
 | `frontend/` | Static web app, to be deployed on Vercel |
 | `data/` | Simulation output (not tracked) |
 
+## Disclaimer
+
+A student project for learning and research. The data is simulated, nothing here is professional advice, and everything is provided as is, without warranty. Read the full [disclaimer](DISCLAIMER.md) before you rely on it.
+
 ## Authors
 
 | | Studies | Built so far | Next |
