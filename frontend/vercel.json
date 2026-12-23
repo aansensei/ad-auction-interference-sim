@@ -3,7 +3,7 @@
   "outputDirectory": "dist",
   "rewrites": [
     {
-      "source": "/((?!data(?:/|$)|assets(?:/|$)|favicon\\.svg$|share\\.png$).*)",
+      "source": "/((?!data(?:/|$)|assets(?:/|$)|favicon\\.(?:svg|ico)$|icon-[^/]*\\.png$|apple-touch-icon\\.png$|site\\.webmanifest$|share\\.png$).*)",
       "destination": "/index.html"
     }
   ]

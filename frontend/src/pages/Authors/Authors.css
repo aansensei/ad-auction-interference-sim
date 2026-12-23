@@ -9,3 +9,7 @@
 .authors-work p + p { text-align: right; }
 .authors-work b { display: block; font-weight: 600; }
 @media (max-width: 820px) { .authors-card, .authors-work { width: 100%; } }
+@media (pointer: coarse) {
+  .author-half { width: calc(50% - 4px); }
+  .author-half:active { opacity: .8; }
+}

@@ -1,1 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect x="2" y="6" width="28" height="20" rx="5" fill="#d2d2d7"/><path d="M16 6h9a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5h-9Z" fill="#f26a1b"/><path d="M16 6v20" stroke="#1d1d1f" stroke-opacity=".25"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 102 102">
+  <style>
+    .s { fill: #8E9197; }
+    .o { fill: #F26A1B; }
+    @media (prefers-color-scheme: dark) {
+      .s { fill: #D5D7DA; }
+    }
+  </style>
+  <polygon class="s" points="0,15 21,15 36,45 36,87"/>
+  <polygon class="o" points="36,45 51,15 51,57 36,87"/>
+  <polygon class="s" points="51,15 66,45 66,87 51,57"/>
+  <polygon class="o" points="66,45 81,15 102,15 66,87"/>
+</svg>

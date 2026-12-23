@@ -12,7 +12,7 @@ export default function About() {
 
       <div className="about-row">
         <h2 className="d3">The problem</h2>
-        <p>An advertiser spends all of its $100 every day. During the test, the new version takes some of that money from the old one, so it looks better. Give the new version to everyone and there is nobody left to take from. The gain disappears.</p>
+        <p>An advertiser spends all of its $100 every day. During the test, the new version takes some of that money from the old one, so it looks better. Give the new version to everyone and there is nobody left to take from. The gain disappears. In some markets, revenue even falls.</p>
       </div>
 
       <div className="about-row">

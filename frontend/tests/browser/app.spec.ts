@@ -228,3 +228,15 @@ test('phone menu opens, closes and leads to the authors', async ({ page }) => {
   await expect(main.getByRole('link', { name: /An Nguyen.*aansensei/ })).toHaveAttribute('href', 'https://github.com/aansensei');
   await expect(main.getByRole('link', { name: /Toan Nguyen.*kitgcoat118/ })).toHaveAttribute('href', 'https://github.com/kitgcoat118');
 });
+
+test('every icon in the page head and manifest exists', async ({ page, request }) => {
+  await page.goto('/');
+  const links = await page.locator('link[rel="icon"], link[rel="apple-touch-icon"], link[rel="manifest"]').evaluateAll(all => all.map(el => el.getAttribute('href')!));
+  expect(links).toHaveLength(4);
+  const manifest = await (await request.get('/site.webmanifest')).json();
+  for (const path of [...links.filter(path => path !== '/site.webmanifest'), ...manifest.icons.map((icon: { src: string }) => icon.src)]) {
+    const reply = await request.get(path);
+    // missing files fall back to index.html, so check the type too
+    expect(reply.headers()['content-type'], path).toMatch(/^image\//);
+  }
+});

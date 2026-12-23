@@ -7,26 +7,19 @@ import type { Results } from '../../data/source';
 import WalletCard from '../../components/WalletCard/WalletCard';
 
 import { percent } from '../../lib/format';
+import { observeScroll } from '../../motion/observeScroll';
 
 export function Doors({ data }: { data?: Results }) {
   const target = useRef<HTMLAnchorElement>(null);
   const reduced = useReducedMotion();
   const drift = useMotionValue('-5%');
   useEffect(() => {
-    if (reduced) return;
-    function update() {
-      const rect = target.current?.getBoundingClientRect();
-      if (!rect) return;
-      const progress = Math.max(0, Math.min(1, (innerHeight - rect.top) / (innerHeight + rect.height)));
+    if (reduced || !target.current) return;
+    return observeScroll(target.current, (y, { top, height, viewport }, active) => {
+      if (!active) return;
+      const progress = Math.max(0, Math.min(1, (viewport + y - top) / (viewport + height)));
       drift.set(`${-5 + 10 * progress}%`);
-    }
-    update();
-    window.addEventListener('scroll', update, { passive: true });
-    window.addEventListener('resize', update);
-    return () => {
-      window.removeEventListener('scroll', update);
-      window.removeEventListener('resize', update);
-    };
+    });
   }, [reduced, drift]);
   return <>
     <Link ref={target} to="/play" className="home-door home-play-door" viewTransition>

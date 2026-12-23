@@ -1,11 +1,13 @@
 import { div as MotionDiv, h2 as MotionH2 } from 'motion/react-m';
-import { useRef } from 'react';
-import { useMotionValue, useReducedMotion, useScroll, useSpring, useTransform, type MotionValue } from 'motion/react';
+import { useEffect, useRef } from 'react';
+import { useMotionValue, useReducedMotion, useSpring, useTransform, type MotionValue } from 'motion/react';
 import WalletCard from '../../components/WalletCard/WalletCard';
 import type { Results } from '../../data/source';
 import { percent } from '../../lib/format';
 import { settle } from '../../motion/springs';
 import './Cut.css';
+import { observeScroll } from '../../motion/observeScroll';
+import { useShortLandscape } from '../../motion/useShortLandscape';
 
 const clamp = (x: number) => Math.max(0, Math.min(1, x));
 const ease = (x: number) => x * x * (3 - 2 * x);
@@ -17,14 +19,14 @@ export function CutObject({ progress }: { progress: MotionValue<number> }) {
   const parted = useTransform(progress, p => p <= .46 ? 0 : 1);
   const left = useTransform(gap, k => `translateX(${-7 * k}%) rotate(${-3 * k}deg)`);
   const right = useTransform(gap, k => `translateX(${7 * k}%) rotate(${3 * k}deg)`);
-  const leftRadius = useTransform(gap, k => `28px ${28 * k}px ${28 * k}px 28px`);
-  const rightRadius = useTransform(gap, k => `${28 * k}px 28px 28px ${28 * k}px`);
+  const leftRadius = useTransform(gap, k => `inset(0 round 28px ${28 * k}px ${28 * k}px 28px)`);
+  const rightRadius = useTransform(gap, k => `inset(0 round ${28 * k}px 28px 28px ${28 * k}px)`);
   const scale = useTransform(gap, k => 1 - .07 * k);
   return <MotionDiv className="cut-object" style={{ scale }}>
     <MotionDiv className="cut-whole" style={{ opacity: joined }}><WalletCard seam={seam} /></MotionDiv>
     <MotionDiv className="cut-halves" style={{ opacity: parted }}>
-      <MotionDiv className="cut-half left" style={{ transform: left, borderRadius: leftRadius }}><WalletCard seam={100} line={false} /></MotionDiv>
-      <MotionDiv className="cut-half right" style={{ transform: right, borderRadius: rightRadius }}><WalletCard seam={50} line={false} /></MotionDiv>
+      <MotionDiv className="cut-half left" style={{ transform: left, clipPath: leftRadius }}><WalletCard seam={100} line={false} /></MotionDiv>
+      <MotionDiv className="cut-half right" style={{ transform: right, clipPath: rightRadius }}><WalletCard seam={50} line={false} /></MotionDiv>
     </MotionDiv>
   </MotionDiv>;
 }
@@ -50,12 +52,19 @@ function StaticCut({ data }: { data: Results }) {
 
 export default function Cut({ data }: { data: Results }) {
   const reduced = useReducedMotion();
+  const short = useShortLandscape();
+  const still = reduced || short;
   const target = useRef<HTMLElement>(null);
-  const { scrollYProgress } = useScroll({ target, offset: ['start start', 'end end'] });
-  const progress = useSpring(scrollYProgress, settle);
-  return <section className={reduced ? 'cut-story reduced' : 'cut-story'} ref={target}>
-    {reduced ? <StaticCut data={data} /> : <CutStage progress={progress} data={data} />}
+  const progress = useSpring(0, settle);
+  useEffect(() => {
+    if (still || !target.current) return;
+    return observeScroll(target.current, (y, { top, height, viewport }, active) => {
+      const p = clamp((y - top) / Math.max(1, height - viewport));
+      if (active) progress.set(p);
+      else if (progress.get() !== p) progress.jump(p);
+    });
+  }, [still, progress]);
+  return <section className={still ? 'cut-story reduced' : 'cut-story'} ref={target}>
+    {still ? <StaticCut data={data} /> : <CutStage progress={progress} data={data} />}
   </section>;
 }
-
-

@@ -1,6 +1,6 @@
 import { div as MotionDiv } from 'motion/react-m';
 
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { animate, type MotionValue, useMotionValue, useReducedMotion, useTransform } from 'motion/react';
 import { settle } from '../../motion/springs';
 import './WalletCard.css';
@@ -18,6 +18,7 @@ type Props = {
 
 export default function WalletCard({ seam = 50, lightX, lightY, children, line = true, shadow = false, smooth = false, className = '' }: Props) {
   const reduced = useReducedMotion();
+  const card = useRef<HTMLDivElement>(null);
   const local = useMotionValue(typeof seam === 'number' ? seam : seam.get());
   const position = typeof seam === 'number' ? local : seam;
   const zero = useMotionValue(0);
@@ -28,18 +29,30 @@ export default function WalletCard({ seam = 50, lightX, lightY, children, line =
   const shineY = useTransform(lightY ?? zero, y => y * 24 + '%');
   useEffect(() => {
     if (typeof seam !== 'number') return;
-    if (smooth && !reduced) {
-      const animation = animate(local, seam, settle);
-      return () => animation.stop();
+    if (smooth && !reduced && card.current) {
+      const finish = () => local.jump(seam);
+      const animation = document.hidden ? null : animate(local, seam, settle);
+      if (!animation) finish();
+      const observer = new IntersectionObserver(([entry]) => {
+        if (!entry.isIntersecting) finish();
+      });
+      observer.observe(card.current);
+      const visibility = () => { if (document.hidden) finish(); };
+      document.addEventListener('visibilitychange', visibility);
+      return () => {
+        animation?.stop();
+        observer.disconnect();
+        document.removeEventListener('visibilitychange', visibility);
+      };
     }
     local.set(seam);
   }, [seam, local, smooth, reduced]);
-  return <div className={`wallet-card ${shadow ? 'wallet-shadow' : ''} ${className}`}>
+  return <div ref={card} className={`wallet-card ${shadow ? 'wallet-shadow' : ''} ${className}`}>
     <div className="wallet-silver" />
     <MotionDiv className="wallet-orange" style={{ clipPath: clip }} />
     <div className="wallet-grain" />
     <MotionDiv className="wallet-light" style={{ x: shineX, y: shineY }} />
-    {line && <MotionDiv className="wallet-seam" style={{ left: seamLeft, opacity: seamOpacity }} />}
+    {line && <MotionDiv className="wallet-seam" style={{ x: seamLeft, opacity: seamOpacity }}><span /></MotionDiv>}
     {children}
   </div>;
 }
