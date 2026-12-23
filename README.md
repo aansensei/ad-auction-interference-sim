@@ -43,7 +43,7 @@ With medium budgets the naive test recommends shipping a model that lowers reven
 
 | You | What you can do here |
 | :--- | :--- |
-| Run ads or launch features | Play "Ship or not?", or check whether a test you already ran may only have moved money |
+| Run ads or launch features | See what daily budget makes your month's money last, play "Ship or not?", or check whether a test you already ran may only have moved money |
 | Design experiments | Compare the four designs before you start a test (needs the full run) |
 | Build estimators | Score your own against a known truth with the [benchmark](benchmark/README.md) |
 
@@ -76,7 +76,7 @@ Pacing and the report are not built yet. Full diagrams: [roadmap/system-architec
 | Estimators for the four designs, confidence intervals, sample ratio check | Works, tested on generated data |
 | Click model (matrix factorization) to act as the new version | Works on a synthetic click log |
 | [Benchmark](benchmark/README.md) that scores your own estimator against a known truth | Works on practice data |
-| Web app: a launch decision game and a check for your own test | Runs locally, uses the toy check numbers |
+| Web app: a daily budget page, a launch decision game and a check for your own test | Runs locally. The game uses the toy check numbers, the other two use what you type |
 | Advertiser budgets and pacing | **Next** |
 | Main result table, technical report, numbers for the Plan and Research pages | Waits for budgets |
 | Experiment service (FastAPI, Postgres job queue, workers) | Planned |
