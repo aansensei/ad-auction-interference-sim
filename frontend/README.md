@@ -108,4 +108,11 @@ All loading goes through `src/data/source.ts`. Only that file changes when a res
 | `src/motion/` | Springs and shared animations |
 | `src/components/WalletCard/` | The metal card, used on every page |
 | `src/pages/` | One folder for each page |
+| `src/pages/Today/` | Daily ad budget pacing page at `/today` |
 | `src/styles/` | Colour, type and spacing tokens |
+
+### Saved data on Today
+
+Today stores your monthly budget, campaign names, spend totals, and daily snapshots under one `localStorage` key (`same-wallet.today.v1`).
+Data stays on your own device and is never sent to any server; editing again on the same local day replaces that day's snapshot.
+Use Back up, Restore, or Delete my data on the page to manage it, and if storage is blocked or unreadable the page still works without saving.

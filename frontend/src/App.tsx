@@ -6,6 +6,7 @@ const router = createBrowserRouter([{
   element: <Layout />,
   children: [
     { index: true, element: <Home /> },
+    { path: 'today', lazy: async () => ({ Component: (await import('./pages/Today/Today')).default }) },
     { path: 'play', lazy: async () => ({ Component: (await import('./pages/Play/Play')).default }) },
     { path: 'check', lazy: async () => ({ Component: (await import('./pages/Check/Check')).default }) },
     { path: 'plan', lazy: async () => ({ Component: (await import('./pages/Plan/Plan')).default }) },
