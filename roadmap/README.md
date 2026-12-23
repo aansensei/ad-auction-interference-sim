@@ -128,7 +128,7 @@ Không đọc reference vẫn code được tuần 1, nhưng sẽ không trả l
 
 ## 5. Branch
 
-**Làm tới đâu tạo branch tới đó.** Branch tiếp theo: `feat/c2-simulator` (CM). Các branch đã merge thì không làm tiếp trên đó. Tên các branch sau lấy theo cột Branch ở mục 6.
+**Làm tới đâu tạo branch tới đó.** Branch tiếp theo: `feat/c3-replay` (CM), `feat/d16-benchmark` (DS). Các branch đã merge thì không làm tiếp trên đó. Tên các branch sau lấy theo cột Branch ở mục 6.
 
 Bắt đầu một branch đã có:
 
@@ -137,7 +137,7 @@ git fetch origin
 ```
 
 ```powershell
-git switch feat/c2-simulator
+git switch feat/c3-replay
 ```
 
 ```powershell
@@ -147,11 +147,11 @@ git merge origin/main
 Tạo branch cho task mới:
 
 ```powershell
-git switch -c feat/c2-simulator origin/main
+git switch -c feat/c3-replay origin/main
 ```
 
 ```powershell
-git push -u origin feat/c2-simulator
+git push -u origin feat/c3-replay
 ```
 
 Xong thì mở pull request vào `main`, người kia review, merge, xóa branch.
@@ -162,9 +162,10 @@ Xong thì mở pull request vào `main`, người kia review, merge, xóa branch
 
 | Trạng thái | Task |
 | :--- | :--- |
-| Xong, nằm trên `main` | C1, D1 đến D5, D12 (bản đầu, chưa deploy) |
-| Trên `main`, mới chạy trên dữ liệu giả | D6 đến D9, D13. Có simulator thì chạy lại trên kết quả của simulator |
-| Tiếp theo, cần cho Mốc 1 | C2, C3 |
+| Xong, nằm trên `main` | C1, C2 (chưa có ví), D1 đến D5, D12 (bản đầu, chưa deploy) |
+| Trên `main`, mới chạy trên dữ liệu giả | D6 đến D9, D13. Khi simulator có ví (C4) thì chạy lại trên kết quả của simulator |
+| Tiếp theo, cần cho Mốc 1 | C3 và một lệnh chạy hai global rồi ghi `metrics.parquet` |
+| Đang làm, không chờ simulator | D16, thử trên dữ liệu giả |
 
 ### Ngày 1 và 2 (làm chung, không cần branch)
 

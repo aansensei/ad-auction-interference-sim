@@ -4,7 +4,7 @@
 
 This project simulates an ad auction market, computes the true effect of a new ranking model, and measures how often four experiment designs (Naive user-level, Advertiser Cluster, Switchback, Budget-Split) lead to the wrong launch decision as budgets get tight.
 
-> **Status: early stage.** The full simulator is not written yet. Two things run today: a small feasibility check, `scripts/toy_check.py`, and the Same Wallet web app in `frontend/`, which shows the numbers from that check.
+> **Status: early stage.** The simulator runs auctions but has no budgets yet, so it cannot show the main effect. The numbers below come from a small feasibility check, `scripts/toy_check.py`, and the Same Wallet web app in `frontend/` shows the same numbers.
 
 ## The problem
 

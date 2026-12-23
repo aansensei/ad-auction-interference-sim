@@ -58,7 +58,8 @@ Web app là trang tĩnh trong `frontend/`, deploy bằng Vercel, nên chạy đ�
 - [x] `scripts/toy_check.py` chạy được, kiểm tra hiện tượng.
 - [x] Market, traffic, router, writer (D1 đến D5).
 - [x] Hàm đấu giá first-price (C1).
-- [ ] Ví ngân sách, simulator: **chưa có**. Đây là phần đang quyết định Mốc 1 và Mốc 2.
+- [x] Simulator chưa có ví (C2).
+- [ ] Ví ngân sách và pacing (C4): **chưa có**. Đây là phần đang quyết định Mốc 2.
 - [x] Web app: bản đầu trong `frontend/`, chưa deploy. Play dùng số toy model, Plan và Research chờ simulator.
 - [x] Analytics (D6 đến D9) và model CTR (D13): có code và test, mới chạy trên dữ liệu giả.
 - [ ] Report: **chưa có**.
@@ -85,6 +86,7 @@ Web app là trang tĩnh trong `frontend/`, deploy bằng Vercel, nên chạy đ�
 | Câu hỏi | Các lựa chọn | Chốt trước |
 | :--- | :--- | :--- |
 | Khi nào thì ship? | Cận dưới của CI lớn hơn 0 (architecture doc và code analytics), hoặc lift lớn hơn 0,5% (Play đang dùng, vì số toy chưa có CI) | Bảng kết quả chính ở Mốc 3 |
+| `leak` mặc định bao nhiêu? | Giữ 0,1, hoặc hạ xuống 0,01. Thử sớm 4 seed, 5.000 auction một ngày, chưa có ví: với 0,1 mỗi auction có khoảng 19 đối thủ khác segment so với 10 cùng segment, và Cluster báo +26% trong khi lift thật là +6,6%. Với 0 thì Cluster khớp | C5, vì đổi `leak` phải calibrate lại ngân sách |
 
 ### Dự án không khẳng định điều gì
 
