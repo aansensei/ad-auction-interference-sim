@@ -1,7 +1,21 @@
 import { Link } from 'react-router';
 import { PageMeta } from '../../components/PageMeta';
 import WalletCard from '../../components/WalletCard/WalletCard';
+import { useSeen } from '../../motion/useSeen';
+import AuthorCards from './AuthorCards';
+import MoneyMoves from './MoneyMoves';
 import './About.css';
+
+const steps = [
+  { state: 'done', title: 'Auctions and users', text: 'Built and tested.' },
+  { state: 'now', title: 'Daily budgets', text: 'Next. This is what makes the versions share a wallet.' },
+  { state: '', title: 'Every design, many seeds', text: 'Then Plan and the research benchmark open with full results.' },
+];
+
+function Steps() {
+  const [ref, seen] = useSeen<HTMLOListElement>(0.6);
+  return <ol ref={ref} className={'steps' + (seen ? ' on' : '')}>{steps.map(s => <li key={s.title} className={s.state}><b>{s.title}</b>{s.text}</li>)}</ol>;
+}
 
 export default function About() {
   return <section className="section page about-page">
@@ -12,7 +26,10 @@ export default function About() {
 
       <div className="about-row">
         <h2 className="d3">The problem</h2>
-        <p>An advertiser spends all of its $100 every day. During the test, the new version takes some of that money from the old one, so it looks better. Give the new version to everyone and there is nobody left to take from. The gain disappears. In some markets, revenue even falls.</p>
+        <div>
+          <p>An advertiser spends all of its $100 every day. During the test, the new version takes some of that money from the old one, so it looks better. Give the new version to everyone and there is nobody left to take from. The gain disappears. In some markets, revenue even falls.</p>
+          <MoneyMoves />
+        </div>
       </div>
 
       <div className="about-row">
@@ -28,15 +45,20 @@ export default function About() {
 
       <div className="about-row">
         <h2 className="d3">Where it stands</h2>
-        <p>Every simulated result on this site comes from a small toy model with 3 seeds and no confidence intervals. The full simulator is still being built. Plan and the research benchmark will open when it passes its own checks.</p>
+        <div>
+          <p>Every simulated result on this site comes from a small toy model with 3 seeds and no confidence intervals. The full simulator is still being built.</p>
+          <Steps />
+        </div>
       </div>
 
-      <div className="about-row">
-        <h2 className="d3">Who made it</h2>
-        <p>An Nguyen and Toan Nguyen. <Link to="/authors" viewTransition>Meet the authors</Link> or <a href="https://github.com/aansensei/ad-auction-interference-sim">read the code</a>.</p>
+      <div className="about-people">
+        <h2 className="d2">Who made it</h2>
+        <AuthorCards />
+        <div className="about-end">
+          <Link className="button" to="/play" viewTransition>Try six tests</Link>
+          <a target="_blank" rel="noreferrer" className="button light" href="https://github.com/aansensei/ad-auction-interference-sim">Read the code</a>
+        </div>
       </div>
-
-      <Link className="button about-play" to="/play" viewTransition>Try six tests</Link>
     </div>
   </section>;
 }
