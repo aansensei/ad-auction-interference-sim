@@ -18,7 +18,7 @@ def metrics_path(root, design, budget, seed):
     )
 
 
-def unit_totals(path, unit, metric="revenue", period="experiment"):
+def unit_totals(path, unit, metric="revenue", period="experiment", days=None):
     """Return sorted unit ids and (2, units) arrays of metric and auction sums by arm."""
     if unit not in UNITS:
         raise ValueError(f"unknown unit: {unit}")
@@ -28,6 +28,12 @@ def unit_totals(path, unit, metric="revenue", period="experiment"):
         raise ValueError(f"unknown period: {period}")
 
     where = PERIOD_FILTERS[period]
+    if days is not None:
+        if period != "experiment":
+            raise ValueError("days can only be used with period='experiment'")
+        if isinstance(days, bool) or not isinstance(days, int) or days < 1:
+            raise ValueError(f"days must be an integer >= 1, got {days!r}")
+        where = f"{where} AND day < {days}"
     if unit == "adv_segment":
         # drop -1: no winner means no segment
         where = f"{where} AND adv_segment >= 0"
