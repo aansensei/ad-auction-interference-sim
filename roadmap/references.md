@@ -6,7 +6,7 @@ Hai paper chính mới được đọc phần abstract, phần mở đầu và c
 
 ## 1. Liu, Mao, Kang: Budget-split Design (LinkedIn)
 
-[PDF](../reference/papers/liu-mao-kang-2021-budget-split.pdf), [arXiv:2012.08724](https://arxiv.org/abs/2012.08724)
+[PDF](https://arxiv.org/pdf/2012.08724v1), [arXiv:2012.08724](https://arxiv.org/abs/2012.08724)
 
 - **Vấn đề:** trong marketplace, chia ngẫu nhiên theo người mua hay người bán đều bị bias, vì nhóm này lấy phần của nhóm kia (cannibalization).
 - **Ý tưởng:** chia user thành hai bucket, chia ngân sách mỗi campaign theo tỉ lệ bucket. Kết quả là hai thị trường độc lập, mỗi thị trường một arm.
