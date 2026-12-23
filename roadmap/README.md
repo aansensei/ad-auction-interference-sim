@@ -128,7 +128,7 @@ Không đọc reference vẫn code được tuần 1, nhưng sẽ không trả l
 
 ## 5. Branch
 
-**Làm tới đâu tạo branch tới đó.** Đang mở: `feat/d6-ground-truth` và `feat/d13-ctr-models` (DS, chờ CM review), `feat/c1-auction` (CM). Tên các branch sau lấy theo cột Branch ở mục 6.
+**Làm tới đâu tạo branch tới đó.** Branch tiếp theo: `feat/c2-simulator` (CM). Các branch đã merge thì không làm tiếp trên đó. Tên các branch sau lấy theo cột Branch ở mục 6.
 
 Bắt đầu một branch đã có:
 
@@ -137,7 +137,7 @@ git fetch origin
 ```
 
 ```powershell
-git switch feat/c1-auction
+git switch feat/c2-simulator
 ```
 
 ```powershell
@@ -147,11 +147,11 @@ git merge origin/main
 Tạo branch cho task mới:
 
 ```powershell
-git switch -c feat/d2-traffic origin/main
+git switch -c feat/c2-simulator origin/main
 ```
 
 ```powershell
-git push -u origin feat/d2-traffic
+git push -u origin feat/c2-simulator
 ```
 
 Xong thì mở pull request vào `main`, người kia review, merge, xóa branch.
@@ -162,17 +162,16 @@ Xong thì mở pull request vào `main`, người kia review, merge, xóa branch
 
 | Trạng thái | Task |
 | :--- | :--- |
-| Xong, nằm trên `main` | D1 đến D5, D12 (bản đầu, chưa deploy) |
-| Đang review | D6 đến D9, [pull request 3](https://github.com/aansensei/ad-auction-interference-sim/pull/3). Mới chạy trên dữ liệu giả |
-| Đang review | D13, [pull request 4](https://github.com/aansensei/ad-auction-interference-sim/pull/4). Mới chạy trên log click giả |
-| Tiếp theo, cần cho Mốc 1 | C1, C2, C3 |
+| Xong, nằm trên `main` | C1, D1 đến D5, D12 (bản đầu, chưa deploy) |
+| Trên `main`, mới chạy trên dữ liệu giả | D6 đến D9, D13. Có simulator thì chạy lại trên kết quả của simulator |
+| Tiếp theo, cần cho Mốc 1 | C2, C3 |
 
 ### Ngày 1 và 2 (làm chung, không cần branch)
 
 - [ ] **S1** Đọc glossary, project plan, architecture doc và phần bắt buộc ở mục 2.
 - [ ] **S2** Chạy `scripts/toy_check.py`, giải thích được cho nhau vì sao ra bảng trong README.
 - [ ] **S3** Chốt chữ ký hàm và schema trong architecture doc. Chốt luôn: ở chế độ `synthetic_lift`, `pred_ctr` bằng `true_ctr` đã nhân `(1 + lift)` cho advertiser ở treatment. Khi có model CTR thì `true_ctr` không đổi và `pred_ctr` lấy từ model.
-- [ ] **S4** Thêm `pyarrow`, `duckdb` vào `requirements.txt`.
+- [x] **S4** Thêm `pyarrow`, `duckdb` vào `requirements.txt`.
 - [ ] **S5** Bật bảo vệ branch `main` (cần pull request và CI xanh): repo Settings, Branches.
 - [ ] **S6** Hai người chọn license cho repo. Chưa có license thì người khác không được phép dùng lại code, kể cả repo public.
 
