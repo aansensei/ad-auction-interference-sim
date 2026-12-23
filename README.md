@@ -1,30 +1,28 @@
 # Ad-Auction Interference Simulator
 
+By [An Nguyen](https://github.com/aansensei) and [Toan Nguyen](https://github.com/kitgcoat118).
+
 **Can an A/B test tell you to ship a change that actually loses money?** In an ad marketplace it can, because treatment and control spend the same advertiser budgets.
 
 This project simulates an ad auction market, computes the true effect of a new ranking model, and measures how often four experiment designs (Naive user-level, Advertiser Cluster, Switchback, Budget-Split) lead to the wrong launch decision as budgets get tight.
 
-> **Status: early stage.** The simulator runs auctions but has no budgets yet, so it cannot show the main effect. The numbers below come from a small feasibility check, `scripts/toy_check.py`, and the Same Wallet web app in `frontend/` shows the same numbers.
+> **Status: early stage.** The simulator runs auctions but has no budgets yet, so it cannot show the main effect. The numbers below come from a small feasibility check, `scripts/toy_check.py`.
+
+![Bar chart from the web app: the usual A/B test makes the wrong call in 2 of 3 simulated markets](.github/images/overview.png)
+
+*The Overview page of Same Wallet, the web app in this repository.*
 
 ## The problem
 
-An advertiser has $100 a day. In the test, the new version spends $55 of it and the old version $45. The new version looks 22% better, but the advertiser still spent $100.
+Picture a team that trains a better click model. In the A/B test it earns 5% more, so they ship it. A month later, revenue is down, and nothing was computed wrong.
 
-Give the new version to everyone and there is nobody left to take from. The gain disappears, and in some markets revenue even falls.
+Here is what happened. An advertiser has $100 a day. In the test, the new version spends $55 of it and the old version $45. The new version looks 22% better, but the advertiser still spent $100. Give the new version to everyone and there is nobody left to take from. The gain disappears, and in some markets revenue even falls.
 
-This bias is known (Basse et al., 2016; Liu et al., 2021). What this project adds is an open simulator that compares four designs across budget levels and scores them by how often they lead to the wrong launch decision, a question Johari et al. (2024) study for other marketplaces.
-
-## A story (illustrative, not a real case)
-
-A team trains a better click model. In the A/B test, the new model earns 5% more, so they ship it. A month later, revenue is down.
-
-Nothing was computed wrong. Both halves of the test were spending the same advertiser budgets, so the new model looked good by taking money from the old one. Once everyone used it, there was nobody left to take from.
-
-This project asks which experiment design would have warned them.
+(The team is made up. The bias is known: Basse et al., 2016; Liu et al., 2021.) This project adds an open simulator that compares four experiment designs across budget levels and scores them by how often they lead to the wrong launch decision, a question Johari et al. (2024) study for other marketplaces.
 
 ## Early signal
 
-From the toy check (first-price pacing equilibrium, Conitzer et al., 2022; 100 advertisers, 50,000 auctions, 3 seeds, no confidence intervals). Numbers are revenue lift of treatment over control.
+Revenue lift of treatment over control, from the toy check (first-price pacing equilibrium, Conitzer et al., 2022; 100 advertisers, 50,000 auctions, 3 seeds, no confidence intervals).
 
 | Budgets | True effect | Naive A/B says | Budget-Split says |
 | :--- | :--- | :--- | :--- |
@@ -34,21 +32,20 @@ From the toy check (first-price pacing equilibrium, Conitzer et al., 2022; 100 a
 
 With medium budgets the naive test recommends shipping a model that lowers revenue.
 
-```powershell
-python scripts/toy_check.py
-```
+## What this does not claim
 
-Install with `pip install -r requirements.txt`. The script takes a few minutes.
+- The market is simulated. The numbers say nothing about how large the error is at a real company.
+- Three seeds and no confidence intervals make this a signal, not a result. The full run will use 50 seeds.
+- Shared budgets misleading an A/B test is not our discovery. See [References](#references).
+- The Check page gives a warning sign from four revenue numbers. It cannot prove that money was moved.
 
-## Web app
+## Who it is for
 
-Play a launch decision game, or check your own test for moved money. Needs Node.js.
-
-```powershell
-cd frontend
-npm ci
-npm run dev
-```
+| You | What you can do here |
+| :--- | :--- |
+| Run ads or launch features | Play "Ship or not?", or check whether a test you already ran may only have moved money |
+| Design experiments | Compare the four designs before you start a test (needs the full run) |
+| Build estimators | Score your own against a known truth with the [benchmark](benchmark/README.md) |
 
 ## Designs compared
 
@@ -63,21 +60,61 @@ npm run dev
 
 ```mermaid
 flowchart LR
-    cfg["config.yaml"] --> sim["Simulator<br/>market, traffic, router,<br/>pacing, auction"]
+    cfg["Config"] --> sim["Simulator<br/>market, traffic, router,<br/>pacing, auction"]
     sim --> data[("Parquet<br/>metrics")]
     data --> ana["Analytics<br/>ground truth vs 4 designs"]
-    ana --> out["Report and static demo"]
+    ana --> out["Report and web app"]
 ```
 
-Full diagrams: [roadmap/system-architecture.md](roadmap/system-architecture.md).
+Pacing and the report are not built yet. Full diagrams: [roadmap/system-architecture.md](roadmap/system-architecture.md).
 
-## Planned deliverables
+## What works today
 
-- A reproducible simulator driven by `config.yaml`.
-- A technical report explaining why each design works or fails.
-- An experiment service (FastAPI, Postgres job queue, workers) that runs simulations on request.
-- A static web app: play "Ship or not?", check whether your own A/B test can be trusted, or pick a test design before you run one.
-- A benchmark that scores your own estimator against the known truth.
+| Part | State |
+| :--- | :--- |
+| Market, traffic, treatment assignment, first-price auction | Works, but without budgets |
+| Estimators for the four designs, confidence intervals, sample ratio check | Works, tested on generated data |
+| Click model (matrix factorization) to act as the new version | Works on a synthetic click log |
+| [Benchmark](benchmark/README.md) that scores your own estimator against a known truth | Works on practice data |
+| Web app: a launch decision game and a check for your own test | Runs locally, uses the toy check numbers |
+| Advertiser budgets and pacing | **Next** |
+| Main result table, technical report, numbers for the Plan and Research pages | Waits for budgets |
+| Experiment service (FastAPI, Postgres job queue, workers) | Planned |
+
+## Run it
+
+Python 3.11, the version CI runs.
+
+```powershell
+pip install -r requirements.txt
+```
+
+The toy check behind the table above. It takes a few minutes.
+
+```powershell
+python scripts/toy_check.py
+```
+
+The benchmark, on practice data with a fixed 5% effect:
+
+```powershell
+python -m benchmark.make_sample --seeds 10
+python -m benchmark.run --estimator benchmark/example_estimator.py
+```
+
+The web app. It needs Node.js.
+
+```powershell
+cd frontend
+npm ci
+npm run dev
+```
+
+The tests:
+
+```powershell
+python -m pytest -q
+```
 
 ## Start here
 
@@ -94,17 +131,24 @@ Full diagrams: [roadmap/system-architecture.md](roadmap/system-architecture.md).
 | :--- | :--- |
 | `roadmap/` | Plan, architecture, glossary, task list for both people |
 | `reference/` | Papers and per-role reading guides |
-| `configs/` | Experiment scenarios |
-| `engine/` | Simulator, traffic, treatment router, metrics writer, runner |
-| `algorithms/` | Market generator, auction, pacing |
-| `analytics/` | Ground truth, estimators, inference, plots |
+| `configs/` | Experiment scenarios (empty for now) |
+| `engine/` | Simulator, traffic, treatment router, metrics writer |
+| `algorithms/` | Market generator, auction, click models |
+| `analytics/` | Ground truth, estimators, inference, export for the Plan page |
 | `benchmark/` | Script and guide to score an estimator against known truth |
 | `service/` | Experiment service: API and worker (planned) |
 | `scripts/` | Feasibility check and utilities |
 | `tests/` | Unit and integration tests |
-| `report/` | Technical report |
+| `report/` | Technical report (empty for now) |
 | `frontend/` | Static web app, to be deployed on Vercel |
 | `data/` | Simulation output (not tracked) |
+
+## Authors
+
+| | Studies | Built so far | Next |
+| :--- | :--- | :--- | :--- |
+| **An Nguyen**<br/>[GitHub](https://github.com/aansensei) · [Portfolio](https://aansensei.dev) | Data Science and Economics | Market and traffic, treatment router, estimators and inference, click model, benchmark, web app | Result table, report |
+| **Toan Nguyen**<br/>[GitHub](https://github.com/kitgcoat118) | Computer Science and Mathematics | Auction, simulator | Budgets and pacing, batch runner, experiment service |
 
 ## Cite this project
 
