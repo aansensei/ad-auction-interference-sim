@@ -1,6 +1,6 @@
 # Roadmap
 
-Dự án làm gì và vì sao: [project-plan.md](project-plan.md). Thiết kế kỹ thuật: [system-architecture.md](system-architecture.md).
+Dự án làm gì và vì sao: [project-plan.md](project-plan.md). Thiết kế kỹ thuật: [system-architecture.md](system-architecture.md). Sổ số liệu: [results.md](results.md).
 
 **DS** = causal inference, hướng Data Science. **CM** = CS + Math, hướng SWE.
 
@@ -8,7 +8,7 @@ Dự án làm gì và vì sao: [project-plan.md](project-plan.md). Thiết kế 
 
 **Câu hỏi:** khi các advertiser dùng chung ngân sách, kiểu A/B test nào còn cho quyết định ship đúng, và ở mức ngân sách nào thì kiểu nào bắt đầu sai?
 
-**Sản phẩm cuối** (hiện có `scripts/toy_check.py` và bản đầu của web app trên branch `feat/d12-web`):
+**Sản phẩm cuối** (hiện có `scripts/toy_check.py` và bản đầu của web app trong `frontend/`):
 
 | # | Sản phẩm | Ai | Vai trò |
 | :--- | :--- | :--- | :--- |
@@ -21,13 +21,14 @@ Dự án làm gì và vì sao: [project-plan.md](project-plan.md). Thiết kế 
 
 **Câu trả lời cuối** có dạng: "ở ngân sách vừa, Naive A/B bảo ship một model làm giảm doanh thu trong X% số lần, Budget-Split sai Y%". X và Y chưa biết. Kết quả nhạt mà đo đúng và giải thích được vẫn là kết quả tốt, nên không hứa trước con số lớn.
 
-**Xong khi đủ 5 điều:**
+**Xong khi đủ 6 điều:**
 
 1. Simulator tái lập được hiện tượng: Naive lệch xa ground truth khi ngân sách thiếu, và không lệch khi ngân sách dư.
 2. Test A/A (hai nhóm giống hệt) cho kết quả quanh 0, độ phủ CI gần 95%. Thấp hơn một chút vẫn chấp nhận được và phải ghi vào report, như paper Liao.
 3. Có bảng quyết định sai cho đủ 4 kiểu và 3 mức ngân sách.
 4. Máy sạch chạy `make reproduce` ra đúng số trong report.
 5. Mỗi người giải thích được phần của người kia trong 5 phút.
+6. Mọi con số trong README, report, web và resume đều có mã trong [results.md](results.md).
 
 Ba mốc ở mục 6 là cổng kiểm tra. Mốc 2 quan trọng nhất.
 
@@ -121,13 +122,13 @@ Không đọc reference vẫn code được tuần 1, nhưng sẽ không trả l
 
 ## 4. CI/CD
 
-- **CI** (`ci.yml`): mỗi push và pull request vào `main` chạy `ruff check` và `pytest`. Từ khi merge `feat/d12-web` thì thêm typecheck, test và build cho `frontend/`.
+- **CI** (`ci.yml`): mỗi push và pull request vào `main` chạy `ruff check` và `pytest`. Với `frontend/` thì chạy thêm typecheck, test và build.
 - **CD:** Vercel tự deploy `frontend/` khi `main` thay đổi, sau khi nối project.
 - Chỉ merge khi CI xanh.
 
 ## 5. Branch
 
-**Làm tới đâu tạo branch tới đó.** Hiện có 3 branch: `feat/d1-market` (DS), `feat/d12-web` (DS) và `feat/c1-auction` (CM). Tên các branch sau lấy theo cột Branch ở mục 6.
+**Làm tới đâu tạo branch tới đó.** Đang mở: `feat/d6-ground-truth` và `feat/d13-ctr-models` (DS, chờ CM review), `feat/c1-auction` (CM). Tên các branch sau lấy theo cột Branch ở mục 6.
 
 Bắt đầu một branch đã có:
 
@@ -136,7 +137,7 @@ git fetch origin
 ```
 
 ```powershell
-git switch feat/d1-market
+git switch feat/c1-auction
 ```
 
 ```powershell
@@ -156,6 +157,15 @@ git push -u origin feat/d2-traffic
 Xong thì mở pull request vào `main`, người kia review, merge, xóa branch.
 
 ## 6. Task
+
+**Tiến độ (23/12/2026)**
+
+| Trạng thái | Task |
+| :--- | :--- |
+| Xong, nằm trên `main` | D1 đến D5, D12 (bản đầu, chưa deploy) |
+| Đang review | D6 đến D9, [pull request 3](https://github.com/aansensei/ad-auction-interference-sim/pull/3). Mới chạy trên dữ liệu giả |
+| Đang review | D13, [pull request 4](https://github.com/aansensei/ad-auction-interference-sim/pull/4). Mới chạy trên log click giả |
+| Tiếp theo, cần cho Mốc 1 | C1, C2, C3 |
 
 ### Ngày 1 và 2 (làm chung, không cần branch)
 
@@ -199,9 +209,9 @@ Xong thì mở pull request vào `main`, người kia review, merge, xóa branch
 | :--- | :--- | :--- | :--- | :--- |
 | D8 | DS | `feat/d8-switchback-cluster` | Estimators Switchback (1h, 4h, 12h) và Cluster | Chạy đủ 6 chế độ |
 | D9 | DS | `feat/d9-inference` | Cluster-robust SE, block bootstrap, CI coverage | Coverage A/A gần 95% |
-| D13 | DS | `feat/d13-ctr-models` | Model CTR: trung bình theo advertiser (control) và logistic matrix factorization (treatment) | Treatment có log loss thấp hơn trên dữ liệu giữ lại, có biểu đồ calibration |
+| D13 | DS | `feat/d13-ctr-models` | Model CTR: trung bình theo advertiser (control) và logistic matrix factorization (treatment). Market 2.000 user, 4 chiều | Treatment có log loss thấp hơn trên dữ liệu giữ lại, có biểu đồ calibration |
 | D14 | DS | `feat/d14-model-treatment` | Dùng model làm treatment, chạy lại đủ thiết kế | Bảng offline metric, lift thật, lift từng thiết kế đo, quyết định đúng hay sai |
-| C7 | CM | `feat/c7-runner` | Runner đa tiến trình, 50 seed | Full batch bằng một lệnh |
+| C7 | CM | `feat/c7-runner` | Runner đa tiến trình, 50 seed | Full batch bằng một lệnh. Mỗi run lưu kèm commit, config, seed và thời gian chạy. Đo thời gian 1 run rồi ước tính cả batch trước khi chạy hết |
 | C9 | CM | `feat/c9-speed` | Numba nếu batch quá chậm | Đo trước và sau |
 | C12 | CM | `feat/c12-service-api` | FastAPI: `POST /runs`, `GET /runs/{id}`, `GET /runs/{id}/results` | Config sai bị từ chối với lỗi rõ ràng |
 | C13 | CM | `feat/c13-worker` | Job queue trong Postgres (`FOR UPDATE SKIP LOCKED`), worker, trạng thái, retry | Hai worker không nhận trùng job; worker chết giữa chừng thì job chạy lại |
@@ -212,7 +222,7 @@ Xong thì mở pull request vào `main`, người kia review, merge, xóa branch
 
 | ID | Ai | Branch | Task | Xong khi |
 | :--- | :--- | :--- | :--- | :--- |
-| D11 | DS | `feat/d11-report` | Technical report trong `report/` | Biểu đồ có error bars, có mục giới hạn và mục lý thuyết pacing |
+| D11 | DS | `feat/d11-report` | Technical report trong `report/` | Biểu đồ có error bars, có mục giới hạn và mục lý thuyết pacing, mỗi con số dẫn mã trong `results.md` |
 | D12 | DS | `feat/d12-web` | Web app trong `frontend/`: Play, Check, khung Plan và Research. Bản đầu dùng số toy model, tuần 4 thay bằng số thật | Deploy được trên Vercel, xài được trên điện thoại, số khớp report |
 | D15 | DS | `feat/d15-plan` | Xuất `plan.json` từ batch đầy đủ cho trang Plan | Trang Plan hiện tỉ lệ quyết định sai kèm sai số, khớp report |
 | D16 | DS | `feat/d16-benchmark` | Benchmark: lệnh chấm estimator, một ví dụ mẫu, hướng dẫn, xuất `benchmark.json` cho trang Research | Người ngoài làm theo README là chấm được |
