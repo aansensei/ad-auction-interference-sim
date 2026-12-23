@@ -1,0 +1,10 @@
+{
+  "framework": "vite",
+  "outputDirectory": "dist",
+  "rewrites": [
+    {
+      "source": "/((?!data(?:/|$)|assets(?:/|$)|favicon\\.svg$|share\\.png$).*)",
+      "destination": "/index.html"
+    }
+  ]
+}

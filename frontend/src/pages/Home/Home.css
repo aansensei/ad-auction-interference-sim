@@ -1,0 +1,52 @@
+.hero { background: var(--paper); padding: clamp(44px, 5.4vh, 64px) 24px 80px; min-height: calc(100svh - var(--nav-height)); }
+.hero .lead { max-width: 38ch; margin: 14px auto 30px; min-height: 2.76em; }
+.hero .d1 { min-height: 2.08em; }
+.readouts { display: grid; grid-template-columns: 1fr 1fr; max-width: 600px; margin: 38px auto 0; }
+.readouts > div + div { border-left: 1px solid var(--line); }
+@media (max-width: 820px) {
+  .hero { padding: 44px 16px 72px; min-height: 0; }
+  .hero .lead { min-height: 0; }
+  .readouts { margin-top: 32px; }
+}
+@media (min-width: 1600px) { .hero .d1 { font-size: clamp(66px, min(6vw, 9.4vh), 108px); } }
+.home-door { position: relative; display: flex; align-items: flex-end; min-height: min(92svh, 900px); padding: clamp(28px, 5vw, 72px); overflow: hidden; text-decoration: none; isolation: isolate; }
+.home-play-door { background: var(--black); color: var(--paper); }
+.home-door:focus-visible { outline-offset: -5px; }
+.door-copy { position: relative; z-index: 2; }
+.door-copy .button { margin-top: 28px; }
+.door-copy .lead { max-width: 22ch; margin-top: 18px; }
+.giant-card { position: absolute; width: max(92vw, 820px); right: -26vw; top: -9vh; rotate: -14deg; }
+.giant-lift { left: 6%; top: 9%; font-size: 21cqw; font-weight: 600; line-height: .95; letter-spacing: -.06em; }
+.home-check-door { background: var(--white); }
+.lean-cards { position: absolute; right: -7vw; top: 9vh; width: 58vw; display: grid; gap: 26px; }
+.lean-cards .wallet-card { width: 78%; }
+.lean-cards .wallet-card + .wallet-card { margin-left: 22%; }
+.home-results { background: var(--paper); min-height: 90svh; }
+.result-rows { display: grid; gap: 44px; margin-top: 64px; }
+.result-row { display: grid; grid-template-columns: 120px 1fr; gap: 32px; align-items: center; }
+.result-values { grid-column: 2; display: flex; gap: 28px; flex-wrap: wrap; margin-top: -30px; font-variant-numeric: tabular-nums; }
+.result-values b { font-weight: 600; }
+.results-source { margin-top: 28px; }
+@media (min-width: 821px) and (max-width: 1100px) {
+  .giant-card { right: -36vw; width: 96vw; top: -8vh; }
+  .home-play-door .door-copy .d1, .home-check-door .door-copy .d1 { font-size: clamp(42px, 5.6vw, 62px); }
+  .lean-cards { right: -13vw; width: 60vw; }
+}
+@media (max-width: 820px) {
+  .home-door { min-height: 88svh; padding: 28px 24px; }
+  .giant-card { width: 150vw; right: -61vw; top: 4svh; }
+  .lean-cards { width: 112vw; right: -24vw; top: 5svh; gap: 16px; }
+  .lean-cards .wallet-card { width: 66%; }
+  .home-check-door { min-height: 96svh; }
+  .result-row { grid-template-columns: 1fr; gap: 4px; }
+  .result-values { grid-column: 1; margin-top: 0; gap: 12px 20px; }
+  .result-rows { gap: 36px; }
+}
+@media (min-width: 1600px) {
+  .home-door { min-height: min(100svh, 1200px); }
+  .giant-card { width: 96vw; right: -27vw; }
+}
+.cut-container { position: relative; }
+.cut-marker { position: absolute; top: 24svh; height: 1px; width: 1px; pointer-events: none; }
+.cut-placeholder { height: 300svh; }
+.cut-placeholder.reduced { height: 200svh; }

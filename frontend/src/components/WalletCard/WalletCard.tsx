@@ -1,0 +1,49 @@
+import { div as MotionDiv } from 'motion/react-m';
+
+import { useEffect, type ReactNode } from 'react';
+import { animate, type MotionValue, useMotionValue, useReducedMotion, useTransform } from 'motion/react';
+import { settle } from '../../motion/springs';
+import './WalletCard.css';
+
+type Props = {
+  seam?: number | MotionValue<number>;
+  lightX?: MotionValue<number>;
+  lightY?: MotionValue<number>;
+  children?: ReactNode;
+  line?: boolean;
+  shadow?: boolean;
+  smooth?: boolean;
+  className?: string;
+};
+
+export default function WalletCard({ seam = 50, lightX, lightY, children, line = true, shadow = false, smooth = false, className = '' }: Props) {
+  const reduced = useReducedMotion();
+  const local = useMotionValue(typeof seam === 'number' ? seam : seam.get());
+  const position = typeof seam === 'number' ? local : seam;
+  const zero = useMotionValue(0);
+  const clip = useTransform(position, x => `inset(0 0 0 ${Math.max(0, Math.min(100, x))}%)`);
+  const seamLeft = useTransform(position, x => `${x}%`);
+  const seamOpacity = useTransform(position, x => x > 0 && x < 100 ? 1 : 0);
+  const shineX = useTransform(lightX ?? zero, x => x * 24 + '%');
+  const shineY = useTransform(lightY ?? zero, y => y * 24 + '%');
+  useEffect(() => {
+    if (typeof seam !== 'number') return;
+    if (smooth && !reduced) {
+      const animation = animate(local, seam, settle);
+      return () => animation.stop();
+    }
+    local.set(seam);
+  }, [seam, local, smooth, reduced]);
+  return <div className={`wallet-card ${shadow ? 'wallet-shadow' : ''} ${className}`}>
+    <div className="wallet-silver" />
+    <MotionDiv className="wallet-orange" style={{ clipPath: clip }} />
+    <div className="wallet-grain" />
+    <MotionDiv className="wallet-light" style={{ x: shineX, y: shineY }} />
+    {line && <MotionDiv className="wallet-seam" style={{ left: seamLeft, opacity: seamOpacity }} />}
+    {children}
+  </div>;
+}
+
+
+
+

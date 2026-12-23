@@ -1,0 +1,17 @@
+.research-inner { max-width: 800px; margin-inline: auto; }
+.research-code { display: grid; grid-template-columns: 1.5fr 1fr; align-items: center; gap: 20px; margin: 40px 0; }
+.research-code pre { margin: 0; background: var(--paper); border-radius: 20px; padding: 28px; font: 15px/1.6 ui-monospace, "SF Mono", Consolas, monospace; letter-spacing: 0; overflow: auto; }
+.research-page h2 { margin-top: 64px; margin-bottom: 12px; }
+.research-page p + p { margin-top: 12px; }
+.research-page dl { margin: 20px 0 0; }
+.research-page dl div { padding: 14px 0; border-bottom: 1px solid var(--line); }
+.research-page dt { font-weight: 600; }
+.research-page dd { margin: 4px 0 0; color: var(--soft); }
+.research-page ul { padding-left: 22px; }
+.research-page li { margin-bottom: 10px; }
+.research-links a { display: inline-flex; min-height: 44px; align-items: center; }
+.benchmark-status { margin-top: 16px; }
+.benchmark-results table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 14px; table-layout: auto; }
+.benchmark-results th, .benchmark-results td { text-align: left; padding: 12px 5px; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+.benchmark-results .cap { margin-top: 12px; }
+@media (max-width: 620px) { .research-code { grid-template-columns: 1fr; } .research-code > div { max-width: 260px; } .research-code pre { padding: 16px; font-size: 13px; } .benchmark-results table { font-size: 12px; } }

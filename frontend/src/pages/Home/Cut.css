@@ -1,0 +1,26 @@
+.cut-story { height: 300svh; background: var(--white); }
+.cut-stage { position: sticky; top: 0; height: 100svh; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 3.4svh; padding: calc(var(--nav-height) + 12px) 16px 24px; text-align: center; overflow: hidden; }
+.cut-stage .d1 { flex-shrink: 0; }
+.cut-object { position: relative; width: min(86vw, 82svh); aspect-ratio: 1.586; filter: drop-shadow(0 34px 36px #0003); flex-shrink: 0; }
+.cut-whole, .cut-halves { position: absolute; inset: 0; }
+.cut-whole .wallet-card { border-radius: 28px; }
+.cut-halves { display: flex; }
+.cut-half { flex: 0 0 50%; position: relative; overflow: hidden; }
+.cut-half .wallet-card { position: absolute; width: 200%; height: 100%; border-radius: 0; aspect-ratio: auto; }
+.cut-half.right .wallet-card { right: 0; }
+.cut-half .wallet-card::after { box-shadow: none; }
+.cut-readouts { display: grid; grid-template-columns: 1fr 1fr; width: min(520px, 100%); text-align: center; }
+.cut-readouts > div + div { border-left: 1px solid var(--line); }
+.cut-source { margin-top: -1svh; }
+.cut-story.reduced { height: auto; }
+.cut-static .cut-stage { position: relative; height: auto; min-height: 100svh; padding-block: 80px; }
+@media (max-width: 820px) {
+  .cut-object { width: 92vw; }
+  .cut-stage { gap: 4svh; }
+  .cut-whole .wallet-card { border-radius: 20px; }
+}
+@media (max-height: 580px) and (min-width: 821px) {
+  .cut-stage { gap: 1.7svh; }
+  .cut-object { width: min(72vw, 71svh); }
+}
+@media (min-width: 1600px) { .cut-stage .d1 { font-size: clamp(64px, min(6vw, 9.4vh), 108px); } }

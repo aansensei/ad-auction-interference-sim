@@ -1,0 +1,95 @@
+import { useEffect, useState } from 'react';
+
+export const budgets = ['loose', 'medium', 'tight'] as const;
+export const designs = ['naive_user', 'budget_split', 'switchback', 'cluster'] as const;
+export const leaks = ['low', 'medium', 'high'] as const;
+export const durations = [7, 14, 28] as const;
+export type Budget = typeof budgets[number];
+export type Design = typeof designs[number];
+export type Leak = typeof leaks[number];
+export type Days = typeof durations[number];
+export type TestedDesign = 'naive_user' | 'budget_split';
+export type ResultRow = { truth: number; naive_user: number; budget_split: number };
+export type Results = { version: 1; source: string; ship_threshold_pct: number; results: Record<Budget, ResultRow> };
+export type PlanRow = { budget: Budget; leak: Leak; days: Days; design: Design; wrong_decision_rate: number; wrong_decision_se: number; bias_pct: number; rmse_pct: number };
+export type Plan = { version: 1; source: string; seeds: number; rows: PlanRow[] };
+export type BenchmarkRow = { estimator: string; bias_pct: number; rmse_pct: number; ci_coverage: number; wrong_decision_rate: number };
+export type Benchmark = { version: 1; source: string; seeds: number; rows: BenchmarkRow[] };
+export type SourceState<T> = { status: 'loading' } | { status: 'missing' } | { status: 'invalid' } | { status: 'error' } | { status: 'ready'; data: T };
+
+const object = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
+const finite = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
+const nonnegative = (v: unknown) => finite(v) && v >= 0;
+const rate = (v: unknown) => finite(v) && v >= 0 && v <= 1;
+const nonempty = (v: unknown) => typeof v === 'string' && v.trim().length > 0;
+const sourceHeader = (v: Record<string, unknown>) => v.version === 1 && nonempty(v.source);
+const hasSeeds = (v: Record<string, unknown>) => finite(v.seeds) && Number.isInteger(v.seeds) && v.seeds > 0;
+const includes = (values: readonly unknown[], value: unknown) => values.includes(value);
+
+export function validResults(v: unknown): v is Results {
+  if (!object(v) || !sourceHeader(v) || !finite(v.ship_threshold_pct) || !object(v.results)) return false;
+  const rows = v.results;
+  return budgets.every(b => {
+    const row = rows[b];
+    return object(row) && finite(row.truth) && finite(row.naive_user) && finite(row.budget_split);
+  });
+}
+
+export function validPlan(v: unknown): v is Plan {
+  if (!object(v) || !sourceHeader(v) || !hasSeeds(v) || !Array.isArray(v.rows)) return false;
+  const keys = new Set<string>();
+  return v.rows.every(r => {
+    if (!object(r) || !includes(budgets, r.budget) || !includes(leaks, r.leak) || !includes(durations, r.days) || !includes(designs, r.design)
+      || !rate(r.wrong_decision_rate) || !rate(r.wrong_decision_se) || !finite(r.bias_pct) || !nonnegative(r.rmse_pct)) return false;
+    const key = [r.budget, r.leak, r.days, r.design].join('/');
+    if (keys.has(key)) return false;
+    keys.add(key);
+    return true;
+  });
+}
+export function validBenchmark(v: unknown): v is Benchmark {
+  return object(v) && sourceHeader(v) && hasSeeds(v) && Array.isArray(v.rows) && v.rows.every(r =>
+    object(r) && nonempty(r.estimator) && finite(r.bias_pct) && nonnegative(r.rmse_pct) && rate(r.ci_coverage) && rate(r.wrong_decision_rate));
+}
+
+type SourceMap = { results: Results; plan: Plan; benchmark: Benchmark };
+const validators: { [K in keyof SourceMap]: (v: unknown) => v is SourceMap[K] } = { results: validResults, plan: validPlan, benchmark: validBenchmark };
+
+export async function loadSource<K extends keyof SourceMap>(name: K): Promise<SourceState<SourceMap[K]>> {
+  let response: Response;
+  try { response = await fetch(`/data/${name}.json`, { headers: { Accept: 'application/json' } }); }
+  catch { return { status: 'error' }; }
+  if (response.status === 404) return { status: 'missing' };
+  if (!response.ok) return { status: 'error' };
+  try {
+    const data: unknown = await response.json();
+    const validator = validators[name];
+    return validator(data) ? { status: 'ready', data } : { status: 'invalid' };
+  } catch { return { status: 'invalid' }; }
+}
+
+let cachedResults: Results | undefined;
+let pendingResults: Promise<SourceState<Results>> | undefined;
+function getResults() {
+  if (cachedResults) return Promise.resolve({ status: 'ready', data: cachedResults } as const);
+  pendingResults ??= loadSource('results').then(value => { if (value.status === 'ready') cachedResults = value.data; pendingResults = undefined; return value; });
+  return pendingResults;
+}
+export function useSource<K extends keyof SourceMap>(name: K) {
+  const [state, setState] = useState<SourceState<SourceMap[K]>>(() => name === 'results' && cachedResults ? { status: 'ready', data: cachedResults as SourceMap[K] } : { status: 'loading' });
+  useEffect(() => {
+    let active = true;
+    const request = name === 'results' ? getResults() as Promise<SourceState<SourceMap[K]>> : loadSource(name);
+    request.then(result => { if (active) setState(result); });
+    return () => { active = false; };
+  }, [name]);
+  return state;
+}
+
+export function sourceMessage(status: Exclude<SourceState<unknown>['status'], 'ready'>) {
+  if (status === 'loading') return 'Loading results…';
+  if (status === 'missing') return 'Not run yet.';
+  if (status === 'invalid') return 'The results file is not valid. Check back when it has been corrected.';
+  return 'Results could not be loaded. Try refreshing the page.';
+}
+

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "source": "Test fixture only",
+  "seeds": 2,
+  "rows": [
+    {
+      "budget": "medium",
+      "leak": "medium",
+      "days": 14,
+      "design": "naive_user",
+      "wrong_decision_rate": 0.5,
+      "wrong_decision_se": 0.1,
+      "bias_pct": 2,
+      "rmse_pct": 3
+    },
+    {
+      "budget": "medium",
+      "leak": "medium",
+      "days": 14,
+      "design": "budget_split",
+      "wrong_decision_rate": 0.1,
+      "wrong_decision_se": 0.05,
+      "bias_pct": 0.2,
+      "rmse_pct": 0.5
+    }
+  ]
+}

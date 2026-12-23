@@ -1,0 +1,14 @@
+.axis { position: relative; height: 64px; overflow: hidden; }
+.axis::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); height: 12px; border-radius: 6px; background: #e8e8ed; }
+.axis-zero { position: absolute; top: 8px; bottom: 8px; width: 1px; background: #86868b; }
+.axis-mark-track { position: absolute; inset: 0; pointer-events: none; }
+.mark { display: block; width: 24px; height: 24px; }
+.axis-mark-track .mark { position: absolute; top: 50%; left: 0; transform: translate(-50%, -50%); }
+.mark.truth { width: 6px; height: 36px; border-radius: 3px; background: var(--ink); }
+.mark.usual { border-radius: 50%; background: var(--orange); }
+.mark.split { width: 20px; height: 20px; border-radius: 50%; border: 5px solid var(--ink); background: var(--white); }
+.axis-legend { display: flex; justify-content: center; gap: 12px 28px; flex-wrap: wrap; margin-top: 28px; }
+.axis-legend > span { display: flex; align-items: center; gap: 10px; }
+.axis-legend .mark.truth { height: 20px; }
+.axis-legend .mark.usual { width: 18px; height: 18px; }
+.axis-legend .mark.split { width: 17px; height: 17px; border-width: 4px; }

@@ -14,3 +14,9 @@ data/*
 # Rust and Go build output, in case the engine uses either
 target/
 bin/
+
+# frontend dependencies, build and test output
+frontend/node_modules/
+frontend/dist/
+frontend/test-results/
+frontend/playwright-report/
