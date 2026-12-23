@@ -59,7 +59,7 @@ Web app là trang tĩnh trong `frontend/`, deploy bằng Vercel, nên chạy đ�
 - [x] Market, traffic, router, writer (D1 đến D5).
 - [ ] Đấu giá, ví ngân sách, simulator: **chưa có**. Đây là phần đang quyết định Mốc 1 và Mốc 2.
 - [x] Web app: bản đầu trong `frontend/`, chưa deploy. Play dùng số toy model, Plan và Research chờ simulator.
-- [ ] Analytics (D6 đến D9): đang review, mới chạy trên dữ liệu giả.
+- [ ] Analytics (D6 đến D9) và model CTR (D13): đang review, mới chạy trên dữ liệu giả.
 - [ ] Report: **chưa có**.
 
 ## 5. Các quyết định thiết kế đã chốt
@@ -73,8 +73,26 @@ Web app là trang tĩnh trong `frontend/`, deploy bằng Vercel, nên chạy đ�
 | Budget-Split chia **user thành 2 bucket**, chia ngân sách theo tỉ lệ bucket, random bucket nhận treatment | Theo Liu et al. |
 | Cluster randomize theo **segment của advertiser**, market có tham số `leak` cho cạnh tranh chéo segment | Segment càng tách biệt thì thiết kế này càng đúng |
 | Ngân sách do runner tính từ một lần chạy không giới hạn | Tránh phụ thuộc vòng giữa market và simulator |
+| Phần chính dùng 50.000 user, phần có model CTR dùng 2.000 user | 50.000 user thì mỗi người quá ít click để model học. Xem lại nếu tăng số auction mỗi ngày |
 | First-price là chính, GSP là stretch | Bớt scope |
 | Không làm: ONNX, LightGBM, gRPC, bid shading | Không trả lời câu hỏi chính |
+
+**Đổi hoặc thêm quyết định:** sửa bảng này trong một pull request, ghi lý do và điều gì xảy ra thì xem lại.
+
+**Còn phải chốt**
+
+| Câu hỏi | Các lựa chọn | Chốt trước |
+| :--- | :--- | :--- |
+| Khi nào thì ship? | Cận dưới của CI lớn hơn 0 (architecture doc và code analytics), hoặc lift lớn hơn 0,5% (Play đang dùng, vì số toy chưa có CI) | Bảng kết quả chính ở Mốc 3 |
+
+### Dự án không khẳng định điều gì
+
+Giữ mục này đi kèm mọi lần giới thiệu dự án (report, web, resume).
+
+- Mọi con số đến từ **sàn giả lập**, không phải dữ liệu của công ty nào.
+- Kết quả đúng cho các mức ngân sách, độ cạnh tranh và cách đấu giá đã chạy. Không suy ra mọi sàn quảng cáo đều vậy.
+- Trang Check đưa ra **dấu hiệu cảnh báo**, không kết luận test của người dùng sai.
+- Model CTR để tạo ra một treatment thật, không phải để so với model tốt nhất hiện nay.
 
 ## 6. Phân công
 
@@ -94,4 +112,4 @@ Task, branch, mốc hằng tuần, thứ tự cắt và hướng dẫn đọc pa
 - Mỗi task một branch, mở PR, người kia review.
 - Mỗi người chỉ sửa file mình sở hữu. Đổi interface thì nhắn trước.
 - Cuối tuần họp ở mốc đồng bộ.
-- Số nào đưa vào README hay report phải sinh ra từ code trong repo.
+- Số nào đưa vào README, report, web hay resume phải sinh ra từ code trong repo và có mã trong [results.md](results.md).
