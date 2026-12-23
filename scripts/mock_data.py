@@ -64,9 +64,16 @@ def main():
     p.add_argument("--design", default="naive_user")
     p.add_argument("--budget", default="1.0")
     p.add_argument("--seed", type=int, default=0)
+    p.add_argument("--window-hours", type=int, default=4)
     a = p.parse_args()
-    cfg = {**DEFAULT_CFG, "experiment": {**DEFAULT_CFG["experiment"], "design": a.design}}
-    folder = Path("data") / f"design={a.design}" / f"budget={a.budget}" / f"seed={a.seed}"
+    exp = {
+        **DEFAULT_CFG["experiment"],
+        "design": a.design,
+        "switchback_window_sec": a.window_hours * SEC_PER_HOUR,
+    }
+    cfg = {**DEFAULT_CFG, "experiment": exp}
+    folder_name = f"switchback_{a.window_hours}h" if a.design == "switchback" else a.design
+    folder = Path("data") / f"design={folder_name}" / f"budget={a.budget}" / f"seed={a.seed}"
     build_mock(cfg, folder / "metrics.parquet", a.seed)
     print(folder / "metrics.parquet")
 

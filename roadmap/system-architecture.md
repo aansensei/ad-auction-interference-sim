@@ -180,6 +180,8 @@ Một dòng cho mỗi tổ hợp khóa, đã cộng dồn, đủ cho mọi estim
 
 Đường dẫn: `data/design={design}/budget={ratio}/seed={s}/metrics.parquet`
 
+Với `switchback`, dùng tên thư mục `switchback_1h`, `switchback_4h`, `switchback_12h` thay cho `switchback` để các khung giờ không ghi đè nhau (config vẫn ghi `design: switchback` kèm `switchback_window_sec`).
+
 | Cột | Kiểu | Ý nghĩa |
 | :--- | :--- | :--- |
 | `day` | int16 | Âm là pre-period, từ 0 là thí nghiệm |
