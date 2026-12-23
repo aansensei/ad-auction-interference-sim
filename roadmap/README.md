@@ -39,6 +39,7 @@ Ba mốc ở mục 6 là cổng kiểm tra. Mốc 2 quan trọng nhất.
 | :--- | :--- | :--- | :--- | :--- |
 | **Play: "Ship or not?"** | Recruiter, sinh viên ôn phỏng vấn A/B testing | Xem kết quả một A/B test, bấm Ship hoặc Không, rồi lật ra sự thật. Cuối game có điểm | Hiểu trong 2 phút, tự bị lừa một lần nên nhớ | Làm ngay, dùng số của toy check và ghi rõ nguồn |
 | **Check: "Can I trust this test?"** | Người chạy ads, marketer, PM | Nhập doanh thu hai nhóm trước và trong lúc test | Biết phần chênh lệch là tiền mới hay tiền lấy của nhóm kia | Sau Play, không cần simulator |
+| **Today** | Người chạy ads cho shop, freelancer có vài khách nhỏ | Mỗi sáng nhập số đã tiêu, xem hôm nay nên tiêu bao nhiêu | Khỏi cạn tiền giữa tháng, có lý do quay lại mỗi ngày | Làm ngay, không cần simulator |
 | **Plan** | Data scientist, PM ở marketplace | Chọn mức ngân sách, độ cạnh tranh chéo và số ngày, xem từng kiểu test quyết định sai bao nhiêu phần trăm | Chọn kiểu test trước khi chạy thật | Khung có sẵn, có số sau Mốc 3 |
 | **Research và Benchmark** | Researcher | Trang Research giải thích cách đo và hiện bảng điểm. Benchmark: viết một hàm estimator, chạy một lệnh, nhận bias, RMSE, độ phủ CI, tỉ lệ quyết định sai | Có đáp án đúng để chấm, dữ liệu thật không có | Khung có sẵn, có số sau Mốc 3 |
 
@@ -226,6 +227,7 @@ Xong thì mở pull request vào `main`, người kia review, merge, xóa branch
 | D11 | DS | `feat/d11-report` | Technical report trong `report/` | Biểu đồ có error bars, có mục giới hạn và mục lý thuyết pacing, mỗi con số dẫn mã trong `results.md`, có mục References |
 | D12 | DS | `feat/d12-web` | Web app trong `frontend/`: Play, Check, khung Plan và Research. Bản đầu dùng số toy model, tuần 4 thay bằng số thật | Deploy được trên Vercel, xài được trên điện thoại, số khớp report, trang Research có danh sách nguồn |
 | D15 | DS | `feat/d15-plan` | Xuất `plan.json` từ batch đầy đủ cho trang Plan | Trang Plan hiện tỉ lệ quyết định sai kèm sai số, khớp report |
+| D20 | DS | `feat/d20-today` | Trang Today: nhập số đã tiêu tháng này, biết hôm nay nên đặt ngân sách bao nhiêu và ngày nào hết tiền. Không cần simulator | Người quay lại nhập một số cho mỗi campaign và có câu trả lời trong dưới 1 phút, số chỉ lưu trong trình duyệt |
 | D16 | DS | `feat/d16-benchmark` | Benchmark: lệnh chấm estimator, một ví dụ mẫu, hướng dẫn, xuất `benchmark.json` cho trang Research | Người ngoài làm theo README là chấm được |
 | C10 | CM | `feat/c10-reproduce` | `make reproduce`, Dockerfile, benchmark | Máy sạch chạy ra đúng số |
 | C14 | CM | `feat/c14-cache-limits` | Cache theo hash của config, giới hạn kích thước run, API key cho `POST` | Gửi trùng config không chạy lại; request quá lớn bị từ chối |
