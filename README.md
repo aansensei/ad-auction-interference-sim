@@ -166,6 +166,8 @@ GitHub also builds APA and BibTeX from [CITATION.cff](CITATION.cff) through "Cit
 
 APA 7th edition. The note under each source is our own summary of what this project took from it.
 
+- Badanidiyuru, A. (2026). *Model monotonicity in autobidding auctions: When do better predictions lead to better outcomes?* (arXiv:2605.31036). arXiv. https://doi.org/10.48550/arXiv.2605.31036
+  - When advertisers have budgets, a better prediction model can lower revenue. How often that happens in simulated markets is left open, and we measure whether an A/B test would notice.
 - Basse, G. W., Soufiani, H. A., & Lambert, D. (2016). Randomization and the pernicious effects of limited budgets on auction experiments. In *Proceedings of the 19th International Conference on Artificial Intelligence and Statistics* (Vol. 51, pp. 1412–1420). PMLR. https://proceedings.mlr.press/v51/basse16b.html ([free preprint](https://arxiv.org/abs/1605.09171))
   - Budgets can badly bias an auction test, and giving each group its own pot of money reduces that. It is an early form of the split wallet.
 - Bojinov, I., Simchi-Levi, D., & Zhao, J. (2023). Design and analysis of switchback experiments. *Management Science*, *69*(7), 3759–3777. https://doi.org/10.1287/mnsc.2022.4583 ([free preprint](https://arxiv.org/abs/2009.00148))

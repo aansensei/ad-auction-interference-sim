@@ -131,9 +131,91 @@ Quan sát:
 
 - **Loại:** thử sớm.
 - **Chạy ngày, phiên bản:** 24/12/2026, `main` tại a5f0c59.
-- **Lệnh:** chưa có trong repo, chạy bằng script thử riêng. Kiểu lệch ngẫu nhiên giờ có trong config (`auction.budget_noise`), kiểu chia đều thì chưa.
+- **Lệnh:** chưa có trong repo, chạy bằng script thử riêng. Kiểu lệch ngẫu nhiên giờ có trong config (`auction.budget_noise`), kiểu chia đều cũng vậy (`auction.budget_mix: 1`).
 - **Cỡ và seed:** 25.000 auction mỗi ngày, 7 ngày trước và 14 ngày thí nghiệm, seed 0 và 1. Riêng số cạn ví: 100.000 auction mỗi ngày.
 - **Giới hạn:** 2 seed, ít auction hơn R-004. Các cách chia ví là giả định, chưa so với dữ liệu thật.
+- **Dùng ở:** chưa dùng ở đâu ngoài repo.
+
+### R-006: bản đồ thử sớm, 3 cách chia ví x 4 mức ví, bản mới là model CTR
+
+`budget_mix` là phần tiền chia đều cho mọi advertiser: 0 là theo mức tiêu cũ, 1 là chia đều. Tổng tiền như nhau. Trung bình 10 seed. "Sai" gồm ship nhầm và bỏ lỡ, theo mốc 0,5%.
+
+| `budget_mix` | Mức ví | Lift thật (thấp nhất đến cao nhất) | Naive, sai | Budget-Split, sai | Cluster, sai | Switchback 4h, sai |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| 0 | 0,4 | 0,0% (-0,1 đến 0,0) | +4,5%, 7 | 0,0%, 0 | 0,0%, 0 | +4,8%, 9 |
+| | 0,7 | 0,0% (-0,1 đến 0,0) | +4,5%, 7 | 0,0%, 0 | 0,0%, 0 | +4,8%, 9 |
+| | 1,0 | -1,6% (-2,7 đến -0,4) | +4,8%, 7 | -1,9%, 0 | -2,9%, 0 | +4,8%, 10 |
+| | 2,0 | +5,0% (2,3 đến 6,9) | +8,0%, 1 | +4,6%, 3 | -4,2%, 10 | +7,4%, 0 |
+| 0,5 | 0,4 | +2,6% (1,4 đến 4,0) | +18,5%, 0 | +2,5%, 4 | -0,3%, 10 | +15,6%, 0 |
+| | 0,7 | +7,6% (6,4 đến 9,1) | +17,9%, 0 | +7,4%, 0 | +1,8%, 9 | +16,3%, 0 |
+| | 1,0 | +12,7% (10,8 đến 14,8) | +15,9%, 0 | +12,3%, 0 | +3,8%, 7 | +15,1%, 0 |
+| | 2,0 | +8,5% (5,6 đến 10,8) | +11,8%, 1 | +8,5%, 1 | +1,2%, 10 | +11,0%, 0 |
+| 1 | 0,4 | +1,1% (-0,2 đến 2,1) | +10,4%, 1 | +1,0%, 6 | 0,0%, 9 | +8,6%, 1 |
+| | 0,7 | +3,5% (2,6 đến 5,0) | +13,3%, 0 | +3,3%, 0 | +1,5%, 10 | +11,6%, 0 |
+| | 1,0 | +5,3% (3,8 đến 6,0) | +16,0%, 0 | +5,2%, 0 | +3,3%, 9 | +13,9%, 0 |
+| | 2,0 | +11,4% (9,0 đến 13,0) | +21,0%, 0 | +11,0%, 0 | +9,4%, 8 | +18,2%, 0 |
+
+Quan sát:
+
+- Model tốt hơn làm doanh thu giảm rõ chỉ khi ví đúng bằng mức tiêu cũ và hệ số 1,0, ở cả 10 seed. Hai cách chia kia không gặp.
+- Naive đo cao hơn lift thật ở trung bình của cả 12 ô. Nhưng ship nhầm chủ yếu ở `budget_mix` 0 (21 trên 40). Khi bản mới có lời thật thì Naive ra đúng quyết định với con số quá cao. Lệch nhiều không đồng nghĩa quyết định sai.
+- Budget-Split sát lift thật, không ship nhầm lần nào, nhưng bỏ lỡ 14 trên 89 lần nên ship, khi lift thật nhỏ hoặc dao động lớn.
+- Vì sao `budget_mix` 0 đặc biệt: bản cũ cho mọi user cùng một điểm, nên mỗi segment một advertiser thắng hoài. Ở seed 0, 20 advertiser giữ 95% tiền và 141 trên 200 có ví bằng 0.
+
+- **Loại:** thử sớm.
+- **Chạy ngày, phiên bản:** 24/12/2026, nhánh `feat/d17-early-map`, trên `main` tại a7844bf.
+- **Lệnh:** `python -m scripts.model_experiment --seeds 0 1 2 3 4 5 6 7 8 9 --budgets 0.4 0.7 1.0 2.0 --budget-mix 0.5 --auctions-per-day 25000 --root data/map/mix_0.5 --out data/map/mix_0.5.json`, lặp lại với `--budget-mix` 0 và 1. Mỗi lần khoảng 11 phút với 4 tiến trình.
+- **Cỡ và seed:** 2.000 user, 25.000 auction mỗi ngày, 7 ngày trước và 14 ngày thí nghiệm, 10 seed, 720 run.
+- **Đã kiểm:** tính lại lift thật, Naive và Budget-Split từ file metrics bằng truy vấn riêng, khớp cả 120 thị trường.
+- **Giới hạn:** một loại thị trường, một cặp model, bản cũ rất yếu. Cách chia ví là giả định. Chưa phải D17 chính thức.
+- **Dùng ở:** chưa dùng ở đâu ngoài repo.
+
+### R-007: chỉ chia ví của một số advertiser
+
+`budget_mix` 0,5, hệ số 1,0. Lift theo seed 0, 1, 2.
+
+| Ai có hai ví | Seed 0 | Seed 1 | Seed 2 |
+| :--- | :--- | :--- | :--- |
+| Lift thật | +12,9% | +12,1% | +10,8% |
+| Không ai | +13,5% | +15,5% | +16,5% |
+| 25 ví lớn nhất | +23,8% | +24,0% | +26,9% |
+| 175 ví còn lại | +9,7% | +11,2% | +11,4% |
+| 100 ví ngẫu nhiên | +15,1% | +17,5% | +15,1% |
+| Tất cả | +12,1% | +11,7% | +10,9% |
+
+Quan sát:
+
+- Chia 25 ví lớn nhất lệch nhiều hơn hẳn so với không chia ai.
+- Tách lift ở seed 0 theo 25 ví lớn và phần còn lại: thật là -0,3 và +13,2, không chia ai là -19,0 và +32,6. Hai chỗ lệch ngược dấu nên bù nhau. Chia ví lớn thì còn -0,6 và +24,4.
+- Cho cả hai nhóm dùng cùng model cũ, chia 25 ví lớn nhất chỉ đo ra -0,8%, -0,8% và +1,0%. Vậy con số +24% không phải do bản thân việc chia.
+- Nguyên lý chung đã có người chỉ ra (*bias unmasking*, Middleton et al., 2016). Chưa tìm thấy ai chỉ ra cho việc chia ví một phần trong đấu giá quảng cáo.
+- Không phải lúc nào cũng vậy. Hệ số 2,0 ở seed 0: thật +8,0%, không chia +8,9%, chia 25 ví lớn +8,4%. Trên sàn lift tự đặt, chia thêm ví thì lệch ít dần.
+
+- **Loại:** thử sớm, chạy bằng script riêng, chưa có lệnh trong repo. D18 sẽ làm lại đàng hoàng.
+- **Chạy ngày, phiên bản:** 24/12/2026, nhánh `feat/d17-early-map`.
+- **Cỡ và seed:** như R-006, seed 0 đến 2. Phần tách lift chỉ có seed 0.
+- **Dùng ở:** chưa dùng ở đâu ngoài repo.
+
+### R-008: dấu hiệu "ví tràn" trong test chung ví
+
+Lấy mức tiêu mỗi ngày của từng advertiser trong một nhóm, chia cho tỉ lệ auction của nhóm đó để ra mức tiêu nếu chạy cả sàn, rồi cộng phần vượt quá ví. Tính theo % doanh thu mỗi ngày của bản cũ. "Cùng model" là hai nhóm đều dùng bản cũ, để biết mức do ngẫu nhiên.
+
+| `budget_mix` | Seed | Mức ví | Lift thật | Naive | Tràn: nhóm cũ, nhóm mới | Cùng model: nhóm cũ, nhóm mới |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| 0,5 | 0 | 0,4 | +1,8% | +18,5% | 13,4%, 22,1% | 1,9%, 1,9% |
+| | 0 | 1,0 | +12,9% | +15,6% | 10,4%, 17,5% | 1,8%, 1,8% |
+| | 0 | 2,0 | +8,0% | +11,1% | 0,4%, 8,9% | 0,4%, 0,0% |
+| | 1 | 0,4 | +3,1% | +17,6% | 15,3%, 23,9% | 3,3%, 3,3% |
+| | 1 | 1,0 | +12,1% | +15,5% | 12,0%, 19,0% | 3,0%, 3,1% |
+| | 1 | 2,0 | +8,5% | +12,0% | 1,0%, 12,7% | 0,7%, 0,4% |
+| 0 | 0 | 0,4 | -0,1% | +5,2% | 2,6%, 5,2% | 1,9%, 1,9% |
+| | 0 | 1,0 | -1,2% | +5,3% | 1,9%, 5,1% | 1,7%, 1,4% |
+
+- Phần tràn của nhóm mới luôn cao hơn hẳn mức cùng model. Nó cho biết có tiền bị chuyển, không cho biết lift đúng là bao nhiêu.
+- Tìm chưa thấy ai công bố đúng cách này, nhưng mới tìm có giới hạn.
+- **Loại:** thử sớm, script riêng, chưa có lệnh trong repo. D18 sẽ chạy lại với 10 seed.
+- **Chạy ngày, phiên bản:** 24/12/2026, nhánh `feat/d17-early-map`. Cỡ như R-006.
+- **Giới hạn:** 2 seed. Trường hợp thứ 9 (`budget_mix` 0, hệ số 2,0) chưa chạy xong.
 - **Dùng ở:** chưa dùng ở đâu ngoài repo.
 
 ## Đang chờ số
