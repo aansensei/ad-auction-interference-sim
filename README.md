@@ -75,7 +75,7 @@ The report has its method but no results yet. Full diagrams: [roadmap/system-arc
 | Market, traffic, treatment assignment, first-price auction | Works |
 | Advertiser budgets, pacing, and split wallets for Budget-Split | Works |
 | Estimators for the four designs, confidence intervals, sample ratio check | Works, tested on generated data |
-| Click model (matrix factorization) to act as the new version | Works on a synthetic click log |
+| Click model (matrix factorization) as the new version, in place of a made up lift | Works, tried on 3 seeds |
 | [Benchmark](benchmark/README.md) that scores your own estimator against a known truth | Works on practice data |
 | Web app: a daily budget page, a launch decision game and a check for your own test | Runs locally. The game uses the toy check numbers, the other two use what you type |
 | Batch runner for 50 seeds | **Next** |

@@ -131,7 +131,7 @@ Không đọc reference vẫn code được tuần 1, nhưng sẽ không trả l
 
 ## 5. Branch
 
-**Làm tới đâu tạo branch tới đó.** Branch tiếp theo: `feat/c7-runner` (CM), `feat/d14-model-treatment` (DS). Các branch đã merge thì không làm tiếp trên đó. Tên các branch sau lấy theo cột Branch ở mục 6.
+**Làm tới đâu tạo branch tới đó.** Branch tiếp theo: `feat/c7-runner` (CM). Các branch đã merge thì không làm tiếp trên đó. Tên các branch sau lấy theo cột Branch ở mục 6.
 
 Bắt đầu một branch đã có:
 
@@ -165,9 +165,9 @@ Xong thì mở pull request vào `main`, người kia review, merge, xóa branch
 
 | Trạng thái | Task |
 | :--- | :--- |
-| Xong, nằm trên `main` | C1 đến C6 (đã có ví và pacing), D1 đến D5, D12 (bản đầu, chưa deploy), D20 |
+| Xong, nằm trên `main` | C1 đến C6 (đã có ví và pacing), D1 đến D5, D12 (bản đầu, chưa deploy), D14 (3 seed, R-004), D20 |
 | Trên `main`, mới chạy trên dữ liệu giả | D6 đến D9, D11 (chưa có kết quả), D13, D15, D16. Có batch từ C7 thì chạy lại trên kết quả của simulator |
-| Tiếp theo | C7: runner, để ghi số chính thức cho Mốc 2 (10 seed) rồi Mốc 3 (50 seed). D14: model CTR làm treatment |
+| Tiếp theo | C7: runner, để ghi số chính thức cho Mốc 2 (10 seed) rồi Mốc 3 (50 seed) |
 
 ### Ngày 1 và 2 (làm chung, không cần branch)
 
