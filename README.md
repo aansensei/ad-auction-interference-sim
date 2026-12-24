@@ -6,7 +6,7 @@ By [An Nguyen](https://github.com/aansensei) and [Toan Nguyen](https://github.co
 
 This project simulates an ad auction market, computes the true effect of a new ranking model, and measures how often four experiment designs (Naive user-level, Advertiser Cluster, Switchback, Budget-Split) lead to the wrong launch decision as budgets get tight.
 
-> **Status: early stage.** The simulator runs auctions but has no budgets yet, so it cannot show the main effect. The numbers below come from a small feasibility check, `scripts/toy_check.py`.
+> **Status: early stage.** The simulator now has budgets and pacing, but the full batch of 50 seeds has not run yet. The numbers below come from a small feasibility check, `scripts/toy_check.py`.
 
 ![Bar chart from the web app: the usual A/B test makes the wrong call in 2 of 3 simulated markets](.github/images/overview.png)
 
@@ -66,20 +66,21 @@ flowchart LR
     ana --> out["Report and web app"]
 ```
 
-Pacing is not built yet, and the report has its method but no results. Full diagrams: [roadmap/system-architecture.md](roadmap/system-architecture.md).
+The report has its method but no results yet. Full diagrams: [roadmap/system-architecture.md](roadmap/system-architecture.md).
 
 ## What works today
 
 | Part | State |
 | :--- | :--- |
-| Market, traffic, treatment assignment, first-price auction | Works, but without budgets |
+| Market, traffic, treatment assignment, first-price auction | Works |
+| Advertiser budgets, pacing, and split wallets for Budget-Split | Works |
 | Estimators for the four designs, confidence intervals, sample ratio check | Works, tested on generated data |
 | Click model (matrix factorization) to act as the new version | Works on a synthetic click log |
 | [Benchmark](benchmark/README.md) that scores your own estimator against a known truth | Works on practice data |
 | Web app: a daily budget page, a launch decision game and a check for your own test | Runs locally. The game uses the toy check numbers, the other two use what you type |
-| Advertiser budgets and pacing | **Next** |
+| Batch runner for 50 seeds | **Next** |
 | [Technical report](report/README.md): method and the command that fills in the results | Written, tested on practice data |
-| Main result table, numbers for the Plan and Research pages | Waits for budgets |
+| Main result table, numbers for the Plan and Research pages | Waits for the 50 seed batch |
 | Experiment service (FastAPI, Postgres job queue, workers) | Planned |
 
 ## Run it

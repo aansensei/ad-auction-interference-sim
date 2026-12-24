@@ -58,11 +58,11 @@ Web app là trang tĩnh trong `frontend/`, deploy bằng Vercel, nên chạy đ�
 - [x] `scripts/toy_check.py` chạy được, kiểm tra hiện tượng.
 - [x] Market, traffic, router, writer (D1 đến D5).
 - [x] Hàm đấu giá first-price (C1).
-- [x] Simulator chưa có ví (C2).
-- [ ] Ví ngân sách và pacing (C4): **chưa có**. Đây là phần đang quyết định Mốc 2.
+- [x] Simulator có ví ngân sách, pacing và hai ví cho Budget-Split (C2 đến C6).
+- [ ] Batch 50 seed (C7): **chưa có**. Đây là phần đang quyết định Mốc 2 và Mốc 3.
 - [x] Web app: bản đầu trong `frontend/`, chưa deploy. Play dùng số toy model, Plan và Research chờ simulator.
 - [x] Analytics (D6 đến D9) và model CTR (D13): có code và test, mới chạy trên dữ liệu giả.
-- [ ] Report: **chưa có**.
+- [ ] Report (D11): có cách đo và lệnh điền kết quả, **chưa có số**.
 
 ## 5. Các quyết định thiết kế đã chốt
 

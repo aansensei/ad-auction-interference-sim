@@ -2,7 +2,7 @@
 
 An Nguyen and Toan Nguyen
 
-> **Status:** the method is written, the results are not in yet. They need advertiser budgets in the simulator, then 50 seeds. Until then the only numbers here are an early signal from a small model.
+> **Status:** the method is written, the results are not in yet. They need the full batch of 50 seeds. Until then the only numbers here are an early signal from a small model.
 
 ## 1. Question
 

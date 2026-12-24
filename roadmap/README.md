@@ -131,7 +131,7 @@ Không đọc reference vẫn code được tuần 1, nhưng sẽ không trả l
 
 ## 5. Branch
 
-**Làm tới đâu tạo branch tới đó.** Branch tiếp theo: `feat/c3-replay` (CM). Các branch đã merge thì không làm tiếp trên đó. Tên các branch sau lấy theo cột Branch ở mục 6.
+**Làm tới đâu tạo branch tới đó.** Branch tiếp theo: `feat/c7-runner` (CM), `feat/d14-model-treatment` (DS). Các branch đã merge thì không làm tiếp trên đó. Tên các branch sau lấy theo cột Branch ở mục 6.
 
 Bắt đầu một branch đã có:
 
@@ -140,7 +140,7 @@ git fetch origin
 ```
 
 ```powershell
-git switch feat/c3-replay
+git switch feat/c7-runner
 ```
 
 ```powershell
@@ -150,24 +150,24 @@ git merge origin/main
 Tạo branch cho task mới:
 
 ```powershell
-git switch -c feat/c3-replay origin/main
+git switch -c feat/c7-runner origin/main
 ```
 
 ```powershell
-git push -u origin feat/c3-replay
+git push -u origin feat/c7-runner
 ```
 
 Xong thì mở pull request vào `main`, người kia review, merge, xóa branch.
 
 ## 6. Task
 
-**Tiến độ (23/12/2026)**
+**Tiến độ (24/12/2026)**
 
 | Trạng thái | Task |
 | :--- | :--- |
-| Xong, nằm trên `main` | C1, C2 và C3 (chưa có ví), D1 đến D5, D12 (bản đầu, chưa deploy), D20 |
-| Trên `main`, mới chạy trên dữ liệu giả | D6 đến D9, D13, D15, D16. Khi simulator có ví (C4) thì chạy lại trên kết quả của simulator |
-| Tiếp theo, cần cho Mốc 2 | C4: ví ngân sách và pacing. Lệnh chạy hai global đã có: `python -m scripts.run_globals --seed 0` |
+| Xong, nằm trên `main` | C1 đến C6 (đã có ví và pacing), D1 đến D5, D12 (bản đầu, chưa deploy), D20 |
+| Trên `main`, mới chạy trên dữ liệu giả | D6 đến D9, D11 (chưa có kết quả), D13, D15, D16. Có batch từ C7 thì chạy lại trên kết quả của simulator |
+| Tiếp theo | C7: runner, để ghi số chính thức cho Mốc 2 (10 seed) rồi Mốc 3 (50 seed). D14: model CTR làm treatment |
 
 ### Ngày 1 và 2 (làm chung, không cần branch)
 

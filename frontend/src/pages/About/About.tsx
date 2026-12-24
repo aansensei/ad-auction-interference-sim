@@ -47,7 +47,7 @@ export default function About() {
       <div className="about-row">
         <h2 className="d3">Where it stands</h2>
         <div>
-          <p>Every simulated result on this site comes from a small toy model with 3 seeds and no confidence intervals. The full simulator is still being built.</p>
+          <p>Every simulated result on this site comes from a small toy model with 3 seeds and no confidence intervals. The full simulator now has budgets, but its complete run is not done yet.</p>
           <Steps />
         </div>
       </div>
