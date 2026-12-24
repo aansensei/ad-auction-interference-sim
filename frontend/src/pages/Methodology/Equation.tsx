@@ -10,7 +10,7 @@ const numbers: Partial<Record<EquationKey, string>> = {
   lift: String.raw`0.0889 = \ln \frac{47 / 430}{42 / 420}, \qquad 9.3\% = e^{0.0889} - 1`,
   se: String.raw`0.0123 = \sqrt{ \frac{4}{3} \times 0.000114 }`,
   interval: String.raw`[\,5.1\%,\ 13.7\%\,] = \exp( 0.0889 \pm 3.182 \times 0.0123 ) - 1`,
-  decision: String.raw`5.1\% > 0 \ \Rightarrow\ \delta = 1`,
+  decision: String.raw`5.1\% > 0.5\% \ \Rightarrow\ \delta = 1`,
 };
 
 type SymbolInfo = [latex: string, label: string, tokens: string[]];

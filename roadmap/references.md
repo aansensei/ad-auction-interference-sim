@@ -56,7 +56,7 @@ Inference ở đây là **suy luận thống kê**: từ dữ liệu một lần
 | 2. Ground truth | Chạy global control và global treatment trên cùng arrivals |
 | 3. Point estimate | So hai arm theo từng thiết kế |
 | 4. Standard error và CI | Tính theo **đơn vị randomize**, không theo auction: user bucket, segment, hoặc khung giờ |
-| 5. Quyết định | CI nằm hoàn toàn trên 0 thì ship |
+| 5. Quyết định | Cận dưới của CI trên 0,5% thì ship |
 | 6. Đánh giá thiết kế | Qua 50 seed: bias, variance, RMSE, coverage, tỉ lệ quyết định sai |
 
 Hai điều dễ sai:

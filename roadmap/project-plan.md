@@ -74,19 +74,14 @@ Web app là trang tĩnh trong `frontend/`, deploy bằng Vercel, nên chạy đ�
 | Mô phỏng **7 ngày pre-period + 14 ngày thí nghiệm**, ngân sách reset mỗi ngày, 100.000 auction mỗi ngày | Switchback cần nhiều block, CUPED cần pre-period |
 | Budget-Split chia **user thành 2 bucket**, chia ngân sách theo tỉ lệ bucket, random bucket nhận treatment | Theo Liu et al. |
 | Cluster randomize theo **segment của advertiser**, market có tham số `leak` cho cạnh tranh chéo segment | Segment càng tách biệt thì thiết kế này càng đúng |
+| `leak` mặc định **0,01**, chạy thêm 0,03 và 0,1 | Chưa có ví, shop ngành khác thắng khoảng 16%, 36% và 65% số lượt (5 seed). Với 0,1 thì ngành hàng gần như hết ý nghĩa. Đổi thì phải calibrate lại ngân sách. Số của D13 đã ghi với 0,1, chạy lại cùng D14 |
+| **Ship khi cận dưới của CI trên 0,5%** | Khi mọi ví cạn, lift thật bằng 0, nên mốc 0 biến sai số làm tròn thành "nên ship". Chốt trước khi chạy batch, không đổi sau khi xem kết quả |
 | Ngân sách do runner tính từ một lần chạy không giới hạn | Tránh phụ thuộc vòng giữa market và simulator |
 | Phần chính dùng 50.000 user, phần có model CTR dùng 2.000 user | 50.000 user thì mỗi người quá ít click để model học. Xem lại nếu tăng số auction mỗi ngày |
 | First-price là chính, GSP là stretch | Bớt scope |
 | Không làm: ONNX, LightGBM, gRPC, bid shading | Không trả lời câu hỏi chính |
 
 **Đổi hoặc thêm quyết định:** sửa bảng này trong một pull request, ghi lý do và điều gì xảy ra thì xem lại.
-
-**Còn phải chốt**
-
-| Câu hỏi | Các lựa chọn | Chốt trước |
-| :--- | :--- | :--- |
-| Khi nào thì ship? | Cận dưới của CI lớn hơn 0 (architecture doc và code analytics), hoặc lift lớn hơn 0,5% (Play đang dùng, vì số toy chưa có CI). DS nghiêng về 0,5%: khi mọi ví cạn, lift thật bằng 0, nên mốc 0 biến sai số làm tròn thành "nên ship" | Bảng kết quả chính ở Mốc 3 |
-| `leak` mặc định bao nhiêu? | Giữ 0,1, hoặc hạ xuống 0,01. Thử sớm 4 seed, 5.000 auction một ngày, chưa có ví: với 0,1 mỗi auction có khoảng 19 đối thủ khác segment so với 10 cùng segment, và Cluster báo +26% trong khi lift thật là +6,6%. Với 0 thì Cluster khớp | C5, vì đổi `leak` phải calibrate lại ngân sách |
 
 ### Điểm riêng của dự án
 

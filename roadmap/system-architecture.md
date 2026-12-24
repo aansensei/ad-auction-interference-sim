@@ -136,7 +136,7 @@ Simulator tách hai đại lượng: `true_ctr` (chỉ thị trường biết, d
 
 Estimand là lift tương đối của revenue per auction: global treatment so với global control trên cùng market và cùng arrivals.
 
-**Quyết định sai:** dấu của quyết định ship theo thí nghiệm (CI nằm hoàn toàn trên 0 thì ship) khác với dấu của lift thật.
+**Quyết định sai:** quyết định ship theo thí nghiệm (cận dưới của CI trên 0,5% thì ship) khác với quyết định theo lift thật (trên 0,5% thì ship). Mốc nằm ở `SHIP_THRESHOLD` trong `analytics/inference.py`.
 
 ## 5. Contract
 
@@ -154,7 +154,7 @@ market:
   num_advertisers: 200
   latent_dim: 16                # 4 khi dùng model CTR
   num_segments: 20
-  leak: 0.1
+  leak: 0.01                    # chạy thêm 0.03 và 0.1
   lift_low: -0.10
   lift_high: 0.20
 

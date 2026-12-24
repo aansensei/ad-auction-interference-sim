@@ -13,10 +13,12 @@ def test_interval_and_ship_match_t_formula():
     low, high = interval(est)
     assert abs(low - (np.exp(0.05 - q * 0.02) - 1.0)) < 1e-12
     assert abs(high - (np.exp(0.05 + q * 0.02) - 1.0)) < 1e-12
-    assert SHIP_THRESHOLD == 0.0
+    assert SHIP_THRESHOLD == 0.005
     assert ship(est) is True
     assert ship(Estimate(log_lift=0.02, se=0.02, df=13)) is False
-    assert ship(Estimate(log_lift=0.0, se=0.0, df=13)) is False
+    # se = 0 puts the low end on the lift itself
+    assert ship(Estimate(log_lift=np.log(1.004), se=0.0, df=13)) is False
+    assert ship(Estimate(log_lift=np.log(1.006), se=0.0, df=13)) is True
 
 
 def test_user_coverage_bucket_vs_auction():

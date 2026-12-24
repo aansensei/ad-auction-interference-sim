@@ -62,9 +62,9 @@ test('all contents and receipt links work, direct range link and focus', async (
 test('range changes call with buttons and slider by keyboard', async ({ page }) => {
   await open(page);
   const fig = page.locator('.range-figure');
-  await expect(fig.locator('.range-answer')).toContainText('+0.5% to +9.7%');
+  await expect(fig.locator('.range-answer')).toContainText('+0.9% to +9.3%');
   await fig.getByRole('button',{name:'14 days'}).click();
-  await expect(fig.locator('.range-answer')).toContainText('+0.1% to +10.1%');
+  await expect(fig.locator('.range-answer')).toContainText('+0.6% to +9.6%');
   await fig.getByRole('button',{name:'20 categories'}).press('Enter');
   await expect(fig.locator('.range-answer')).toContainText('Do not launch yet.');
   await fig.getByRole('slider').press('ArrowLeft');

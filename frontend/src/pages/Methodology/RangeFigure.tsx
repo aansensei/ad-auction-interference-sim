@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { animate, useReducedMotion } from 'motion/react';
-import { exampleRange, interval, rangeChoices } from '../../lib/interval';
+import { exampleRange, interval, rangeChoices, shipThreshold } from '../../lib/interval';
 import { percent } from '../../lib/format';
 
 const center = Math.log1p(.05);
@@ -19,7 +19,7 @@ function curve(se: number, df: number) {
 
 export default function RangeFigure() {
   const [choice, setChoice] = useState(0);
-  const [noise, setNoise] = useState(2.2);
+  const [noise, setNoise] = useState(2);
   const reduced = useReducedMotion();
   const result = exampleRange(choice, noise);
   const target = { t: rangeChoices[choice].t, df: rangeChoices[choice].df };
@@ -57,7 +57,7 @@ export default function RangeFigure() {
         <g clipPath="url(#range-inside)"><path className="range-body range-body-silver" d={shape} fill="url(#range-silver)" /><path className="range-body range-body-orange" d={shape} fill="url(#range-metal)" /></g>
         <path d={`M0 ${floor}H${width}`} stroke="#77777c" vectorEffect="non-scaling-stroke" />
       </svg>
-      <div className="range-zero" style={{ left: position(0) * 100 + '%' }}><span>No gain</span></div>
+      <div className="range-zero" style={{ left: position(shipThreshold) * 100 + '%' }}><span>Launch line</span></div>
       <div className="range-edge" style={{ left: position(shown.low) * 100 + '%' }} /><div className="range-edge" style={{ left: position(shown.high) * 100 + '%' }} />
       <div className="range-axis">{[-6, 0, 5, 10, 16].map(v => <span key={v} style={{ left: position(v / 100) * 100 + '%' }}>{percent(v, 0)}</span>)}</div>
     </div>
