@@ -48,7 +48,7 @@ def score(estimator, root, design, budget, seeds):
     truths = []
     lifts = []
     covered = []
-    wrong = []
+    ships = []
     for seed in seed_list:
         est_path = _require_file(metrics_path(root, design, budget, seed))
         t_path = _require_file(metrics_path(root, "global_treatment", budget, seed))
@@ -59,15 +59,17 @@ def score(estimator, root, design, budget, seeds):
         truths.append(truth)
         lifts.append(lift)
         covered.append(low <= truth <= high)
-        wrong.append((low > SHIP_THRESHOLD) != (truth > SHIP_THRESHOLD))
+        ships.append(low > SHIP_THRESHOLD)
 
     truths = np.asarray(truths, dtype=np.float64)
     lifts = np.asarray(lifts, dtype=np.float64)
     errors = lifts - truths
+    ships = np.asarray(ships)
+    should_ship = truths > SHIP_THRESHOLD
     k = len(seed_list)
     bias_se = float(np.std(errors, ddof=1) / np.sqrt(k)) if k > 1 else float("nan")
     coverage = float(np.mean(covered))
-    wrong_rate = float(np.mean(wrong))
+    wrong_rate = float(np.mean(ships != should_ship))
     return {
         "design": design,
         "seeds": k,
@@ -80,6 +82,9 @@ def score(estimator, root, design, budget, seeds):
         "coverage_se": _rate_se(coverage, k),
         "wrong_rate": wrong_rate,
         "wrong_rate_se": _rate_se(wrong_rate, k),
+        # the 2 ways to be wrong, they add up to wrong_rate
+        "false_ship_rate": float(np.mean(ships & ~should_ship)),
+        "missed_ship_rate": float(np.mean(~ships & should_ship)),
     }
 
 
