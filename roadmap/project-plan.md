@@ -50,7 +50,7 @@ Bản thử này dùng first-price pacing equilibrium, 100 advertiser, 50.000 au
 | **Web app** | Recruiter, người chạy ads, data scientist, researcher | Play (đoán ship hay không), Check (kiểm tra test của mình), Plan (chọn kiểu test trước khi chạy), Research (cách đo và bảng điểm) |
 | **Benchmark** | Researcher | Chấm estimator của họ với đáp án đúng |
 
-Web app là trang tĩnh trong `frontend/`, deploy bằng Vercel, nên chạy được cả khi service tắt. Chi tiết từng phần ở mục 0.1 của [roadmap](README.md). Simulator và estimators thì người phụ trách phải tự giải thích được từng dòng.
+Web app là trang tĩnh trong `frontend/`, deploy bằng Cloudflare, nên chạy được cả khi service tắt. Chi tiết từng phần ở mục 0.1 của [roadmap](README.md). Simulator và estimators thì người phụ trách phải tự giải thích được từng dòng.
 
 ## 4. Trạng thái hiện tại
 

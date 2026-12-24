@@ -120,18 +120,18 @@ Không đọc reference vẫn code được tuần 1, nhưng sẽ không trả l
 **Web app** không cần service: Play đọc `frontend/public/data/results.json` tính sẵn, Check tính tại chỗ, Plan và Research đọc JSON do `analytics/` xuất. Mẫu từng file nằm trong `frontend/README.md`. Service dành cho thí nghiệm lớn (nhiều seed, nhiều auction).
 
 **Deploy**
-- Web app: **Vercel**, gói Hobby miễn phí cho dự án phi thương mại. DS làm chủ project trên Vercel, Root Directory đặt là `frontend`. Chưa nối, làm ở task D12.
+- Web app: **Cloudflare** (Workers static assets), gói miễn phí, file tĩnh không tính lượt tải. DS làm chủ project, thư mục build là `frontend`. Chưa nối, làm ở task D12 sau khi có số 50 seed. Việc cần làm: thêm file cấu hình của Cloudflare thay `frontend/vercel.json`, cho link trang con như `/plan` mở thẳng được, đặt `SITE_URL`, bật link xem thử cho pull request.
 - Service: cần chỗ chạy container và Postgres. Chọn nhà cung cấp ở task C15 và xem giá lúc đó. `docker compose up` chạy được ở máy là bắt buộc, deploy công khai là phần cộng thêm.
 
 ## 4. CI/CD
 
 - **CI** (`ci.yml`): mỗi push và pull request vào `main` chạy `ruff check` và `pytest`. Với `frontend/` thì chạy thêm typecheck, test và build.
-- **CD:** Vercel tự deploy `frontend/` khi `main` thay đổi, sau khi nối project.
+- **CD:** Cloudflare tự deploy `frontend/` khi `main` thay đổi, sau khi nối project.
 - Chỉ merge khi CI xanh.
 
 ## 5. Branch
 
-**Làm tới đâu tạo branch tới đó.** Branch tiếp theo: `feat/c7-runner` (CM). Các branch đã merge thì không làm tiếp trên đó. Tên các branch sau lấy theo cột Branch ở mục 6.
+**Làm tới đâu tạo branch tới đó.** Các branch đã merge thì không làm tiếp trên đó. Tên các branch sau lấy theo cột Branch ở mục 6.
 
 Bắt đầu một branch đã có:
 
@@ -140,7 +140,7 @@ git fetch origin
 ```
 
 ```powershell
-git switch feat/c7-runner
+git switch feat/c12-service-api
 ```
 
 ```powershell
@@ -150,11 +150,11 @@ git merge origin/main
 Tạo branch cho task mới:
 
 ```powershell
-git switch -c feat/c7-runner origin/main
+git switch -c feat/c12-service-api origin/main
 ```
 
 ```powershell
-git push -u origin feat/c7-runner
+git push -u origin feat/c12-service-api
 ```
 
 Xong thì mở pull request vào `main`, người kia review, merge, xóa branch.
@@ -165,11 +165,12 @@ Xong thì mở pull request vào `main`, người kia review, merge, xóa branch
 
 | Trạng thái | Task |
 | :--- | :--- |
-| Xong, nằm trên `main` | C1 đến C6 (đã có ví và pacing), D1 đến D5, D12 (bản đầu, chưa deploy), D14 (3 seed, R-004), D18 (thử sớm 10 seed, R-009), D19 (thử sớm 10 seed, R-010), D20 |
+| Xong, nằm trên `main` | C1 đến C8 (đã có ví, hai cách pacing và runner), D1 đến D5, D12 (bản đầu, chưa deploy), D14 (3 seed, R-004), D18 (thử sớm 10 seed, R-009), D19 (thử sớm 10 seed, R-010), D20 |
 | Trên `main`, mới chạy trên dữ liệu giả | D6 đến D9, D11 (chưa có kết quả), D13, D15, D16. Có batch từ C7 thì chạy lại trên kết quả của simulator |
-| Tiếp theo | C7: runner, để ghi số chính thức cho Mốc 2 (10 seed) rồi Mốc 3 (50 seed) |
+| Đang chạy | Số chính thức bằng runner của C7: Mốc 2 (10 seed) rồi Mốc 3 (50 seed). DS chạy và ghi vào `results.md` |
+| Tiếp theo | CM: C12, C13. DS: D11, D15, D17 bằng số chính thức, rồi deploy (D12) |
 
-### Toan làm tiếp: C7, đọc trước khi code
+### Số chính thức: chạy những gì
 
 **Vì sao phải chạy hai kiểu ví.** Ví mặc định đúng bằng mức advertiser đã tiêu dưới bản cũ. Ở ngân sách vừa, bản mới lời hay lỗ tùy vào chính giả định này: ví khít thì lift thật -1,4%, ví lệch 50% thì khoảng +1,6% đến +2% (thử sớm, 2 seed, xem R-005 trong [results.md](results.md)). Chỉ chạy một kiểu thì kết luận không đứng vững.
 
@@ -184,7 +185,8 @@ Xong thì mở pull request vào `main`, người kia review, merge, xóa branch
 - **Không ghi chung một thư mục.** Đường dẫn không có chỗ cho `budget_noise`, nên batch sau sẽ đè batch trước.
 - Cùng seed thì mọi thiết kế có cùng market, lượt khách và ví. Runner chỉ đổi config rồi gọi `run_experiment(cfg)`, không tự tạo số ngẫu nhiên.
 - Thứ tự: 10 seed cho cả hai batch trước (Mốc 2), xem số ổn rồi mới chạy đủ 50 seed (Mốc 3).
-- Thời gian ước tính từ bản chạy thử: khoảng 5 giây mỗi run khi chạy 7 tiến trình, tức chừng 1 giờ 40 phút cho 1.200 run. Đo lại trên máy sẽ chạy.
+- Đo ngày 24/12 trên máy DS, cỡ mặc định: khoảng 17 giây khi chạy một mình, khoảng 26 giây mỗi run khi chạy 5 tiến trình. 1.200 run mất chừng 100 phút nếu máy không làm việc nặng khác, và khoảng 11 GB.
+- Đừng dùng `--force` để chạy lại rồi tắt giữa chừng: `run.json` cũ còn đó nên file hỏng bị coi là xong. Xóa thư mục run đó rồi chạy lại.
 - Chạy xong thì `python -m analytics.report` cho từng thư mục, rồi ghi số vào `results.md`.
 - Batch cho trang Plan (3 mức `leak`, 28 ngày, mục 0) là batch khác, làm sau hai batch này.
 
@@ -248,7 +250,7 @@ Xong thì mở pull request vào `main`, người kia review, merge, xóa branch
 | ID | Ai | Branch | Task | Xong khi |
 | :--- | :--- | :--- | :--- | :--- |
 | D11 | DS | `feat/d11-report` | Technical report trong `report/` | Biểu đồ có error bars, có mục giới hạn và mục lý thuyết pacing, mỗi con số dẫn mã trong `results.md`, có mục References |
-| D12 | DS | `feat/d12-web` | Web app trong `frontend/`: Play, Check, khung Plan và Research. Bản đầu dùng số toy model, tuần 4 thay bằng số thật | Deploy được trên Vercel, xài được trên điện thoại, số khớp report, trang Research có danh sách nguồn |
+| D12 | DS | `feat/d12-web` | Web app trong `frontend/`: Play, Check, khung Plan và Research. Bản đầu dùng số toy model, tuần 4 thay bằng số thật | Deploy được trên Cloudflare, xài được trên điện thoại, số khớp report, trang Research có danh sách nguồn |
 | D15 | DS | `feat/d15-plan` | Xuất `plan.json` từ batch đầy đủ cho trang Plan | Trang Plan hiện tỉ lệ quyết định sai kèm sai số, khớp report |
 | D20 | DS | `feat/d20-today` | Trang Today: nhập số đã tiêu tháng này, biết hôm nay nên đặt ngân sách bao nhiêu và ngày nào hết tiền. Không cần simulator | Người quay lại nhập một số cho mỗi campaign và có câu trả lời trong dưới 1 phút, số chỉ lưu trong trình duyệt |
 | D16 | DS | `feat/d16-benchmark` | Benchmark: lệnh chấm estimator, một ví dụ mẫu, hướng dẫn, xuất `benchmark.json` cho trang Research | Người ngoài làm theo README là chấm được |

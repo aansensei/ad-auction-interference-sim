@@ -142,7 +142,7 @@ python -m pytest -q
 | `scripts/` | Feasibility check and utilities |
 | `tests/` | Unit and integration tests |
 | `report/` | Technical report. Results wait for budgets |
-| `frontend/` | Static web app, to be deployed on Vercel |
+| `frontend/` | Static web app, to be deployed on Cloudflare |
 | `data/` | Simulation output (not tracked) |
 
 ## Disclaimer
