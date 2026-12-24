@@ -1,4 +1,4 @@
-import { createBrowserRouter, RouterProvider } from 'react-router';
+import { createBrowserRouter, redirect, RouterProvider } from 'react-router';
 import Layout from './components/Layout';
 import Home from './pages/Home/Home';
 import RouteError from './components/ErrorPage/RouteError';
@@ -11,6 +11,8 @@ const router = createBrowserRouter([{
     errorElement: <RouteError />,
     children: [
       { index: true, element: <Home /> },
+      // some local servers open the site at this address
+      { path: 'index.html', loader: () => redirect('/') },
       { path: 'today', lazy: async () => ({ Component: (await import('./pages/Today/Today')).default }) },
       { path: 'play', lazy: async () => ({ Component: (await import('./pages/Play/Play')).default }) },
       { path: 'check', lazy: async () => ({ Component: (await import('./pages/Check/Check')).default }) },

@@ -9,6 +9,12 @@ test('an unknown address prints a 404 receipt', async ({ page }) => {
   await expect(page).toHaveURL('/');
 });
 
+test('index.html opens the home page', async ({ page }) => {
+  await page.goto('/index.html');
+  await expect(page).toHaveURL('/');
+  await expect(page.getByText('Page not found.')).toHaveCount(0);
+});
+
 test('a page whose files fail keeps the menu and offers a retry', async ({ page }) => {
   await page.goto('/');
   await page.route('**/assets/Plan-*.js', route => route.abort());
