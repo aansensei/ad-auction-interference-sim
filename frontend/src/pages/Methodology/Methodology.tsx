@@ -124,7 +124,8 @@ export default function Methodology() {
               <Equation name="wrong" />
             </div>
           </Section>
-          <Section id="early"><p className="lead">The early results on Overview, Play and Plan come from a smaller model, not the main simulator. It has 100 advertisers, 50,000 auctions, 3 seeds and no ranges. It splits auctions at random, not visitors.</p>
+          <Section id="early"><p className="lead">The early results on Overview, Play and the Plan picker come from a smaller model, not the main simulator. It has 100 advertisers, 50,000 auctions, 3 seeds and no ranges. It splits auctions at random, not visitors.</p>
+            <p>The map of wrong calls on Plan and the split wallet chart on Research come from the full simulator: 2,000 users, 200 advertisers, 25,000 auctions and 14 test days in each of 10 markets. The new version is a model that learned from past clicks. It is one kind of market, so read them as early results.</p>
             <p>Each advertiser gets a loose, medium or tight budget.</p>
             <BudgetFigure />
             <Equation name="budget" note="S(1) is the spending when nobody lowers a bid, with the old click chances." />

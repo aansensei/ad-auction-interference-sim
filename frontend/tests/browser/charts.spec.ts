@@ -1,0 +1,174 @@
+import { expect, test } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
+import { noAxe } from './axe';
+import plan from '../fixtures/plan.json' with { type: 'json' };
+
+test('call map switches designs, keeps URL state, opens trays and table, and passes axe', async ({ page }) => {
+  await page.goto('/plan');
+  const map = page.locator('.call-map');
+  await map.scrollIntoViewIfNeeded();
+  await expect(map.locator('.cm-slot')).toHaveCount(120);
+  await expect(map.locator('.call-map-answer')).toHaveText(
+    'In 120 simulated tests, Usual A/B shipped 22 updates that did not help and missed 2 that did.',
+  );
+  await expect(map.locator('.call-map-reason')).toHaveText('21 of the 22 bad launches came where wallets follow past spend.');
+  await expect(map.locator('.cm-tray').first()).toContainText('7 bad launches');
+  await expect(map.locator('.cm-slot.is-bad')).toHaveCount(22);
+  await expect(map.locator('.cm-slot.is-missed')).toHaveCount(2);
+  await expect(map.locator('.call-map-totals')).toContainText('22bad launches');
+  await noAxe(page);
+
+  await map.getByRole('button', { name: /Past spend, Tight \(0\.4\)/ }).click();
+  const detail = map.locator('.cm-detail');
+  await expect(detail).toBeVisible();
+  await expect(detail).toContainText('7 bad launches, 0 good ones missed, 3 right');
+  const chips = detail.locator('.cm-detail-card .sr-only');
+  await expect(chips).toHaveCount(10);
+  expect(await chips.allTextContents()).toEqual([
+    ' Bad launch',
+    ' Bad launch',
+    ' Bad launch',
+    ' Right call',
+    ' Bad launch',
+    ' Right call',
+    ' Bad launch',
+    ' Right call',
+    ' Bad launch',
+    ' Bad launch',
+  ]);
+  await noAxe(page);
+
+  await page.keyboard.press('Escape');
+  await expect(detail).toHaveCount(0);
+  await expect(map.locator('.cm-tray').first()).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(detail).toBeVisible();
+
+  await map.getByRole('button', { name: 'Category split' }).click();
+  await expect(map.locator('.call-map-answer')).toHaveText(
+    'In 120 simulated tests, Category split shipped 0 updates that did not help and missed 82 that did.',
+  );
+  await expect(map.locator('.cm-slot.is-missed')).toHaveCount(82);
+  await expect(page).toHaveURL(/map=cluster/);
+
+  await page.reload();
+  await expect(page.locator('.call-map')).toContainText('missed 82 that did');
+
+  await map.getByRole('button', { name: 'Show the numbers' }).click();
+  await expect(map.locator('.cm-table tbody tr')).toHaveCount(12);
+  await map.locator('.cm-table').scrollIntoViewIfNeeded();
+  // only the map, the see-through header loses contrast while it sits over a black panel
+  const { violations } = await new AxeBuilder({ page }).include('.call-map').analyze();
+  expect(violations.map(v => ({ id: v.id, nodes: v.nodes.map(n => n.target) }))).toEqual([]);
+});
+
+test('call map preserves plan.json query parameters', async ({ page }) => {
+  await page.route('**/data/plan.json', route => route.fulfill({ json: plan }));
+  await page.goto('/plan?budget=medium&leak=medium&days=14');
+  await page.locator('.call-map').scrollIntoViewIfNeeded();
+  await page.locator('.call-map').getByRole('button', { name: 'Split budget' }).click();
+  await expect(page).toHaveURL(/budget=medium/);
+  await expect(page).toHaveURL(/days=14/);
+  await expect(page).toHaveURL(/map=budget_split/);
+});
+
+test('split balance covers all six stops across all three budgets and hides unmeasured parts', async ({ page }) => {
+  await page.goto('/research');
+  const chart = page.locator('.balance-chart');
+  await chart.scrollIntoViewIfNeeded();
+  await expect(chart.locator('.balance-answer')).toContainText('3.5 points');
+  const low = chart.locator('.balance-pan').nth(0);
+  const high = chart.locator('.balance-pan').nth(1);
+  await expect(low.locator('strong')).toHaveText('−18.2 pts');
+  await expect(low.locator('.slab-big')).toHaveCount(18);
+  await expect(high.locator('strong')).toHaveText('+21.1 pts');
+  await expect(high.locator('.slab-rest')).toHaveCount(21);
+  await expect(chart.locator('.balance-together')).toHaveText('Together, the test says 2.9 points too much.');
+  await noAxe(page);
+
+  for (const [label, expected] of [
+    ['10 wallets split', 'grows from 3.5 to 13.0'],
+    ['50 wallets split', 'grows from 3.5 to 9.4'],
+    ['100 wallets split', 'grows from 3.5 to 4.3'],
+  ] as const) {
+    await chart.getByRole('button', { name: new RegExp(`${label}$`) }).click();
+    await expect(chart.locator('.balance-answer')).toContainText(expected);
+    await expect(chart.locator('.balance-key')).toContainText('parts not measured');
+    await expect(chart.locator('.slab-big, .slab-rest')).toHaveCount(0);
+    await expect(low.locator('strong')).toHaveCount(0);
+  }
+  await noAxe(page);
+
+  await chart.getByRole('button', { name: /25 wallets split$/ }).click();
+  await expect(chart.locator('.balance-answer')).toBeVisible();
+  await expect(chart.locator('.balance-answer')).toContainText('grows from 3.5 to 12.9');
+  await expect(chart.locator('.balance-key')).not.toContainText('not measured');
+  await expect(chart.locator('.balance-stack .slab-big')).toHaveCount(0);
+  await expect(high.locator('.slab-rest')).toHaveCount(13);
+  await expect(high.locator('strong')).toHaveText('+13.0 pts');
+
+  await chart.getByRole('button', { name: /200 wallets split$/ }).click();
+  await expect(chart.locator('.balance-answer')).toContainText('shrinks from 3.5 to 0.5');
+
+  await chart.getByRole('button', { name: /, 0 wallets split$/ }).press('ArrowRight');
+  await expect(chart.getByRole('button', { name: /, 10 wallets split$/ })).toBeFocused();
+  await expect(chart.locator('.balance-answer')).toContainText('grows from 3.5 to 13.0');
+  await chart.getByRole('button', { name: /200 wallets split$/ }).click();
+
+  await chart.getByRole('button', { name: 'Tight', exact: true }).click();
+  await expect(chart.locator('.balance-answer')).toContainText('shrinks from 15.5 to 0.2');
+  await chart.getByRole('button', { name: 'Loose', exact: true }).click();
+  await expect(chart.locator('.balance-answer')).toContainText('shrinks from 3.5 to 1.1');
+  await chart.getByRole('button', { name: /50 wallets split$/ }).click();
+  await expect(chart.locator('.balance-answer')).toContainText('shrinks from 3.5 to 1.4');
+
+  await chart.getByRole('button', { name: 'Show the numbers' }).click();
+  await expect(chart.locator('.balance-table tbody tr')).toHaveCount(18);
+  await noAxe(page);
+});
+
+test('missing and broken early.json degrade cleanly', async ({ page }) => {
+  await page.route('**/data/early.json', route => route.fulfill({ status: 404 }));
+  await page.goto('/plan');
+  await expect(page.getByText('Not run yet.')).toBeVisible();
+  await expect(page.locator('.design-panel')).toHaveCount(4);
+
+  await page.unroute('**/data/early.json');
+  await page.route('**/data/early.json', route => route.fulfill({ json: { version: 2 } }));
+  await page.goto('/research');
+  await expect(page.getByText(/results file is not valid/)).toBeVisible();
+  await expect(page.locator('.worlds')).toBeVisible();
+});
+
+test('reduced motion shows the final state at once', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/plan');
+  const map = page.locator('.call-map');
+  await map.scrollIntoViewIfNeeded();
+  const cardDuration = await map.locator('.cm-card').first().evaluate(el => getComputedStyle(el).transitionDuration);
+  expect(cardDuration).toBe('0s');
+
+  await page.goto('/research');
+  const chart = page.locator('.balance-chart');
+  await chart.scrollIntoViewIfNeeded();
+  const stemDuration = await chart.locator('.balance-stem').first().evaluate(el => getComputedStyle(el).transitionDuration);
+  expect(stemDuration).toBe('0s');
+  const slabDuration = await chart.locator('.balance-stack .slab').first().evaluate(el => getComputedStyle(el).transitionDuration);
+  expect(slabDuration).toMatch(/^0s(, 0s)*$/);
+  await chart.getByRole('button', { name: /25 wallets split$/ }).click();
+  const beamTransform = await chart.locator('.balance-beam').evaluate(el => el.getAttribute('style') ?? '');
+  expect(beamTransform).toContain('rotate(8.352deg)');
+});
+
+for (const width of [320, 375, 768, 1280, 1920]) {
+  test(`no sideways scroll on Plan and Research charts at ${width}`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    for (const path of ['/plan', '/research']) {
+      await page.goto(path);
+      const target = page.locator(path === '/plan' ? '.call-map' : '.balance-chart');
+      await target.scrollIntoViewIfNeeded();
+      await expect(target).toBeVisible();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    }
+  });
+}

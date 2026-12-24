@@ -4,10 +4,22 @@ export const budgets = ['loose', 'medium', 'tight'] as const;
 export const designs = ['naive_user', 'budget_split', 'switchback', 'cluster'] as const;
 export const leaks = ['low', 'medium', 'high'] as const;
 export const durations = [7, 14, 28] as const;
+export const walletRules = ['past_spend', 'half_equal', 'equal'] as const;
+export const callKinds = ['right', 'shipped_bad', 'missed_good'] as const;
+export const mapRatios = [0.4, 0.7, 1.0, 2.0] as const;
+export const partialRatios = [0.4, 1.0, 2.0] as const;
+export const partialStops = [0, 10, 25, 50, 100, 200] as const;
+export const partStops = [0, 25, 200] as const;
 export type Budget = typeof budgets[number];
 export type Design = typeof designs[number];
 export type Leak = typeof leaks[number];
 export type Days = typeof durations[number];
+export type WalletRule = typeof walletRules[number];
+export type CallKind = typeof callKinds[number];
+export type MapRatio = typeof mapRatios[number];
+export type PartialRatio = typeof partialRatios[number];
+export type PartialStop = typeof partialStops[number];
+export type PartStop = typeof partStops[number];
 export type TestedDesign = 'naive_user' | 'budget_split';
 export type ResultRow = { truth: number; naive_user: number; budget_split: number };
 export type Results = { version: 1; source: string; ship_threshold_pct: number; results: Record<Budget, ResultRow> };
@@ -15,6 +27,11 @@ export type PlanRow = { budget: Budget; leak: Leak; days: Days; design: Design; 
 export type Plan = { version: 1; source: string; seeds: number; rows: PlanRow[] };
 export type BenchmarkRow = { estimator: string; bias_pct: number; rmse_pct: number; ci_coverage: number; wrong_decision_rate: number };
 export type Benchmark = { version: 1; source: string; seeds: number; rows: BenchmarkRow[] };
+export type DecisionMapDesign = { lift_pct: number; calls: CallKind[] };
+export type DecisionMapRow = { wallets: WalletRule; budget_ratio: MapRatio; truth_pct: number; truth_low_pct: number; truth_high_pct: number; designs: Record<Design, DecisionMapDesign> };
+export type PartialPoint = { budget_ratio: PartialRatio; split_wallets: PartialStop; money_pct: number; truth_pct: number; lift_pct: number; error_points: number; worse_than_none: number };
+export type PartialPart = { budget_ratio: PartialRatio; split_wallets: PartStop; measured_big_25: number; measured_rest: number; true_big_25: number; true_rest: number };
+export type Early = { version: 1; source: string; seeds: number; ship_threshold_pct: number; decision_map: DecisionMapRow[]; partial_split: { total_wallets: number; points: PartialPoint[]; parts: PartialPart[] } };
 export type SourceState<T> = { status: 'loading' } | { status: 'missing' } | { status: 'invalid' } | { status: 'error' } | { status: 'ready'; data: T };
 
 const object = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
@@ -52,8 +69,50 @@ export function validBenchmark(v: unknown): v is Benchmark {
     object(r) && nonempty(r.estimator) && finite(r.bias_pct) && nonnegative(r.rmse_pct) && rate(r.ci_coverage) && rate(r.wrong_decision_rate));
 }
 
-type SourceMap = { results: Results; plan: Plan; benchmark: Benchmark };
-const validators: { [K in keyof SourceMap]: (v: unknown) => v is SourceMap[K] } = { results: validResults, plan: validPlan, benchmark: validBenchmark };
+export function validEarly(v: unknown): v is Early {
+  if (!object(v) || !sourceHeader(v) || !hasSeeds(v) || !finite(v.ship_threshold_pct)) return false;
+  if (!Array.isArray(v.decision_map) || !object(v.partial_split)) return false;
+  const seeds = v.seeds as number;
+  const mapKeys = new Set<string>();
+  const mapOk = v.decision_map.length === walletRules.length * mapRatios.length && v.decision_map.every(r => {
+    if (!object(r) || !includes(walletRules, r.wallets) || !includes(mapRatios, r.budget_ratio)
+      || !finite(r.truth_pct) || !finite(r.truth_low_pct) || !finite(r.truth_high_pct) || !object(r.designs)) return false;
+    const key = `${r.wallets}/${r.budget_ratio}`;
+    if (mapKeys.has(key)) return false;
+    mapKeys.add(key);
+    const rDesigns = r.designs;
+    return designs.every(d => {
+      const entry = rDesigns[d];
+      return object(entry) && finite(entry.lift_pct) && Array.isArray(entry.calls) && entry.calls.length === seeds && entry.calls.every(c => includes(callKinds, c));
+    });
+  });
+  const ps = v.partial_split;
+  if (!mapOk || !finite(ps.total_wallets) || !Number.isInteger(ps.total_wallets) || ps.total_wallets <= 0
+    || !Array.isArray(ps.points) || !Array.isArray(ps.parts)) return false;
+  const ptKeys = new Set<string>();
+  const ptsOk = ps.points.length === partialRatios.length * partialStops.length && ps.points.every(p => {
+    if (!object(p) || !includes(partialRatios, p.budget_ratio) || !includes(partialStops, p.split_wallets)
+      || !finite(p.money_pct) || !finite(p.truth_pct) || !finite(p.lift_pct) || !nonnegative(p.error_points)
+      || !finite(p.worse_than_none) || !Number.isInteger(p.worse_than_none) || p.worse_than_none < 0 || p.worse_than_none > seeds) return false;
+    const key = `${p.budget_ratio}/${p.split_wallets}`;
+    if (ptKeys.has(key)) return false;
+    ptKeys.add(key);
+    return true;
+  });
+  const partKeys = new Set<string>();
+  const partsOk = ps.parts.length === partialRatios.length * partStops.length && ps.parts.every(p => {
+    if (!object(p) || !includes(partialRatios, p.budget_ratio) || !includes(partStops, p.split_wallets)
+      || !finite(p.measured_big_25) || !finite(p.measured_rest) || !finite(p.true_big_25) || !finite(p.true_rest)) return false;
+    const key = `${p.budget_ratio}/${p.split_wallets}`;
+    if (partKeys.has(key)) return false;
+    partKeys.add(key);
+    return true;
+  });
+  return ptsOk && partsOk;
+}
+
+type SourceMap = { results: Results; plan: Plan; benchmark: Benchmark; early: Early };
+const validators: { [K in keyof SourceMap]: (v: unknown) => v is SourceMap[K] } = { results: validResults, plan: validPlan, benchmark: validBenchmark, early: validEarly };
 
 export async function loadSource<K extends keyof SourceMap>(name: K): Promise<SourceState<SourceMap[K]>> {
   let response: Response;

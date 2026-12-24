@@ -45,6 +45,8 @@
 }
 @media (prefers-reduced-motion: reduce) { .world-track span { transition: none; } }
 .benchmark-status { margin-top: 16px; }
+.early-status { margin-top: 24px; }
+.balance-space { min-height: 1160px; margin-top: 32px; border-radius: 28px; background: var(--paper); }
 .benchmark-results table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 14px; table-layout: auto; }
 .benchmark-results th, .benchmark-results td { text-align: left; padding: 12px 5px; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
 .benchmark-results .cap { margin-top: 12px; }

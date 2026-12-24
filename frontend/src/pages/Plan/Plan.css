@@ -40,3 +40,5 @@
   .design-title { margin-top: 48px; }
 }
 @media (prefers-reduced-motion: reduce) { .picker-tabs i, .rank-fill { transition: none; } }
+.call-map-space { min-height: 770px; margin-top: 32px; border-radius: 28px; background: var(--black); }
+@media (max-width: 680px) { .call-map-space { min-height: 870px; } }
