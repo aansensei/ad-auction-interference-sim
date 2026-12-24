@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { PageMeta } from '../../components/PageMeta';
+import { pages } from '../../data/pages';
 import WalletCard from '../../components/WalletCard/WalletCard';
 import './Authors.css';
 
@@ -12,7 +13,7 @@ export default function Authors() {
   // seam leans away from the half you point at, so that half grows
   const [seam, setSeam] = useState(50);
   return <section className="section page authors-page">
-    <PageMeta title="Authors" description="An Nguyen and Toan Nguyen, the two people behind Same Wallet." />
+    <PageMeta {...pages['/authors']} />
     <div className="inner center">
       <h1 className="d1" tabIndex={-1}>Two authors.<br />One wallet.</h1>
       <div className="authors-card">

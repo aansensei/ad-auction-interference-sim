@@ -5,6 +5,7 @@ import { useReducedMotion } from 'motion/react';
 import WalletCard from '../../components/WalletCard/WalletCard';
 import PressButton from '../../components/PressButton';
 import { PageMeta } from '../../components/PageMeta';
+import { pages } from '../../data/pages';
 import CountUp from '../../motion/CountUp';
 import { settle } from '../../motion/springs';
 import { parseAmount } from '../../lib/check';
@@ -338,10 +339,7 @@ function TodayPage() {
 
   return (
     <section className="today-page section page">
-      <PageMeta
-        title="Today"
-        description="Check whether your monthly ad budget will last the month and what daily budget to set today. Saved only in your browser."
-      />
+      <PageMeta {...pages['/today']} />
       <div className="inner">
         <p className="sr-only" aria-live="polite" role="status">{announcement}</p>
 

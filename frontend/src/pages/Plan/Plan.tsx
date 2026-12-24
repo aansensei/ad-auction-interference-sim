@@ -1,5 +1,6 @@
 import { Link, useSearchParams } from 'react-router';
 import { PageMeta } from '../../components/PageMeta';
+import { pages } from '../../data/pages';
 import DesignFigure from '../../components/DesignFigure';
 import BudgetPicker from './BudgetPicker';
 import CountUp from '../../motion/CountUp';
@@ -58,7 +59,7 @@ export default function Plan() {
   const source = useSource('plan');
   const results = useSource('results');
   return <section className="section page plan-page">
-    <PageMeta title="Four ways to split a wallet" description="Compare designs that keep shared advertising budgets from misleading your experiment." />
+    <PageMeta {...pages['/plan']} />
     <div className="inner"><h1 className="d2" tabIndex={-1}>Four ways to split a wallet.</h1>
       {source.status === 'ready' ? <MarketResults plan={source.data} /> :
         <><p className="lead page-lead">Pick your budgets and see which test you can trust. Two designs have early results. We are still checking the simulator for the other two.</p>{source.status !== 'missing' && <p className="cap market-source" role="status">{sourceMessage(source.status)}</p>}

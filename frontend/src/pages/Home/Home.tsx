@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import type { Results, SourceState } from '../../data/source';
 import { useSource, sourceMessage } from '../../data/source';
 import { PageMeta } from '../../components/PageMeta';
+import { pages } from '../../data/pages';
 import Hero from './Hero';
 import Findings from './Findings';
 import Why from './Why';
@@ -46,7 +47,7 @@ function DeferredCut({ result }: { result: SourceState<Results> }) {
 export default function Home() {
   const results = useSource('results');
   return <>
-    <PageMeta title="Same Wallet" description="Two versions. One wallet. See how shared advertiser budgets can mislead an A/B test." />
+    <PageMeta {...pages['/']} />
     <Hero />
     <Findings result={results} />
     <Why />

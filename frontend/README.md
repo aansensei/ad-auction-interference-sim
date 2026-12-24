@@ -105,15 +105,31 @@ All loading goes through `src/data/source.ts`. Only that file changes when a res
 
 | Path | What it holds |
 | :--- | :--- |
-| `src/data/` | Types, loading and validation |
+| `src/data/` | Types, loading and validation, and the tags of every page |
 | `src/lib/` | Pure functions: Check maths, Play scoring, number formats |
 | `src/motion/` | Springs and shared animations |
 | `src/components/WalletCard/` | The metal card, used on every page |
 | `src/components/Receipt/` | The printed receipt and the wallet that prints it |
 | `src/components/ErrorPage/` | Page not found, a page that fails to load, and no connection |
+| `src/styles/selection.css` | What can be highlighted, and its color. A new chart or card must be a `figure`, `role="img"` or `aria-hidden`, or be listed there |
 | `src/pages/` | One folder for each page |
 | `src/pages/Today/` | Daily ad budget pacing page at `/today` |
 | `src/styles/` | Colour, type and spacing tokens |
+
+## Shared links and search
+
+`src/data/pages.ts` holds the title, description and picture of every page. `seo.ts` runs during the build and writes one HTML file per page with those tags, because link previews never run JavaScript. It also writes `robots.txt`, `sitemap.xml` and `404.html`. A new route needs an entry in `pages.ts` and a 1200 by 630 picture in `public/share/`.
+
+| Variable at build time | What it does |
+| :--- | :--- |
+| `SITE_URL` | The public address, for example `https://example.com`. Without it, a Vercel build uses its own production domain. With neither, the sitemap and full links are left out |
+| `GOOGLE_SITE_VERIFICATION` | The code from Google Search Console, optional |
+
+On launch day:
+
+1. Deploy, then open `/robots.txt` and `/sitemap.xml` on the real domain.
+2. Add the site in Google Search Console, submit the sitemap and ask for indexing of the home page.
+3. Paste a link into LinkedIn Post Inspector to see the preview.
 
 ### Saved data on Today
 

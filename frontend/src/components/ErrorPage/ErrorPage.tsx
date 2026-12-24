@@ -7,7 +7,7 @@ import './ErrorPage.css';
 type Props = { title: string; text: string; code: string; rows: [label: string, value: string][]; children: ReactNode };
 
 export default function ErrorPage({ title, text, code, rows, children }: Props) {
-  return <section className="section error-page"><PageMeta title={title.replace(/\.$/, '')} description={text} />
+  return <section className="section error-page"><PageMeta title={title.replace(/\.$/, '') + ' | Same Wallet'} description={text} /><meta name="robots" content="noindex" />
     <div className="inner error-panel">
       <div><h1 className="d1" tabIndex={-1}>{title}</h1><p className="lead">{text}</p><div className="actions">{children}</div></div>
       <Printer seen><div className="math-receipt error-receipt">
