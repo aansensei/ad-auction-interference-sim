@@ -136,6 +136,32 @@ def test_budgets_are_the_same_for_every_design(budget_cfg):
     np.testing.assert_array_equal(a, b)
 
 
+def test_budget_noise_moves_money_between_advs_but_keeps_the_total(budget_cfg):
+    _, even, _ = run_parts(budget_cfg, "global_control")
+    budget_cfg["auction"]["budget_noise"] = 0.0
+    _, zero, _ = run_parts(budget_cfg, "global_control")
+    np.testing.assert_array_equal(zero, even)
+
+    budget_cfg["auction"]["budget_noise"] = 0.5
+    _, uneven, _ = run_parts(budget_cfg, "global_control")
+    assert uneven.sum() == pytest.approx(even.sum())
+    has_money = even > 0
+    np.testing.assert_array_equal(uneven > 0, has_money)
+    # log of the change: spread is budget_noise, the common shift only keeps the total
+    change = np.log(uneven[has_money] / even[has_money])
+    assert np.std(change) == pytest.approx(0.5, rel=0.35)
+
+
+def test_budget_noise_is_the_same_for_every_design_and_level(budget_cfg):
+    budget_cfg["auction"]["budget_noise"] = 0.5
+    _, a, _ = run_parts(budget_cfg, "global_control")
+    _, b, _ = run_parts(budget_cfg, "budget_split")
+    np.testing.assert_array_equal(a, b)
+    budget_cfg["auction"]["budget_ratio"] = 2.0
+    _, loose, _ = run_parts(budget_cfg, "naive_user")
+    np.testing.assert_allclose(loose, 5 * a)
+
+
 def test_budget_split_keeps_each_of_the_two_wallets_within_its_part(budget_cfg):
     out, budgets, assignment = run_parts(budget_cfg, "budget_split")
     share = assignment.wallet.mean()
