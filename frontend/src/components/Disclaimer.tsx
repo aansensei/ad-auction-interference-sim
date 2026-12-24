@@ -5,6 +5,7 @@ import './Disclaimer.css';
 export default function Disclaimer() {
   const [open, setOpen] = useState(false);
   const top = useRef<HTMLElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
   // the panel opens below the fold, so the page follows it up until the reader scrolls
   useEffect(() => {
     if (!open) return;
@@ -17,7 +18,8 @@ export default function Disclaimer() {
       const t = still ? 1 : Math.min(1, Math.max(0, now - begin) / 750);
       const goal = top.current!.getBoundingClientRect().top + scrollY - gap;
       if (goal > from) scrollTo({ top: from + (goal - from) * (1 - (1 - t) ** 3), behavior: 'instant' });
-      if (t < 1) frame = requestAnimationFrame(step);
+      // on a slow device the panel can still be opening after the scroll time is up
+      if (t < 1 || panel.current!.getAnimations().length) frame = requestAnimationFrame(step);
     };
     frame = requestAnimationFrame(step);
     addEventListener('wheel', stop, { passive: true });
@@ -32,7 +34,7 @@ export default function Disclaimer() {
         <span className="disclaimer-arrow" aria-hidden="true"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="m5 7.5 5 5 5-5" /></svg></span>
       </button>
     </h2>
-    <div id="disclaimer-panel" className="disclaimer-panel" inert={!open}>
+    <div ref={panel} id="disclaimer-panel" className="disclaimer-panel" inert={!open}>
       <div className="disclaimer-clip">
         <p className="disclaimer-intro">{intro}</p>
         <div className="disclaimer-items">
