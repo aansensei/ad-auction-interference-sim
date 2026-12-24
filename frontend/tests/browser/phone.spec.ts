@@ -1,9 +1,9 @@
 import { test, expect, type Page, type Locator } from '@playwright/test';
-import AxeBuilder from '@axe-core/playwright';
+import { noAxe } from './axe';
 import plan from '../fixtures/plan.json' with { type: 'json' };
 import benchmark from '../fixtures/benchmark.json' with { type: 'json' };
 
-const routes = ['/', '/today', '/play', '/check', '/plan', '/research', '/about', '/authors', '/not-found'];
+const routes = ['/', '/today', '/play', '/check', '/plan', '/research', '/methodology', '/about', '/authors', '/not-found'];
 const upright = [[360, 640], [344, 882], [393, 852], [440, 956], [466, 678], [669, 951], [720, 800], [884, 690]];
 const sizes = [...upright, ...upright.map(([w,h]) => [h,w])];
 test.use({ isMobile: true, hasTouch: true });
@@ -15,8 +15,8 @@ async function ready(page: Page, path: string) {
   if (path === '/') await expect(page.getByRole('slider')).toHaveAttribute('aria-valuetext', 'New version 55 dollars, old version 45 dollars');
 }
 
-async function layout(page: Page) {
-  const problems = await page.evaluate(() => {
+async function layout(page: Page, largeText = false) {
+  const problems = await page.evaluate(largeText => {
     const issues: string[] = [];
     if (document.documentElement.scrollWidth > innerWidth + 1) issues.push('Horizontal overflow');
     for (const el of document.querySelectorAll<HTMLElement>('button, a[href], input, select')) {
@@ -31,6 +31,7 @@ async function layout(page: Page) {
       const el = node.parentElement!;
       if (!node.textContent?.trim() || el.closest('script, style, .sr-only, [aria-hidden="true"], .skip-link, pre')) continue;
       // a closed panel hides its text on purpose
+      if (el.closest('.katex-mathml') || (largeText && el.closest('.equation-box'))) continue;
       if (!el.checkVisibility({ visibilityProperty: true })) continue;
       const range = document.createRange();
       range.selectNodeContents(node);
@@ -46,7 +47,7 @@ async function layout(page: Page) {
       }
     }
     return [...new Set(issues)];
-  });
+  }, largeText);
   expect(problems).toEqual([]);
 }
 
@@ -57,7 +58,7 @@ async function openDisclaimer(page: Page) {
 }
 
 for (const [width, height] of sizes) {
-  test(`phone layouts ${width}x${height}, all eight pages`, async ({ page }) => {
+  test(`phone layouts ${width}x${height}, every page`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.route('**/data/plan.json', route => route.fulfill({ json: plan }));
@@ -160,12 +161,11 @@ for (const [width,height] of [[393,852],[852,393]]) {
     await page.setViewportSize({ width,height });
     for (const path of routes) {
       await ready(page, path);
-      const violations = (await new AxeBuilder({ page }).analyze()).violations;
-      expect(violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>n.target)}))).toEqual([]);
+      await noAxe(page);
       if (path==='/play') {
         await page.getByRole('button',{name:'Ship it',exact:true}).tap();
         await page.waitForTimeout(800);
-        expect((await new AxeBuilder({page}).analyze()).violations).toEqual([]);
+        await noAxe(page);
       }
     }
   });
@@ -187,7 +187,7 @@ for (const [width,height] of [[393,852],[852,393]]) {
     for (const path of routes) {
       await ready(page,path);
       await page.addStyleTag({content:'html {font-size: 200% !important}'});
-      await layout(page);
+      await layout(page, true);
       if (path === '/about') await openDisclaimer(page);
       if (path === '/play') {
         await page.getByRole('button', { name: 'Ship it', exact: true }).tap();

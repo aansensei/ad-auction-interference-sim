@@ -25,21 +25,6 @@
 .method-grid .figure-switchback { gap: 4px; }
 .method-grid .figure-switchback .wallet-card { border-radius: 5px; }
 .method-grid .figure-budget_split, .method-grid .figure-cluster { gap: 8px; }
-.scale { margin-bottom: 28px; }
-.scale-bar { display: flex; gap: 2px; clip-path: inset(0 100% 0 0 round 12px); transition: clip-path 1.2s cubic-bezier(.22,1,.36,1); }
-.scale.on .scale-bar { clip-path: inset(0 0 0 0 round 12px); }
-.scale-bar span { flex: 1 1 0; height: 44px; background: #d3d5d8; }
-.scale-bar span:nth-child(2) { background: #ffc79f; }
-.scale-bar span:nth-child(3) { background: var(--orange); }
-.scale-ticks { position: relative; height: 20px; margin-top: 6px; }
-.scale-ticks span { position: absolute; transform: translateX(-50%); }
-.scale-ticks span:last-child { transform: translateX(-100%); }
-.scale ul { list-style: none; padding: 0; margin: 18px 0 0; display: grid; gap: 8px; }
-.scale li { display: flex; align-items: baseline; gap: 10px; }
-.scale li b { font-weight: 600; margin-right: 6px; }
-.scale li i { flex: none; width: 12px; height: 12px; border-radius: 4px; background: #d3d5d8; }
-.scale li:nth-child(2) i { background: #ffc79f; }
-.scale li:nth-child(3) i { background: var(--orange); }
 .research-cite { display: grid; gap: 14px; }
 .research-cite .copy-block:first-child pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 .research-refs { list-style: none; padding: 0; margin: 28px 0 0; }
@@ -58,7 +43,7 @@
   .method-grid article { padding: 24px 20px; grid-template-columns: 104px minmax(0,1fr); gap: 20px; }
   .research-refs li { grid-template-columns: minmax(0,1fr); }
 }
-@media (prefers-reduced-motion: reduce) { .world-track span, .scale-bar { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .world-track span { transition: none; } }
 .benchmark-status { margin-top: 16px; }
 .benchmark-results table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 14px; table-layout: auto; }
 .benchmark-results th, .benchmark-results td { text-align: left; padding: 12px 5px; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }

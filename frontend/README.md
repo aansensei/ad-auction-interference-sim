@@ -4,6 +4,8 @@ A static web app that shows how an A/B test can mislead when both groups spend t
 
 Overview (`pages/Home`), Play, Check and the first part of Plan use the existing toy-model results. The rest of Plan and the benchmark table in Research wait for the full simulator outputs.
 
+Methodology (`/methodology`) is a lazy page opened by a shared receipt on Research. Its 23 source formulas live in `src/pages/Methodology/equations.ts`, rendered by KaTeX, with one plain line for each in `plain.ts`. The interactive example and calculation tests use `src/lib/interval.ts`; the receipt data is shared in `src/components/Receipt/Receipt.tsx`.
+
 ## Run it
 
 ```bash
@@ -107,6 +109,8 @@ All loading goes through `src/data/source.ts`. Only that file changes when a res
 | `src/lib/` | Pure functions: Check maths, Play scoring, number formats |
 | `src/motion/` | Springs and shared animations |
 | `src/components/WalletCard/` | The metal card, used on every page |
+| `src/components/Receipt/` | The printed receipt and the wallet that prints it |
+| `src/components/ErrorPage/` | Page not found, a page that fails to load, and no connection |
 | `src/pages/` | One folder for each page |
 | `src/pages/Today/` | Daily ad budget pacing page at `/today` |
 | `src/styles/` | Colour, type and spacing tokens |

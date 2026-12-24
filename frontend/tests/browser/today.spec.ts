@@ -1,12 +1,7 @@
 import { test, expect } from '@playwright/test';
-import AxeBuilder from '@axe-core/playwright';
+import { noAxe } from './axe';
 
 const KEY = 'same-wallet.today.v1';
-
-async function noAxe(page: import('@playwright/test').Page) {
-  const { violations } = await new AxeBuilder({ page }).analyze();
-  expect(violations.map(v => ({ id: v.id, nodes: v.nodes.map(n => n.target) }))).toEqual([]);
-}
 
 test('first visit shows example without saving it to localStorage', async ({ page }) => {
   await page.goto('/today');

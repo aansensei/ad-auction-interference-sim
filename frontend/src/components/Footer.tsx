@@ -22,6 +22,7 @@ export default function Footer({ dark }: { dark: boolean }) {
           <Link to="/check" viewTransition>Check</Link>
           <Link to="/plan" viewTransition>Plan</Link>
           <Link to="/research" viewTransition>Research</Link>
+          <Link to="/methodology" viewTransition>Methodology</Link>
         </nav>
         <nav aria-labelledby="footer-project">
           <h2 id="footer-project">Project</h2>

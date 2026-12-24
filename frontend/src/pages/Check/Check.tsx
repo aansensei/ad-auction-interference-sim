@@ -1,3 +1,4 @@
+import { Link } from 'react-router';
 import { useEffect, useLayoutEffect, useRef, useState, type ChangeEvent } from 'react';
 import WalletCard from '../../components/WalletCard/WalletCard';
 import { PageMeta } from '../../components/PageMeta';
@@ -90,6 +91,7 @@ export default function Check() {
               <div><div className="number" data-testid="check-total">{percent(result.total * 100)}</div><p className="cap">Both groups together</p></div>
             </div>
           </> : <div className="check-empty"><h2 className="d3">Enter four amounts above zero.</h2><p className="check-explain">Enter the expected growth as a number greater than −100%. Leave it at 0 if unsure.</p></div>}
+          <Link className="cap calculation-link" to="/methodology#check">How this is calculated</Link>
           <p className="cap check-warning">A warning sign, not proof. Chance or a change in demand can look the same. A test with separate budgets can help tell them apart.</p>
         </div>
       </div>

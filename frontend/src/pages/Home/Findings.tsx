@@ -1,3 +1,4 @@
+import { Link } from 'react-router';
 import type { CSSProperties } from 'react';
 import type { Results, SourceState, TestedDesign } from '../../data/source';
 import { budgets, sourceMessage } from '../../data/source';
@@ -53,7 +54,7 @@ function Ready({ data }: { data: Results }) {
         <DesignFigure design="budget_split" />
       </article>
     </div>
-    <p className="cap finding-source">Change in revenue. {data.source}.</p>
+    <p className="cap finding-source">Change in revenue. {data.source}. <Link className="calculation-link" to="/methodology#early">How this is calculated</Link></p>
   </>;
 }
 

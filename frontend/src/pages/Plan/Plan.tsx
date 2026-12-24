@@ -1,4 +1,4 @@
-import { useSearchParams } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
 import { PageMeta } from '../../components/PageMeta';
 import DesignFigure from '../../components/DesignFigure';
 import BudgetPicker from './BudgetPicker';
@@ -63,6 +63,7 @@ export default function Plan() {
       {source.status === 'ready' ? <MarketResults plan={source.data} /> :
         <><p className="lead page-lead">Pick your budgets and see which test you can trust. Two designs have early results. We are still checking the simulator for the other two.</p>{source.status !== 'missing' && <p className="cap market-source" role="status">{sourceMessage(source.status)}</p>}
           {results.status === 'ready' && <BudgetPicker data={results.data} />}</>}
+      <Link className="cap calculation-link" to={source.status === 'ready' ? '/methodology#score' : '/methodology#early'}>How this is calculated</Link>
       <h2 className="d3 design-title">How each one works</h2>
       <DesignIllustrations />
     </div>

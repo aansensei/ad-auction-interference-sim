@@ -1,0 +1,16 @@
+.scale { margin-bottom: 28px; }
+.scale-bar { display: flex; gap: 2px; clip-path: inset(0 100% 0 0 round 12px); transition: clip-path 1.2s cubic-bezier(.22,1,.36,1); }
+.scale.on .scale-bar { clip-path: inset(0 0 0 0 round 12px); }
+.scale-bar span { flex: 1 1 0; height: 44px; background: #d3d5d8; }
+.scale-bar span:nth-child(2) { background: #ffc79f; }
+.scale-bar span:nth-child(3) { background: var(--orange); }
+.scale-ticks { position: relative; height: 20px; margin-top: 6px; }
+.scale-ticks span { position: absolute; transform: translateX(-50%); }
+.scale-ticks span:last-child { transform: translateX(-100%); }
+.scale ul { list-style: none; padding: 0; margin: 18px 0 0; display: grid; gap: 8px; }
+.scale li { display: flex; align-items: baseline; gap: 10px; }
+.scale li b { font-weight: 600; margin-right: 6px; }
+.scale li i { flex: none; width: 12px; height: 12px; border-radius: 4px; background: #d3d5d8; }
+.scale li:nth-child(2) i { background: #ffc79f; }
+.scale li:nth-child(3) i { background: var(--orange); }
+@media (prefers-reduced-motion: reduce) { .scale-bar { transition: none; } }
