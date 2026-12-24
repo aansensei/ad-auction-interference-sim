@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { useReducedMotion, useMotionValue, useTransform } from 'motion/react';
 import { PageMeta } from '../../components/PageMeta';
+import { pages } from '../../data/pages';
 import WalletCard from '../../components/WalletCard/WalletCard';
 import PressButton from '../../components/PressButton';
 import { Axis, axisDomain, Legend } from '../../components/Axis';
@@ -125,7 +126,7 @@ function Game({ source }: { source: SourceState<Results> }) {
 export default function Play() {
   const source = useSource('results');
   return <section className="play-page">
-    <PageMeta title="Ship or not?" description="Make six launch decisions, then turn over each card to see the true effect." />
+    <PageMeta {...pages['/play']} />
     <Game source={source} />
   </section>;
 }

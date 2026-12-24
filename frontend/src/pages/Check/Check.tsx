@@ -2,6 +2,7 @@ import { Link } from 'react-router';
 import { useEffect, useLayoutEffect, useRef, useState, type ChangeEvent } from 'react';
 import WalletCard from '../../components/WalletCard/WalletCard';
 import { PageMeta } from '../../components/PageMeta';
+import { pages } from '../../data/pages';
 import { check } from '../../lib/check';
 import { dollars, percent } from '../../lib/format';
 import './Check.css';
@@ -65,7 +66,7 @@ export default function Check() {
     setIsExample(false);
   }
   return <section className="check-page section page">
-    <PageMeta title="New money, or moved money?" description="Check whether a test's revenue win may have come from shared advertiser budgets. Your numbers stay in your browser." />
+    <PageMeta {...pages['/check']} />
     <div className="inner">
       <h1 className="d2" tabIndex={-1}>New money, or moved money?</h1>
       <p className="lead page-lead">Enter what each group earned before and during your test, over the same number of days.</p>

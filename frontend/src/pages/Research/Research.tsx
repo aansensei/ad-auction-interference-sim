@@ -1,4 +1,5 @@
 import { PageMeta } from '../../components/PageMeta';
+import { pages } from '../../data/pages';
 import DesignFigure from '../../components/DesignFigure';
 import CopyBlock from '../../components/CopyBlock';
 import CheckScale from './CheckScale';
@@ -41,7 +42,7 @@ export default function Research() {
   const source = useSource('benchmark');
   const results = useSource('results');
   return <section className="section page research-page">
-    <PageMeta title="Test your estimator" description="Understand how the simulated market finds the real effect, and benchmark experiment designs against it." />
+    <PageMeta {...pages['/research']} />
     <div className="inner">
       <h1 className="d1" tabIndex={-1}>Live the same <br />day twice.</h1>
       <p className="lead page-lead">A real experiment never shows the true effect. A simulated market can run twice, once with each version, so the answer is known.</p>

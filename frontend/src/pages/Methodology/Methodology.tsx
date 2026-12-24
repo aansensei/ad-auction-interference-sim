@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link, useLocation, useNavigationType } from 'react-router';
 import { PageMeta } from '../../components/PageMeta';
+import { pages } from '../../data/pages';
 import Receipt from '../../components/Receipt/Receipt';
 import DesignFigure from '../../components/DesignFigure';
 import { designs, sourceMessage, useSource } from '../../data/source';
@@ -72,7 +73,7 @@ export default function Methodology() {
     return () => cancelAnimationFrame(frame);
   }, [hash, locationKey]);
 
-  return <div className="section page methodology-page"><PageMeta title="Methodology" description="How Same Wallet simulates a market, measures lift, builds a range and decides." />
+  return <div className="section page methodology-page"><PageMeta {...pages['/methodology']} />
     <div className="inner">
       <div className={'method-opening' + (flown ? ' flown' : ' printing')}><div><h1 className="d1" tabIndex={-1}>Every number has a receipt.</h1><p className="lead">From one auction to one decision. Tap a line to see how it is made.</p></div><div className="opening-printer"><span className="opening-slot" aria-hidden="true" /><div className="opening-path"><div className="paper-motion"><Receipt linked /></div></div></div></div>
       <div className="method-body">

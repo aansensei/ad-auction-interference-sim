@@ -1,5 +1,6 @@
 import { Link } from 'react-router';
 import { PageMeta } from '../../components/PageMeta';
+import { pages } from '../../data/pages';
 import WalletCard from '../../components/WalletCard/WalletCard';
 import { useSeen } from '../../motion/useSeen';
 import AuthorCards from './AuthorCards';
@@ -19,7 +20,7 @@ function Steps() {
 
 export default function About() {
   return <section className="section page about-page">
-    <PageMeta title="About" description="Why Same Wallet exists, how it finds the real effect of a test, and what is still being built." />
+    <PageMeta {...pages['/about']} />
     <div className="inner">
       <h1 className="d1" tabIndex={-1}>A test can pick <br />the wrong winner.</h1>
       <p className="lead page-lead">Ad platforms try new ideas on half of their users first. Same Wallet shows what goes wrong when both halves spend the same budgets.</p>
