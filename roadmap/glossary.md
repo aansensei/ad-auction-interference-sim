@@ -107,6 +107,7 @@ Model không trả lời câu hỏi thay cho thiết kế thí nghiệm. Nó là
 | Parquet | Định dạng file theo cột, nhỏ và đọc nhanh |
 | DuckDB | Chạy SQL trực tiếp trên file Parquet |
 | Deterministic replay | Cùng config và seed thì ra cùng kết quả |
+| Bid log replay (D19) | Lấy log giá thầu của test đã chạy xong, cho mỗi bản một ví riêng rồi tính lại. Khác với deterministic replay ở trên |
 | API | Cổng để chương trình khác gửi yêu cầu |
 | Job queue, worker | Yêu cầu chạy lâu được xếp hàng, tiến trình riêng lấy ra chạy |
 | `FOR UPDATE SKIP LOCKED` | Lệnh Postgres để hai worker không lấy trùng một job |
