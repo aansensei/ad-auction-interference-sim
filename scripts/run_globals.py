@@ -1,6 +1,6 @@
 """Run global_control and global_treatment on the same seed, save both and print the revenue lift.
 
-Budgets do not exist yet, so the files go to budget=unlimited.
+This check runs without budgets, so the files go to budget=unlimited.
 """
 
 import argparse

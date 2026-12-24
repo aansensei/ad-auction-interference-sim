@@ -89,13 +89,13 @@ export default function Methodology() {
             <p>A bid is the value of a click times its chance.</p>
             <Equation name="auction" note="w is the value of a click, log-normal with parameters 0 and 0.3. The script A is the set of advertisers who may bid. If no bid clears the reserve, revenue is zero." />
             <p>Each advertiser belongs to one of 20 categories and always bids for its own category. It bids for other visitors with a small chance called the leak. Traffic is highest at 20:00.</p>
-            <aside className="method-note"><strong>Being built: daily budgets.</strong><p>The main simulator does not have wallets or paced bids yet.</p></aside>
+            <aside className="method-note"><strong>Daily budgets.</strong><p>Each advertiser has a daily wallet and adjusts its bids every 15 minutes so the money lasts. The full results with budgets are not ready yet.</p></aside>
           </Section>
           <Section id="truth"><p className="lead">A real company sees one world. We run the same market twice with the same visitors, arrival times and luck: all old, then all new.</p>
             <WorldsFigure />
             <Equation name="estimand" note="N is the same in both runs, so it cancels. The code stops if the counts differ." />
             <p>With shared wallets, auctions stop being separate.</p>
-            <Equation name="interference" note="This breaks part of the Stable Unit Treatment Value Assumption (SUTVA). It happens with shared budgets, which the main simulator does not have yet." />
+            <Equation name="interference" note="This breaks part of the Stable Unit Treatment Value Assumption (SUTVA). It happens when both groups spend from the same budget." />
           </Section>
           <Section id="designs"><p className="lead">Where you split the market determines what counts as independent information.</p>
             <div className="design-rows">{designs.map((d, i) => <article key={d}><DesignFigure design={d} replayOnHover={false} /><div><h3 className="d3">{designNames[d]}</h3><p>{facts[i][0]}</p><dl><div><dt>Groups for the error</dt><dd>{facts[i][1]}</dd></div><div><dt>Degrees of freedom</dt><dd>{facts[i][2]}</dd></div></dl></div></article>)}</div>
