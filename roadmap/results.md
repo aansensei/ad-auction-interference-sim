@@ -100,7 +100,40 @@ Quan sát: model mới đoán click đúng hơn và đem lại nhiều giá tr�
 - **Chạy ngày, phiên bản:** 24/12/2026, nhánh `feat/d14-model-treatment`.
 - **Lệnh:** `python -m scripts.model_experiment --seeds 0 1 2 --budgets 0.4 1.0 2.0 --root data/model`
 - **Cỡ và seed:** 2.000 user, 200 advertiser, 4 chiều, `leak` 0,01, 7 ngày trước và 14 ngày thí nghiệm, 100.000 auction mỗi ngày, 3 seed.
-- **Giới hạn:** chỉ 3 seed, nên chưa nói được tỉ lệ quyết định sai. Cluster dao động rất mạnh khi ví dư. Naive đo cao hơn thật cả khi ví dư (+8,6% so với +5,4%), chưa kiểm tra vì sao. Không trộn với bảng 50.000 user.
+- **Giới hạn:** chỉ 3 seed, nên chưa nói được tỉ lệ quyết định sai. Cluster dao động rất mạnh khi ví dư. Kết quả ở ví vừa phụ thuộc cách đặt ví, xem R-005. Naive đo cao hơn thật cả khi ví dư (+8,6% so với +5,4%), lý do cũng ở R-005. Không trộn với bảng 50.000 user.
+- **Dùng ở:** chưa dùng ở đâu ngoài repo.
+
+### R-005: kết quả đổi thế nào khi đặt ví theo cách khác
+
+Mặc định, ví mỗi advertiser = mức họ tiêu trước đó x hệ số. Ở đây giữ nguyên tổng tiền, chỉ chia lại cho từng advertiser. Trung bình 2 seed.
+
+| Sàn | Hệ số | Cách chia ví | Lift thật | Naive | Budget-Split |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| Lift tự đặt, 50.000 user | 1,0 | Đúng mức tiêu cũ | -1,4% | không đo | không đo |
+| | 1,0 | Lệch ngẫu nhiên 20% | -0,3% | +5,4% | -0,4% |
+| | 1,0 | Lệch ngẫu nhiên 50% | +1,6% | +5,4% | +1,1% |
+| | 1,0 | Chia đều | +1,4% | +4,9% | +1,4% |
+| | 0,7 | Đúng mức tiêu cũ | 0,0% | +5,2% | -0,3% |
+| | 0,7 | Lệch ngẫu nhiên 50% | +0,3% | +5,1% | -0,1% |
+| | 0,4 | Lệch ngẫu nhiên 50% | 0,0% | +5,1% | -0,3% |
+| | 0,4 | Chia đều | +0,1% | +4,3% | -0,2% |
+| Model CTR, 2.000 user | 1,0 | Chia đều | +5,7% | +15,3% | +5,4% |
+| | 0,4 | Chia đều | +1,2% | +10,0% | +1,0% |
+
+Quan sát:
+
+- Ví thiếu (0,4 và 0,7) trên sàn 50.000 user: lift thật quanh 0 với mọi cách chia đã thử, Naive vẫn báo khoảng +4% đến +5%.
+- Ví vừa (1,0): **dấu của lift thật đổi theo cách chia ví.** Doanh thu chỉ giảm rõ khi ví đúng bằng mức tiêu cũ. Chia khác thì bản mới có lời, và Naive đúng quyết định nhưng đo cao gấp 3 đến 4 lần.
+- Sàn 2.000 user có 78 đến 141 trên 200 advertiser nhận ví bằng 0, vì tuần trước họ không thắng lượt nào. Model mới có muốn chọn họ cũng không được, nên R-004 đánh giá thấp model mới.
+- Budget-Split lệch ở hệ số 1,0 vì cắt ví: cả hai nửa cùng chạy bản cũ vẫn thu ít hơn cả sàn 1,4%. Cho hai nửa lượt khách giống hệt nhau thì còn 0,3%. Phần lớn chỗ hụt là do nhu cầu hai nửa không đều, tiền kẹt lại ở nửa ít việc.
+- Vì sao bản cũ hụt nhiều hơn bản mới (1,3% so với 0,8%): **chưa kiểm tra xong.**
+- Naive đo cao ở ví dư với model CTR (R-004): model mới dồn lượt thắng, nên nếu chạy cả sàn thì 18% và 46% advertiser cạn ví, so với 0% ở bản cũ. Trong test chỉ nửa khách dùng model mới nên ví chưa cạn. Bỏ hẳn ngân sách thì hai bên bằng nhau.
+
+- **Loại:** thử sớm.
+- **Chạy ngày, phiên bản:** 24/12/2026, `main` tại a5f0c59.
+- **Lệnh:** chưa có trong repo, chạy bằng script thử riêng. Kiểu lệch ngẫu nhiên giờ có trong config (`auction.budget_noise`), kiểu chia đều thì chưa.
+- **Cỡ và seed:** 25.000 auction mỗi ngày, 7 ngày trước và 14 ngày thí nghiệm, seed 0 và 1. Riêng số cạn ví: 100.000 auction mỗi ngày.
+- **Giới hạn:** 2 seed, ít auction hơn R-004. Các cách chia ví là giả định, chưa so với dữ liệu thật.
 - **Dùng ở:** chưa dùng ở đâu ngoài repo.
 
 ## Đang chờ số
@@ -112,3 +145,4 @@ Quan sát: model mới đoán click đúng hơn và đem lại nhiều giá tr�
 | Độ phủ CI trên test A/A | Mốc 3 |
 | Thời gian chạy 1 run và cả batch | C7 |
 | Tỉ lệ quyết định sai khi treatment là model CTR, 50 seed | C7 |
+| Bảng chính với ví lệch so với mức tiêu cũ | C7, chạy với `budget_noise` 0,5 |
