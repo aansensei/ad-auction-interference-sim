@@ -169,6 +169,29 @@ Xong thì mở pull request vào `main`, người kia review, merge, xóa branch
 | Trên `main`, mới chạy trên dữ liệu giả | D6 đến D9, D11 (chưa có kết quả), D13, D15, D16. Có batch từ C7 thì chạy lại trên kết quả của simulator |
 | Tiếp theo | C7: runner, để ghi số chính thức cho Mốc 2 (10 seed) rồi Mốc 3 (50 seed) |
 
+### Toan làm tiếp: C7, đọc trước khi code
+
+**Vì sao phải chạy hai kiểu ví.** Ví mặc định đúng bằng mức advertiser đã tiêu dưới bản cũ. Ở ngân sách vừa, bản mới lời hay lỗ tùy vào chính giả định này: ví khít thì lift thật -1,4%, ví lệch 50% thì khoảng +1,6% đến +2% (thử sớm, 2 seed, xem R-005 trong [results.md](results.md)). Chỉ chạy một kiểu thì kết luận không đứng vững.
+
+**Phải chạy gì**
+
+| Batch | `auction.budget_noise` | Lưu ở |
+| :--- | :--- | :--- |
+| Ví khít | 0 | `data/design=.../budget=.../seed=.../metrics.parquet` |
+| Ví lệch | 0,5 | `data/noise_0.5/design=.../budget=.../seed=.../metrics.parquet` |
+
+- Mỗi batch: ngân sách `2.0`, `1.0`, `0.4` và 8 thư mục `global_control`, `global_treatment`, `naive_user`, `budget_split`, `cluster`, `switchback_1h`, `switchback_4h`, `switchback_12h`. 50 seed là 1.200 run.
+- **Không ghi chung một thư mục.** Đường dẫn không có chỗ cho `budget_noise`, nên batch sau sẽ đè batch trước.
+- Cùng seed thì mọi thiết kế có cùng market, lượt khách và ví. Runner chỉ đổi config rồi gọi `run_experiment(cfg)`, không tự tạo số ngẫu nhiên.
+- Thứ tự: 10 seed cho cả hai batch trước (Mốc 2), xem số ổn rồi mới chạy đủ 50 seed (Mốc 3).
+- Thời gian ước tính từ bản chạy thử: khoảng 5 giây mỗi run khi chạy 7 tiến trình, tức chừng 1 giờ 40 phút cho 1.200 run. Đo lại trên máy sẽ chạy.
+- Chạy xong thì `python -m analytics.report` cho từng thư mục, rồi ghi số vào `results.md`.
+- Batch cho trang Plan (3 mức `leak`, 28 ngày, mục 0) là batch khác, làm sau hai batch này.
+
+**Đã đổi trong `engine/simulator.py`, nhờ Toan xem lại:** `budget_noise` trong `calibrate_budgets`, và tham số `models`, `fit_models` để dùng model CTR làm bản mới (D14). Không đặt gì thì mọi thứ chạy như cũ.
+
+**Chưa giải thích được, thấy gì lạ thì ghi lại:** ở ngân sách vừa, Budget-Split lệch khoảng +0,5 điểm vì bên cũ hụt tiền nhiều hơn bên mới.
+
 ### Ngày 1 và 2 (làm chung, không cần branch)
 
 - [ ] **S1** Đọc glossary, project plan, architecture doc và phần bắt buộc ở mục 2.
