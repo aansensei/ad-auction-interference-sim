@@ -4,9 +4,9 @@ type: software
 title: "Ad-Auction Interference Simulator"
 authors:
   - family-names: "Nguyen"
-    given-names: "An"
+    given-names: "Cao Thien An"
   - family-names: "Nguyen"
-    given-names: "Toan"
+    given-names: "Khanh Toan"
 date-released: 2026-12-23
 url: "https://github.com/aansensei/ad-auction-interference-sim"
 repository-code: "https://github.com/aansensei/ad-auction-interference-sim"

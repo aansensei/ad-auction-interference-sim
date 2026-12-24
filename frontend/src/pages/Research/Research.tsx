@@ -30,9 +30,9 @@ cd ad-auction-interference-sim
 pip install -r requirements.txt
 python -m benchmark.make_sample --seeds 10
 python -m benchmark.run --estimator benchmark/example_estimator.py`;
-const apa = 'Nguyen, A., & Nguyen, T. (2026). Ad-auction interference simulator [Computer software]. GitHub. https://github.com/aansensei/ad-auction-interference-sim';
+const apa = 'Nguyen, C. T. A., & Nguyen, K. T. (2026). Ad-auction interference simulator [Computer software]. GitHub. https://github.com/aansensei/ad-auction-interference-sim';
 const bibtex = `@software{nguyen2026adauction,
-  author = {Nguyen, An and Nguyen, Toan},
+  author = {Nguyen, Cao Thien An and Nguyen, Khanh Toan},
   title  = {Ad-Auction Interference Simulator},
   year   = {2026},
   url    = {https://github.com/aansensei/ad-auction-interference-sim}

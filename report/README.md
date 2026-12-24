@@ -1,6 +1,6 @@
 # Can you trust an A/B test when both groups spend from the same wallet?
 
-An Nguyen and Toan Nguyen
+Cao Thien An Nguyen and Khanh Toan Nguyen
 
 > **Status:** the method is written, the results are not in yet. They need the full batch of 50 seeds. Until then the only numbers here are an early signal from a small model.
 
