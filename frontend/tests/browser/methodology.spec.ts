@@ -22,6 +22,34 @@ test('door prints once, opens with mouse, restores scroll and cannot scroll inte
   await expect(door.locator('.door-device')).toHaveClass(/printed/);
   expect(await door.evaluate(e => e.scrollTop)).toBe(0);
 });
+for (const [path, link] of [['/research', '.receipt-door'], ['/plan', '.calculation-link']]) {
+  test('Back and reload keep the place on ' + path + ' when chart data is slow', async ({ page }) => {
+    await page.route('**/data/*.json', async route => {
+      await new Promise(done => setTimeout(done, 400));
+      await route.continue().catch(() => {});
+    });
+    const moved = (from: number) => page.evaluate(y => Math.abs(scrollY - y), from);
+    await page.goto(path);
+    const target = page.locator(link);
+    await target.scrollIntoViewIfNeeded();
+    await expect(page.locator('.balance-space, .call-map-space')).toHaveCount(0);
+    await target.scrollIntoViewIfNeeded();
+    const before = await page.evaluate(() => scrollY);
+    await target.click();
+    // the old page stays until the new one is ready
+    await expect(page.getByRole('heading', { name: 'Every number has a receipt.', level: 1 })).toBeVisible();
+    await page.goBack();
+    await expect(target).toBeVisible();
+    await page.waitForTimeout(900);
+    expect(await moved(before)).toBeLessThan(80);
+
+    const again = await page.evaluate(() => scrollY);
+    await page.reload();
+    await expect(target).toBeVisible();
+    await page.waitForTimeout(900);
+    expect(await moved(again)).toBeLessThan(80);
+  });
+}
 test('door opens with Enter before printing finishes', async ({ page }) => {
   await page.goto('/research');
   const door = page.locator('.receipt-door');
