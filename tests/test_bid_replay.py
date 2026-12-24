@@ -3,7 +3,11 @@ import json
 import numpy as np
 import pytest
 
+from analytics.estimators import Estimate, estimate
+from analytics.ground_truth import true_lift
+from analytics.read import metrics_path
 from analytics.replay import replay, solve_pacing
+from engine import simulator
 from engine.simulator import run_experiment
 from scripts import model_experiment, replay_experiment
 
@@ -73,8 +77,8 @@ def test_wallet_refills_every_day():
 def test_empty_wallets_and_days_before_the_test_do_not_count():
     rows = [
         (-1, 0, 0, {0: 50.0}),
-        (0, 0, 0, {0: 1.0, 1: 99.0}),
-        (0, 1, 1, {0: 2.0, 1: 99.0}),
+        (0, 0, 0, {0: 1.0, 1: 1e9}),
+        (0, 1, 1, {0: 2.0, 1: 1e9}),
     ]
     assert replay(*make_test(rows, [1_000.0, 0.0]), groups=0).lift == pytest.approx(1.0)
 
@@ -138,6 +142,44 @@ def test_repairs_a_real_run_when_money_is_short(small_cfg, tmp_path):
     assert error["naive"] > 0.05
     assert error["replay"] < error["naive"] / 3
     assert case["replay"]["low"] < case["replay"]["lift"] < case["replay"]["high"]
+
+
+def test_case_uses_the_money_and_the_runs_of_its_own_setting(small_cfg, tmp_path, monkeypatch):
+    calibrated, replayed = [], []
+    real_calibrate = simulator.calibrate_budgets
+
+    def spy_calibrate(cfg, *args, **kwargs):
+        calibrated.append((cfg["auction"]["budget_mix"], real_calibrate(cfg, *args, **kwargs)))
+        return calibrated[-1][1]
+
+    def spy_replay(log, out, budgets, groups=10):
+        replayed.append(budgets)
+        return Estimate(log_lift=0.1, se=0.01, df=9)
+
+    monkeypatch.setattr(simulator, "calibrate_budgets", spy_calibrate)
+    monkeypatch.setattr(replay_experiment, "replay", spy_replay)
+    (case,) = replay_experiment.run_seed(0, [0.5], [1.0], tmp_path, small_cfg)
+
+    # 4 runs of the simulator, all with the money that replay got
+    assert [mix for mix, _ in calibrated] == [0.5] * 4
+    for budgets in replayed:
+        np.testing.assert_allclose(budgets, calibrated[0][1])
+    paths = {
+        d: metrics_path(tmp_path / "mix_0.5", d, 1.0, 0)
+        for d in ("global_control", "global_treatment", "naive_user", "budget_split")
+    }
+    assert case["truth"] == true_lift(paths["global_treatment"], paths["global_control"])
+    assert case["naive"]["lift"] == estimate(paths["naive_user"], "naive_user").lift
+    assert case["budget_split"]["lift"] == estimate(paths["budget_split"], "budget_split").lift
+
+
+@pytest.mark.parametrize(
+    "log_lift, truth, did_ship, right",
+    [(0.1, 0.05, True, True), (0.1, 0.003, True, False), (0.0, 0.003, False, True)],
+)
+def test_a_tiny_lift_is_not_worth_shipping(log_lift, truth, did_ship, right):
+    row = replay_experiment.as_row(Estimate(log_lift=log_lift, se=0.01, df=9), truth)
+    assert (row["ship"], row["right"]) == (did_ship, right)
 
 
 def test_log_points_to_the_right_rows(small_cfg):
