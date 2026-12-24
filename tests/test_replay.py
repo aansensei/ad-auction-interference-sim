@@ -12,7 +12,7 @@ DESIGNS = [
     "global_treatment",
     "naive_user",
     "cluster",
-    "switchback",
+    "switchback_4h",
     "budget_split",
 ]
 
@@ -26,15 +26,16 @@ def read_file(path):
 def replay_cfg(cfg):
     cfg = copy.deepcopy(cfg)
     cfg["traffic"] = {"auctions_per_day": 3_000, "pre_days": 1, "experiment_days": 2}
-    cfg["auction"] = {"mechanism": "first_price", "reserve_price": 0.0, "pacing": "none"}
+    cfg["auction"] = {"mechanism": "first_price", "reserve_price": 0.0, "pacing": "pid"}
     return cfg
 
 
+@pytest.mark.parametrize("budget", ["unlimited", "0.4"])
 @pytest.mark.parametrize("design", DESIGNS)
-def test_same_seed_writes_the_same_table(replay_cfg, tmp_path, design):
+def test_same_seed_writes_the_same_table(replay_cfg, tmp_path, design, budget):
     # compare table contents, not file bytes
-    a = read_file(run_and_save(replay_cfg, design, 5, tmp_path / "a"))
-    b = read_file(run_and_save(replay_cfg, design, 5, tmp_path / "b"))
+    a = read_file(run_and_save(replay_cfg, design, 5, tmp_path / "a", budget))
+    b = read_file(run_and_save(replay_cfg, design, 5, tmp_path / "b", budget))
     assert a.num_rows > 0
     assert a.equals(b)
 

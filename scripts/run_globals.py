@@ -1,46 +1,22 @@
-"""Run global_control and global_treatment on the same seed, save both and print the revenue lift.
-
-This check runs without budgets, so the files go to budget=unlimited.
-"""
+"""Run global_control and global_treatment on the same seed, save both and print the lift."""
 
 import argparse
 
 from analytics.ground_truth import true_lift
 from analytics.read import metrics_path
-from engine.simulator import run_experiment
-from engine.writer import MetricsWriter
-
-BUDGET = "unlimited"
-DESIGNS = ("global_control", "global_treatment")
-
-DEFAULT_CFG = {
-    "experiment": {"switchback_window_sec": 14400},
-    "market": {
-        "num_users": 50_000,
-        "num_advertisers": 200,
-        "latent_dim": 16,
-        "num_segments": 20,
-        "leak": 0.01,
-        "lift_low": -0.10,
-        "lift_high": 0.20,
-    },
-    "traffic": {"auctions_per_day": 100_000, "pre_days": 7, "experiment_days": 14},
-    "auction": {"mechanism": "first_price", "reserve_price": 0.0, "pacing": "none"},
-}
+from engine.runner import DEFAULT_CFG, code_version, make_config, run_one
 
 
-def run_and_save(cfg, design, seed, root):
-    exp = {**cfg["experiment"], "design": design, "master_seed": seed}
-    path = metrics_path(root, design, BUDGET, seed)
-    writer = MetricsWriter(path)
-    writer.add(run_experiment({**cfg, "experiment": exp}))
-    writer.close()
+def run_and_save(cfg, design, seed, root, budget="unlimited"):
+    path = metrics_path(root, design, budget, seed)
+    run_one(make_config(cfg, design, budget, seed), path, code_version())
     return path
 
 
-def run_globals(cfg, seed, root):
-    # same seed: both runs get the same market and the same arrivals
-    control, treatment = (run_and_save(cfg, design, seed, root) for design in DESIGNS)
+def run_globals(cfg, seed, root, budget="unlimited"):
+    # same seed: both runs get the same market, the same arrivals and the same budgets
+    control = run_and_save(cfg, "global_control", seed, root, budget)
+    treatment = run_and_save(cfg, "global_treatment", seed, root, budget)
     return control, treatment, true_lift(treatment, control)
 
 
@@ -48,6 +24,7 @@ def main(argv=None):
     p = argparse.ArgumentParser()
     p.add_argument("--root", default="data")
     p.add_argument("--seed", type=int, default=0)
+    p.add_argument("--budget", default="unlimited", help="unlimited, 2.0, 1.0 or 0.4")
     p.add_argument("--auctions-per-day", type=int, default=100_000)
     p.add_argument("--pre-days", type=int, default=7)
     p.add_argument("--days", type=int, default=14)
@@ -62,10 +39,10 @@ def main(argv=None):
             "experiment_days": a.days,
         },
     }
-    control, treatment, lift = run_globals(cfg, a.seed, a.root)
+    control, treatment, lift = run_globals(cfg, a.seed, a.root, a.budget)
     print(control)
     print(treatment)
-    print(f"seed={a.seed} revenue lift={lift:+.4f}")
+    print(f"seed={a.seed} budget={a.budget} revenue lift={lift:+.4f}")
 
 
 if __name__ == "__main__":
