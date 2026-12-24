@@ -211,7 +211,10 @@ def simulate(cfg, market, arrivals, assignment, budgets, rng, writer, bid_writer
 
 
 def calibrate_budgets(cfg, market, arrivals, rng, models=None):
-    """Daily budget per adv: budget_ratio x what the adv spends per day without any budget."""
+    """Daily budget per adv: budget_ratio x what the adv spends per day without any budget.
+
+    auction.budget_noise (default 0) moves each budget away from that, e.g. 0.5 is about 50%.
+    """
     day, ts, user_id = arrivals
     # only days before the experiment, like a real platform. no pre-period: use every day
     past = day < 0 if (day < 0).any() else np.ones(len(day), dtype=bool)
@@ -226,7 +229,14 @@ def calibrate_budgets(cfg, market, arrivals, rng, models=None):
         out["adv_id"][won], weights=out["revenue"][won], minlength=len(market.value)
     )
     n_days = len(np.unique(day[past]))
-    return cfg["auction"]["budget_ratio"] * spend / n_days
+    budgets = cfg["auction"]["budget_ratio"] * spend / n_days
+
+    noise = cfg["auction"].get("budget_noise", 0.0)
+    if noise:
+        # some advs get more, some less, but the total money stays the same
+        uneven = budgets * np.exp(rng.normal(0.0, noise, len(budgets)))
+        budgets = uneven * budgets.sum() / uneven.sum()
+    return budgets
 
 
 def run_experiment(cfg, bid_writer=None, fit_models=None):

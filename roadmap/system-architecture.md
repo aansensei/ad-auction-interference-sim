@@ -168,6 +168,7 @@ auction:
   reserve_price: 0.0
   pacing: pid                   # none | pid | dual_mirror
   budget_ratio: 0.4             # loose 2.0 | medium 1.0 | tight 0.4, nhân với chi tiêu không giới hạn
+  budget_noise: 0.0             # 0: ví đúng bằng hệ số x mức tiêu cũ. 0.5: ví lệch chừng 50%, tổng tiền giữ nguyên
 
 output:
   base_dir: data/
@@ -179,6 +180,8 @@ output:
 Một dòng cho mỗi tổ hợp khóa, đã cộng dồn, đủ cho mọi estimator mà không phải lưu hàng tỉ auction.
 
 Đường dẫn: `data/design={design}/budget={ratio}/seed={s}/metrics.parquet`
+
+Batch có `budget_noise` khác 0 thì ghi vào `base_dir` riêng (ví dụ `data/noise_0.5/`), vì đường dẫn không có chỗ cho số này.
 
 Với `switchback`, dùng tên thư mục `switchback_1h`, `switchback_4h`, `switchback_12h` thay cho `switchback` để các khung giờ không ghi đè nhau (config vẫn ghi `design: switchback` kèm `switchback_window_sec`).
 
