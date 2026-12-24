@@ -154,11 +154,11 @@ A student project for learning and research. The data is simulated, nothing here
 | | Studies | Built so far | Next |
 | :--- | :--- | :--- | :--- |
 | **An Nguyen**<br/>[GitHub](https://github.com/aansensei) · [Portfolio](https://aansensei.dev) | Data Science and Economics | Market and traffic, treatment router, estimators and inference, click model, benchmark, web app | Result table, report |
-| **Toan Nguyen**<br/>[GitHub](https://github.com/kitgcoat118) | Computer Science and Mathematics | Auction, simulator | Budgets and pacing, batch runner, experiment service |
+| **Toan Nguyen**<br/>[GitHub](https://github.com/kitgcoat118) | Computer Science and Mathematics | Auction, simulator, budgets and pacing | Batch runner, experiment service |
 
 ## Cite this project
 
-Nguyen, A., & Nguyen, T. (2026). *Ad-auction interference simulator* [Computer software]. GitHub. https://github.com/aansensei/ad-auction-interference-sim
+Nguyen, C. T. A., & Nguyen, K. T. (2026). *Ad-auction interference simulator* [Computer software]. GitHub. https://github.com/aansensei/ad-auction-interference-sim
 
 GitHub also builds APA and BibTeX from [CITATION.cff](CITATION.cff) through "Cite this repository".
 
