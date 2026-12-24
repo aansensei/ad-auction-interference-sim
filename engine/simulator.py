@@ -2,7 +2,7 @@ import numpy as np
 
 from algorithms.auction import run_auction
 from algorithms.market import generate_market, predict_ctr
-from algorithms.pacing import Pacer
+from algorithms.pacing import PACERS
 from engine.router import Assignment, assign
 from engine.traffic import HOURLY_SHARE, SEC_PER_DAY, SEC_PER_HOUR, generate_arrivals
 
@@ -129,7 +129,7 @@ def simulate(cfg, market, arrivals, assignment, budgets, rng, writer, bid_writer
     else:
         wallet_of, daily = make_wallets(cfg, assignment, np.asarray(budgets, dtype=np.float64))
     pacing = cfg["auction"].get("pacing", "none")
-    pacer = Pacer(daily) if pacing == "pid" and not unlimited else None
+    pacer = PACERS[pacing](daily) if pacing != "none" and not unlimited else None
     mu = np.ones(len(daily))
 
     # separate streams, and 1 click draw per auction even if nobody wins,
@@ -255,7 +255,7 @@ def run_experiment(cfg, bid_writer=None, fit_models=None):
     """
     limited = cfg["auction"].get("budget_ratio") is not None
     pacing = cfg["auction"].get("pacing", "none")
-    if pacing not in ("none", "pid"):
+    if pacing != "none" and pacing not in PACERS:
         raise NotImplementedError(f"unknown pacing: {pacing}")
     if pacing != "none" and not limited:
         raise ValueError("pacing needs auction.budget_ratio")
