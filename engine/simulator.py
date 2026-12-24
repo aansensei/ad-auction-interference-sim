@@ -213,7 +213,9 @@ def simulate(cfg, market, arrivals, assignment, budgets, rng, writer, bid_writer
 def calibrate_budgets(cfg, market, arrivals, rng, models=None):
     """Daily budget per adv: budget_ratio x what the adv spends per day without any budget.
 
-    auction.budget_noise (default 0) moves each budget away from that, e.g. 0.5 is about 50%.
+    2 optional settings change who gets the money, never the total:
+    auction.budget_mix (default 0): this part of the money is shared equally, 1 = all equal.
+    auction.budget_noise (default 0): moves each budget at random, e.g. 0.5 is about 50%.
     """
     day, ts, user_id = arrivals
     # only days before the experiment, like a real platform. no pre-period: use every day
@@ -230,6 +232,13 @@ def calibrate_budgets(cfg, market, arrivals, rng, models=None):
     )
     n_days = len(np.unique(day[past]))
     budgets = cfg["auction"]["budget_ratio"] * spend / n_days
+
+    # an adv that won nothing before would get 0 and could never win under a new model
+    mix = cfg["auction"].get("budget_mix", 0.0)
+    if not 0 <= mix <= 1:
+        raise ValueError("budget_mix must be between 0 and 1")
+    if mix:
+        budgets = (1 - mix) * budgets + mix * budgets.mean()
 
     noise = cfg["auction"].get("budget_noise", 0.0)
     if noise:

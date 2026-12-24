@@ -152,6 +152,24 @@ def test_budget_noise_moves_money_between_advs_but_keeps_the_total(budget_cfg):
     assert np.std(change) == pytest.approx(0.5, rel=0.35)
 
 
+def test_budget_mix_shares_part_of_the_money_equally(budget_cfg):
+    budgets = {}
+    for mix in (0.0, 0.25, 1.0):
+        budget_cfg["auction"]["budget_mix"] = mix
+        _, budgets[mix], _ = run_parts(budget_cfg, "global_control")
+    old = budgets[0.0]
+    np.testing.assert_allclose(budgets[1.0], old.mean())
+    np.testing.assert_allclose(budgets[0.25], 0.75 * old + 0.25 * old.mean())
+    assert budgets[0.25].sum() == pytest.approx(old.sum())
+
+
+@pytest.mark.parametrize("mix", [-0.1, 1.5])
+def test_budget_mix_outside_0_to_1_is_an_error(budget_cfg, mix):
+    budget_cfg["auction"]["budget_mix"] = mix
+    with pytest.raises(ValueError, match="budget_mix"):
+        run_experiment(budget_cfg)
+
+
 def test_budget_noise_is_the_same_for_every_design_and_level(budget_cfg):
     budget_cfg["auction"]["budget_noise"] = 0.5
     _, a, _ = run_parts(budget_cfg, "global_control")
