@@ -1,6 +1,8 @@
 import argparse
+import json
 from concurrent.futures import ProcessPoolExecutor
 from functools import partial
+from pathlib import Path
 
 import numpy as np
 
@@ -84,8 +86,9 @@ def global_stats(out, market):
     return {"true_win": true_win, "pred_win": pred_win, "adv_value": adv_value}
 
 
-def run_seed(seed, budgets, root):
-    seed_cfg = make_run_cfg(BASE_CFG, "global_control", seed, budgets[0])
+def run_seed(seed, budgets, root, base_cfg=None):
+    base_cfg = base_cfg or BASE_CFG
+    seed_cfg = make_run_cfg(base_cfg, "global_control", seed, budgets[0])
     market_rng = np.random.default_rng(np.random.SeedSequence(seed).spawn(5)[0])
     market = generate_market(seed_cfg, market_rng)
     models, model_stats = fit_with_stats(seed_cfg, market)
@@ -98,7 +101,7 @@ def run_seed(seed, budgets, root):
         paths = {}
         globals_info = {}
         for folder in DESIGNS:
-            cfg = make_run_cfg(BASE_CFG, folder, seed, budget)
+            cfg = make_run_cfg(base_cfg, folder, seed, budget)
             out = run_experiment(cfg, fit_models=reuse_models)
             path = metrics_path(root, folder, budget, seed)
             save_metrics(path, out)
@@ -182,11 +185,18 @@ def main(argv=None):
     p.add_argument("--budgets", nargs="+", type=float, default=[0.4, 1.0, 2.0])
     p.add_argument("--root", default="data/model")
     p.add_argument("--workers", type=int, default=MAX_WORKERS)
+    p.add_argument("--budget-mix", type=float, default=0.0)
+    p.add_argument("--auctions-per-day", type=int)
+    p.add_argument("--out", help="also save the numbers as JSON")
     args = p.parse_args(argv)
     if not 1 <= args.workers <= MAX_WORKERS:
         p.error(f"--workers must be between 1 and {MAX_WORKERS}")
 
-    fn = partial(run_seed, budgets=tuple(args.budgets), root=args.root)
+    base_cfg = {**BASE_CFG, "auction": {**BASE_CFG["auction"], "budget_mix": args.budget_mix}}
+    if args.auctions_per_day:
+        traffic = {**BASE_CFG["traffic"], "auctions_per_day": args.auctions_per_day}
+        base_cfg["traffic"] = traffic
+    fn = partial(run_seed, budgets=tuple(args.budgets), root=args.root, base_cfg=base_cfg)
     if args.workers == 1 or len(args.seeds) == 1:
         results = [fn(seed) for seed in args.seeds]
     else:
@@ -194,6 +204,9 @@ def main(argv=None):
             results = list(pool.map(fn, args.seeds))
 
     print_results(results, args.budgets)
+    if args.out:
+        saved = {"config": base_cfg, "results": results}
+        Path(args.out).write_text(json.dumps(saved, indent=1, default=float), encoding="utf-8")
 
 
 if __name__ == "__main__":

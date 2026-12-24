@@ -1,4 +1,5 @@
 import copy
+import json
 
 import numpy as np
 import pyarrow as pa
@@ -461,3 +462,25 @@ def test_main_runs_tiny_config_and_prints_decisions(tiny_run, tmp_path, capsys):
         assert "ship" in line or "hold" in line
         assert "right" in line or "wrong" in line
     assert "summary" in out
+
+
+def test_main_options_reach_the_simulator_and_the_json_file(tiny_run, tmp_path):
+    root, out = tmp_path / "runs", tmp_path / "numbers.json"
+    args = ["--seeds", "0", "--budgets", "1.0", "--root", str(root), "--workers", "1"]
+    model_experiment.main(
+        [*args, "--budget-mix", "1", "--auctions-per-day", "1500", "--out", str(out)]
+    )
+    saved = json.loads(out.read_text(encoding="utf-8"))
+    assert saved["config"]["auction"]["budget_mix"] == 1.0
+    assert saved["config"]["traffic"]["auctions_per_day"] == 1500
+
+    even_cfg = {
+        **tiny_run,
+        "auction": {**tiny_run["auction"], "budget_mix": 1.0},
+        "traffic": {**tiny_run["traffic"], "auctions_per_day": 1500},
+    }
+    again = model_experiment.run_seed(0, [1.0], tmp_path / "again", even_cfg)
+    default = model_experiment.run_seed(0, [1.0], tmp_path / "default")
+    truth = saved["results"][0]["budgets"]["1.0"]["truth"]
+    assert truth == pytest.approx(again["budgets"][1.0]["truth"])
+    assert truth != pytest.approx(default["budgets"][1.0]["truth"])
