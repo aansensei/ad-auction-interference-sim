@@ -160,7 +160,7 @@ def test_global_runs_work_with_the_ground_truth_code(sim_cfg, tmp_path):
 
 
 def test_bad_pacing_settings_are_rejected(sim_cfg):
-    sim_cfg["auction"]["pacing"] = "dual_mirror"
+    sim_cfg["auction"]["pacing"] = "typo"
     with pytest.raises(NotImplementedError):
         run_experiment(sim_cfg)
     sim_cfg["auction"]["pacing"] = "pid"  # but no budget_ratio

@@ -97,7 +97,7 @@ def test_bid_log_is_before_pacing_and_does_not_change_the_run(budget_cfg):
     np.testing.assert_array_equal(bids["bid"], no_pacing.columns()["bid"])
 
 
-@pytest.mark.parametrize("pacing", ["none", "pid"])
+@pytest.mark.parametrize("pacing", ["none", "pid", "dual_mirror"])
 @pytest.mark.parametrize("design", ["global_treatment", "naive_user", "cluster", "switchback"])
 def test_no_adv_spends_more_than_its_daily_budget(budget_cfg, design, pacing):
     budget_cfg["auction"]["pacing"] = pacing
