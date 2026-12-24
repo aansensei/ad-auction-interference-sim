@@ -127,19 +127,37 @@ export async function loadSource<K extends keyof SourceMap>(name: K): Promise<So
   } catch { return { status: 'invalid' }; }
 }
 
-let cachedResults: Results | undefined;
-let pendingResults: Promise<SourceState<Results>> | undefined;
-function getResults() {
-  if (cachedResults) return Promise.resolve({ status: 'ready', data: cachedResults } as const);
-  pendingResults ??= loadSource('results').then(value => { if (value.status === 'ready') cachedResults = value.data; pendingResults = undefined; return value; });
-  return pendingResults;
+const settled: { [K in keyof SourceMap]?: SourceState<SourceMap[K]> } = {};
+const pending: { [K in keyof SourceMap]?: Promise<SourceState<SourceMap[K]>> } = {};
+function getSource<K extends keyof SourceMap>(name: K): Promise<SourceState<SourceMap[K]>> {
+  const known: SourceState<SourceMap[K]> | undefined = settled[name];
+  if (known?.status === 'ready') return Promise.resolve(known);
+  const running: Promise<SourceState<SourceMap[K]>> | undefined = pending[name];
+  if (running) return running;
+  const request = loadSource(name).then(state => {
+    Object.assign(settled, { [name]: state });
+    delete pending[name];
+    return state;
+  });
+  Object.assign(pending, { [name]: request });
+  return request;
 }
+
+// route loader: the page opens at its full height, so Back and reload land in the right place
+// a slow network waits 1.5 s at most, then the page opens with its loading text
+export const preload = (...names: (keyof SourceMap)[]) => ({
+  loader: async () => {
+    await Promise.race([Promise.all(names.map(getSource)), new Promise(done => setTimeout(done, 1500))]);
+    return null;
+  },
+  shouldRevalidate: () => false,
+});
+
 export function useSource<K extends keyof SourceMap>(name: K) {
-  const [state, setState] = useState<SourceState<SourceMap[K]>>(() => name === 'results' && cachedResults ? { status: 'ready', data: cachedResults as SourceMap[K] } : { status: 'loading' });
+  const [state, setState] = useState<SourceState<SourceMap[K]>>(() => settled[name] ?? { status: 'loading' });
   useEffect(() => {
     let active = true;
-    const request = name === 'results' ? getResults() as Promise<SourceState<SourceMap[K]>> : loadSource(name);
-    request.then(result => { if (active) setState(result); });
+    getSource(name).then(result => { if (active) setState(result); });
     return () => { active = false; };
   }, [name]);
   return state;
