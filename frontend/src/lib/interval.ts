@@ -10,10 +10,13 @@ export function ratioEstimate(y: [number[], number[]], n: [number[], number[]]) 
   return { logLift, se, df: g - 1, lift: Math.expm1(logLift) };
 }
 
+// same line as SHIP_THRESHOLD in analytics/inference.py
+export const shipThreshold = .005;
+
 export function interval(logLift: number, se: number, t: number) {
   const low = Math.expm1(logLift - t * se);
   const high = Math.expm1(logLift + t * se);
-  return { low, high, launch: low > 0 };
+  return { low, high, launch: low > shipThreshold };
 }
 
 export const rangeChoices = [

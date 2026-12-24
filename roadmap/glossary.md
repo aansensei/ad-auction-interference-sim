@@ -77,7 +77,7 @@ Model không trả lời câu hỏi thay cho thiết kế thí nghiệm. Nó là
 | Advertiser Cluster | Chia theo nhóm advertiser ít cạnh tranh chéo nhau |
 | Switchback | Cả sàn đổi qua lại giữa hai arm theo khung giờ |
 | Budget-Split | Chia cả user lẫn ví làm đôi, hai nửa không đụng nhau |
-| `leak` | Tỉ lệ advertiser cạnh tranh sang segment khác. Càng cao thì Cluster càng sai |
+| `leak` | Tỉ lệ advertiser cạnh tranh sang segment khác. Càng cao thì Cluster càng sai. Mặc định 0,01, chạy thêm 0,03 và 0,1 |
 | Carryover | Khung trước ảnh hưởng khung sau, ví dụ ví đã bị tiêu |
 
 ## 5. Thống kê
@@ -98,7 +98,7 @@ Model không trả lời câu hỏi thay cho thiết kế thí nghiệm. Nó là
 | CUPED | Dùng dữ liệu trước thí nghiệm để giảm variance. Stretch |
 | SRM | Tỉ lệ chia nhóm lệch bất thường, dấu hiệu router có bug |
 | A/A test | Hai nhóm giống hệt nhau. Kết quả phải quanh 0 |
-| Launch decision error | Thí nghiệm bảo ship mà thật ra không nên, hoặc ngược lại |
+| Launch decision error | Thí nghiệm bảo ship mà thật ra không nên, hoặc ngược lại. Ship khi cận dưới của CI trên 0,5%, và nên ship khi lift thật trên 0,5% |
 
 ## 6. Kỹ thuật
 

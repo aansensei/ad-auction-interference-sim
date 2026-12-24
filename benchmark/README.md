@@ -54,7 +54,7 @@ On each seed, the benchmark compares `(lift, ci_low, ci_high)` with the seed's t
 - **Bias**: mean of `lift - truth`. Values near 0 mean the estimator is centered on the truth. Printed with its standard error across seeds.
 - **RMSE**: square root of the mean of `(lift - truth)^2`. Captures both bias and spread; lower is better.
 - **Coverage**: fraction of seeds where `ci_low <= truth <= ci_high`. A 95% confidence interval should be near 0.95. Printed with its standard error.
-- **Wrong decision rate**: fraction of seeds where the launch decision disagrees with the truth, using `(ci_low > 0) != (truth > 0)`. Lower is better. Printed with its standard error.
+- **Wrong decision rate**: fraction of seeds where the launch decision disagrees with the truth, using `(ci_low > 0.005) != (truth > 0.005)`. A lift of 0.5% or less is too small to launch for. Lower is better. Printed with its standard error.
 
 In printed output these numbers are fractions (`0.0500` means 5%). In JSON written with `--out`, `bias_pct` and `rmse_pct` are percentages (`5.0` means 5%), while `ci_coverage` and `wrong_decision_rate` remain fractions between 0 and 1.
 

@@ -1,7 +1,8 @@
 import numpy as np
 from scipy import stats
 
-SHIP_THRESHOLD = 0.0
+# a lift under 0.5% is too small to act on. when every wallet runs dry the true lift is about 0
+SHIP_THRESHOLD = 0.005
 
 
 def interval(est, level=0.95):

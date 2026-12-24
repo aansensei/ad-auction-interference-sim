@@ -59,3 +59,13 @@ def test_command_saves_both_files_and_prints_the_lift(tmp_path, capsys):
     control = metrics_path(tmp_path, "global_control", "unlimited", 3)
     treatment = metrics_path(tmp_path, "global_treatment", "unlimited", 3)
     assert f"revenue lift={true_lift(treatment, control):+.4f}" in capsys.readouterr().out
+
+
+def test_command_uses_the_leak_option(tmp_path):
+    tables = []
+    for leak in ("0", "1"):
+        root = tmp_path / leak
+        args = f"--auctions-per-day 2000 --pre-days 1 --days 1 --leak {leak}"
+        main(["--root", str(root), *args.split()])
+        tables.append(read_file(metrics_path(root, "global_control", "unlimited", 0)))
+    assert not tables[0].equals(tables[1])

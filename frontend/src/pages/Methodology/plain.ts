@@ -14,7 +14,7 @@ export const plain: Record<EquationKey, string> = {
   influence: 'How much one group pulls the answer up or down.',
   se: 'How much the answer would wobble if we ran the test again.',
   interval: 'The measured lift, with room for luck on both sides.',
-  decision: 'Launch only if even the low end is a gain.',
+  decision: 'Launch only if even the low end beats half a percent.',
   categorySe: 'The same wobble, measured across categories.',
   bias: 'On average, does the test guess too high or too low?',
   rmse: 'How far off is a typical guess?',

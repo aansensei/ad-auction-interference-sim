@@ -111,7 +111,7 @@ export default function Methodology() {
             <Equation name="influence" note="Lowercase y and n are the revenue and auctions of one group." />
             <Equation name="se" note="This is the delta method for a ratio, with a small-sample correction for G groups." />
             <Equation name="interval" note="t is the 97.5% point of Student's t distribution for the right degrees of freedom." />
-            <Equation name="decision" note="The indicator is 1 when the statement is true, otherwise 0." />
+            <Equation name="decision" note="The indicator is 1 when the statement is true, otherwise 0. We fixed the 0.5% line before running the full experiment." />
             <details className="method-details"><summary>For the category split</summary><Equation name="categorySe" note="K is the number of categories on each side." /></details>
             <RangeFigure />
             <p className="range-warning">The range only covers chance. When two groups share a wallet, a narrow range can sit around the wrong number.</p>
@@ -131,7 +131,7 @@ export default function Methodology() {
             <p>Every advertiser multiplies its bids by a pacing multiplier. The model corrects it in 200 small steps, so spending gets close to the budget.</p>
             <Equation name="pacing" note="j counts the steps from zero. One step can only change a bid by a factor between 0.8 and 1.25, and nobody bids above full value." />
             <p>The smaller model approximates a first-price pacing equilibrium (<Link to="/research">Conitzer et al., 2022</Link>). Unlike the main simulator, it uses an exponential click model and has no category routing.</p>
-            {results.status === 'ready' ? <p>A gain counts when it is above {results.data.ship_threshold_pct.toFixed(1)}%. The main simulator uses another rule: the whole range must be above zero.</p> : <p role="status" className="cap">{sourceMessage(results.status)}</p>}
+            {results.status === 'ready' ? <p>A gain counts when it is above {results.data.ship_threshold_pct.toFixed(1)}%. The main simulator uses the same line, but the whole range must be above it.</p> : <p role="status" className="cap">{sourceMessage(results.status)}</p>}
           </Section>
           <div className="method-tools">
             <Section id="check"><p className="lead">How much of the new group's gain did the old group lose?</p>

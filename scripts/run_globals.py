@@ -20,7 +20,7 @@ DEFAULT_CFG = {
         "num_advertisers": 200,
         "latent_dim": 16,
         "num_segments": 20,
-        "leak": 0.1,
+        "leak": 0.01,
         "lift_low": -0.10,
         "lift_high": 0.20,
     },
