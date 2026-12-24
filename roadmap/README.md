@@ -213,7 +213,7 @@ Xong thì mở pull request vào `main`, người kia review, merge, xóa branch
 | D9 | DS | `feat/d9-inference` | Cluster-robust SE, block bootstrap, CI coverage | Coverage A/A gần 95% |
 | D13 | DS | `feat/d13-ctr-models` | Model CTR: trung bình theo advertiser (control) và logistic matrix factorization (treatment). Market 2.000 user, 4 chiều | Treatment có log loss thấp hơn trên dữ liệu giữ lại, có biểu đồ calibration |
 | D14 | DS | `feat/d14-model-treatment` | Dùng model làm treatment, chạy lại đủ thiết kế | Bảng offline metric, lift thật, lift từng thiết kế đo, quyết định đúng hay sai |
-| C7 | CM | `feat/c7-runner` | Runner đa tiến trình, 50 seed | Full batch bằng một lệnh. Mỗi run lưu kèm commit, config, seed và thời gian chạy. Đo thời gian 1 run rồi ước tính cả batch trước khi chạy hết |
+| C7 | CM | `feat/c7-runner` | Runner đa tiến trình, 50 seed | Full batch bằng một lệnh. Mỗi run lưu kèm commit, config, seed và thời gian chạy. Đo thời gian 1 run rồi ước tính cả batch trước khi chạy hết. Chạy cả `budget_noise` 0 và 0,5 (lý do ở R-005) |
 | C9 | CM | `feat/c9-speed` | Numba nếu batch quá chậm | Đo trước và sau |
 | C12 | CM | `feat/c12-service-api` | FastAPI: `POST /runs`, `GET /runs/{id}`, `GET /runs/{id}/results` | Config sai bị từ chối với lỗi rõ ràng |
 | C13 | CM | `feat/c13-worker` | Job queue trong Postgres (`FOR UPDATE SKIP LOCKED`), worker, trạng thái, retry | Hai worker không nhận trùng job; worker chết giữa chừng thì job chạy lại |
