@@ -66,7 +66,7 @@ flowchart LR
     ana --> out["Report and web app"]
 ```
 
-Pacing and the report are not built yet. Full diagrams: [roadmap/system-architecture.md](roadmap/system-architecture.md).
+Pacing is not built yet, and the report has its method but no results. Full diagrams: [roadmap/system-architecture.md](roadmap/system-architecture.md).
 
 ## What works today
 
@@ -78,7 +78,8 @@ Pacing and the report are not built yet. Full diagrams: [roadmap/system-architec
 | [Benchmark](benchmark/README.md) that scores your own estimator against a known truth | Works on practice data |
 | Web app: a daily budget page, a launch decision game and a check for your own test | Runs locally. The game uses the toy check numbers, the other two use what you type |
 | Advertiser budgets and pacing | **Next** |
-| Main result table, technical report, numbers for the Plan and Research pages | Waits for budgets |
+| [Technical report](report/README.md): method and the command that fills in the results | Written, tested on practice data |
+| Main result table, numbers for the Plan and Research pages | Waits for budgets |
 | Experiment service (FastAPI, Postgres job queue, workers) | Planned |
 
 ## Run it
@@ -134,12 +135,12 @@ python -m pytest -q
 | `configs/` | Experiment scenarios (empty for now) |
 | `engine/` | Simulator, traffic, treatment router, metrics writer |
 | `algorithms/` | Market generator, auction, click models |
-| `analytics/` | Ground truth, estimators, inference, export for the Plan page |
+| `analytics/` | Ground truth, estimators, inference, export for the Plan page and the report |
 | `benchmark/` | Script and guide to score an estimator against known truth |
 | `service/` | Experiment service: API and worker (planned) |
 | `scripts/` | Feasibility check and utilities |
 | `tests/` | Unit and integration tests |
-| `report/` | Technical report (empty for now) |
+| `report/` | Technical report. Results wait for budgets |
 | `frontend/` | Static web app, to be deployed on Vercel |
 | `data/` | Simulation output (not tracked) |
 
