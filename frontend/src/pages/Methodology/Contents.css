@@ -3,7 +3,7 @@
   .method-rail { display: block; position: sticky; top: 30vh; }
 }
 .method-rail ol { list-style: none; margin: 0; padding: 0; }
-.method-rail a { display: flex; align-items: center; min-height: 34px; text-decoration: none; color: var(--soft); user-select: none; }
+.method-rail a { display: flex; align-items: center; min-height: 34px; text-decoration: none; color: var(--soft); }
 /* every section is a metal card seen from its edge, the current one turns to face you */
 .rail-card { position: relative; flex: none; width: 16px; height: 4px; margin-right: 12px; border-radius: 2px; overflow: clip; background: linear-gradient(100deg, #b9bbc0, #8e9096 40%, #cfd0d4 60%, #96989d); transition: width .4s cubic-bezier(.22,1,.36,1), height .4s cubic-bezier(.22,1,.36,1), border-radius .4s, box-shadow .3s; }
 .rail-read .rail-card { background: linear-gradient(100deg, #ff9a55, #f4741f 40%, #ff9d5c 60%, #df6209); }

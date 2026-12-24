@@ -289,3 +289,20 @@ test('every icon in the page head and manifest exists', async ({ page, request }
     expect(reply.headers()['content-type'], path).toMatch(/^image\//);
   }
 });
+
+test('dragging across a page never highlights pictures or controls', async ({ page }) => {
+  for (const path of routes) {
+    await ready(page, path);
+    const wrong = await page.evaluate(() => {
+      const art = 'header, nav, button, .button, summary, label, svg, img, canvas, figure, [role="img"], [aria-hidden="true"], .wallet-card';
+      const reading = 'main h1, main .lead, pre, input, .equation-plain';
+      const mode = (e: Element) => getComputedStyle(e).userSelect;
+      const name = (e: Element) => e.tagName + ' ' + (e.textContent ?? '').trim().slice(0, 30);
+      return [
+        ...[...document.querySelectorAll(art)].filter(e => mode(e) !== 'none').map(e => 'can be highlighted: ' + name(e)),
+        ...[...document.querySelectorAll(reading)].filter(e => !e.closest('main a, .play-page') && mode(e) === 'none').map(e => 'cannot be copied: ' + name(e)),
+      ];
+    });
+    expect(wrong, path).toEqual([]);
+  }
+});

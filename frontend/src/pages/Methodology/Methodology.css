@@ -121,7 +121,7 @@
 .method-body { margin-top:120px; }
 @media (min-width:1180px) { .method-body { display:grid; grid-template-columns:158px minmax(0,1fr); gap:28px; align-items:start; } }
 .method-section { padding-block:84px; min-width:0; scroll-margin-top:-36px; }
-.method-index { width:fit-content; padding-right:.08em; font-size:clamp(88px,11vw,148px); line-height:.86; font-weight:600; letter-spacing:-.06em; font-variant-numeric:tabular-nums; background:linear-gradient(118deg,#c6c8cc 0%,#8f9196 30%,#d5d6d9 48%,#85878c 74%,#b9bbbf 100%); background-clip:text; -webkit-background-clip:text; color:transparent; user-select:none; background-size:260% 100%; background-position:40% 0; }
+.method-index { width:fit-content; padding-right:.08em; font-size:clamp(88px,11vw,148px); line-height:.86; font-weight:600; letter-spacing:-.06em; font-variant-numeric:tabular-nums; background:linear-gradient(118deg,#c6c8cc 0%,#8f9196 30%,#d5d6d9 48%,#85878c 74%,#b9bbbf 100%); background-clip:text; -webkit-background-clip:text; color:transparent; background-size:260% 100%; background-position:40% 0; }
 @supports (animation-timeline:view()) { @media (prefers-reduced-motion:no-preference) { .method-index { animation:metal-sheen linear both; animation-timeline:view(); } } }
 @keyframes metal-sheen { from { background-position:100% 0; } to { background-position:0 0; } }
 .method-range .method-index { background-image:linear-gradient(118deg,#ff9a55 0%,#f4741f 30%,#ffb27d 50%,#df6209 78%,#f06c1a 100%); }
