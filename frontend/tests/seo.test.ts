@@ -8,7 +8,8 @@ const all = Object.entries(pages) as [Path, (typeof pages)[Path]][];
 describe('page tags', () => {
   it('cover every route in the app', () => {
     const app = readFileSync('src/App.tsx', 'utf8');
-    const routes = [...app.matchAll(/path: '([^'*]+)'/g)].map(m => '/' + m[1]);
+    // a redirect is not a page, so it needs no tags
+    const routes = [...app.matchAll(/path: '([^'*]+)'(?!, loader: \(\) => redirect)/g)].map(m => '/' + m[1]);
     expect(Object.keys(pages).sort()).toEqual(['/', ...routes].sort());
   });
 
