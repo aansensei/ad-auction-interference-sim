@@ -1,18 +1,14 @@
 import { test, expect, type Page } from '@playwright/test';
-import AxeBuilder from '@axe-core/playwright';
+import { noAxe } from './axe';
 import plan from '../fixtures/plan.json' with { type: 'json' };
 import benchmark from '../fixtures/benchmark.json' with { type: 'json' };
 
-const routes = ['/', '/today', '/play', '/check', '/plan', '/research', '/about', '/authors', '/not-found'];
+const routes = ['/', '/today', '/play', '/check', '/plan', '/research', '/methodology', '/about', '/authors', '/not-found'];
 
 async function ready(page: Page, path: string) {
   await page.goto(path);
   await expect(page.locator('main h1')).toBeVisible();
   if (path === '/play') await expect(page.getByRole('button', { name: 'Ship it', exact: true })).toBeVisible();
-}
-async function noAxe(page: Page) {
-  const { violations } = await new AxeBuilder({ page }).analyze();
-  expect(violations.map(v => ({ id: v.id, nodes: v.nodes.map(n => n.target) }))).toEqual([]);
 }
 async function scrollCut(page: Page, progress: number) {
   await page.getByTestId('cut-story').evaluate((e, p) => window.scrollTo(0, e.getBoundingClientRect().top + window.scrollY + (e.clientHeight - innerHeight) * p), progress);
@@ -34,7 +30,7 @@ test('disclaimer opens and closes from the footer with mouse and keyboard', asyn
     await page.waitForTimeout(1300);
     // the page scrolls, the footer itself must not
     expect(await page.locator('.footer').evaluate(e => e.scrollTop)).toBe(0);
-    expect((await button.boundingBox())!.y).toBeLessThan(160);
+    await expect.poll(async () => (await button.boundingBox())!.y).toBeLessThan(160);
     await noAxe(page);
     await button.press('Enter');
     await expect(advice).toHaveCount(0);

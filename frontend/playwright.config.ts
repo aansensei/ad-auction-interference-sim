@@ -1,5 +1,8 @@
 import { defineConfig } from '@playwright/test';
 
+const port = Number(process.env.PLAYWRIGHT_PORT ?? 4176);
+const baseURL = 'http://127.0.0.1:' + port;
+
 export default defineConfig({
   testDir: './tests/browser',
   timeout: 45000,
@@ -8,12 +11,12 @@ export default defineConfig({
   reporter: 'list',
   use: {
     channel: 'chrome',
-    baseURL: 'http://127.0.0.1:4176',
+    baseURL,
     viewport: { width: 1280, height: 800 },
     trace: 'retain-on-failure',
     launchOptions: { args: ['--disable-logging', '--no-proxy-server'] },
   },
-  webServer: { command: 'node node_modules/vite/bin/vite.js preview --host 127.0.0.1 --port 4176 --strictPort', url: 'http://127.0.0.1:4176', reuseExistingServer: !process.env.CI, timeout: 20000 },
+  webServer: { command: 'node node_modules/vite/bin/vite.js preview --host 127.0.0.1 --port ' + port + ' --strictPort', url: baseURL, reuseExistingServer: !process.env.CI, timeout: 20000 },
 });
 
 

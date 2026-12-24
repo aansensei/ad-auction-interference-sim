@@ -1,0 +1,12 @@
+.receipt-door { margin-block:64px; display:grid; grid-template-columns:1fr minmax(0, 1fr); align-items:center; gap:36px; padding:clamp(24px,5vw,56px); border-radius:32px; background:var(--black); color:white; overflow:clip; text-decoration:none; transition:transform .18s; }
+.door-copy { display:grid; justify-items:start; gap:18px; align-content:center; }
+.door-copy p { color:#c8c8ca; max-width:31ch; }
+.door-copy .button { margin-top:10px; }
+@media (hover:hover) and (pointer:fine) { .receipt-door:hover .door-wallet { transform:translateY(-4px); } .receipt-door:hover .printed .paper-motion { transform:translateY(4px); } }
+.receipt-door:active { transform:scale(.99); }
+@media (max-width:700px) { .receipt-door { grid-template-columns:1fr; gap:26px; margin-block:36px; } }
+@media (prefers-reduced-motion:reduce) { .receipt-door:hover .door-wallet,.receipt-door:hover .paper-motion,.receipt-door:active { transform:none; } }
+@media (prefers-reduced-motion:no-preference) { .receipt-door { view-transition-name:receipt-panel; } .receipt-door h2 { view-transition-name:receipt-title; } }
+::view-transition-group(receipt-panel), ::view-transition-group(receipt-title) { animation-duration:.6s; animation-timing-function:cubic-bezier(.22,1,.36,1); }
+::view-transition-old(receipt-title) { animation:none; opacity:0; }
+::view-transition-new(receipt-title) { animation:none; opacity:1; }

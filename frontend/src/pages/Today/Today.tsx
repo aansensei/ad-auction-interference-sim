@@ -429,6 +429,7 @@ function TodayPage() {
           </>
         )}
 
+        {result && <Link className="cap calculation-link" to="/methodology#today">How this is calculated</Link>}
         <div className="today-actions">
           <PressButton className={isExample ? 'light' : ''} onClick={copyForTeam} disabled={!result}>Copy for the team</PressButton>
           <PressButton className="light" onClick={() => setPasteOpen(true)}>Paste from Sheets</PressButton>

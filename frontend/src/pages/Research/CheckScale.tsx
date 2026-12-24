@@ -1,4 +1,5 @@
 import { useSeen } from '../../motion/useSeen';
+import './CheckScale.css';
 
 const zones = [
   { from: 0, to: 10, name: 'No sign in these numbers', range: 'Below 10%' },

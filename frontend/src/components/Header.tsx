@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import { Link, NavLink } from 'react-router';
+import { Link, NavLink, useLocation } from 'react-router';
 import './Header.css';
 
 const routes = [['/', 'Overview'], ['/today', 'Today'], ['/play', 'Play'], ['/check', 'Check'], ['/plan', 'Plan'], ['/research', 'Research'], ['/about', 'About']];
@@ -15,13 +15,15 @@ export function Brand() {
 }
 
 export default function Header({ dark }: { dark: boolean }) {
+  const { pathname } = useLocation();
+  const nav = (path: string, name: string, onClick?: () => void) => pathname === '/methodology' && path === '/research' ? <Link key={path} to={path} aria-current="page" onClick={onClick} viewTransition>{name}</Link> : <NavLink key={path} to={path} onClick={onClick} viewTransition>{name}</NavLink>;
   const menu = useRef<HTMLDialogElement>(null);
   const close = () => menu.current?.close();
   return <header className={'navigation' + (dark ? ' navigation-dark' : '')}>
     <div className="navigation-inner">
       <Brand />
       <nav className="navigation-links" aria-label="Main">
-        {routes.map(([path, name]) => <NavLink key={path} to={path} viewTransition>{name}</NavLink>)}
+        {routes.map(([path, name]) => nav(path, name))}
       </nav>
       <button type="button" className="menu-button" aria-label="Open menu" aria-haspopup="dialog" onClick={() => menu.current?.showModal()}>
         <svg viewBox="0 0 20 20" width="20" height="20" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true"><path d="M2 7h16M2 13h16" /></svg>
@@ -33,7 +35,7 @@ export default function Header({ dark }: { dark: boolean }) {
         <svg viewBox="0 0 20 20" width="20" height="20" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true"><path d="M4 4l12 12M16 4 4 16" /></svg>
       </button>
       <nav aria-label="Menu">
-        {[...routes, ['/authors', 'Authors']].map(([path, name]) => <NavLink key={path} to={path} onClick={close} viewTransition>{name}</NavLink>)}
+        {[...routes, ['/authors', 'Authors']].map(([path, name]) => nav(path, name, close))}
       </nav>
     </dialog>
   </header>;

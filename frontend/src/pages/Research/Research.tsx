@@ -5,6 +5,7 @@ import CheckScale from './CheckScale';
 import TwoWorlds from './TwoWorlds';
 import { designs, useSource, sourceMessage } from '../../data/source';
 import { designNames, percent } from '../../lib/format';
+import ReceiptDoor from './ReceiptDoor';
 import './Research.css';
 
 // APA 7, sorted by first author
@@ -61,6 +62,8 @@ export default function Research() {
 
       <h2 className="d3 research-title">The four designs</h2>
       <div className="method-grid">{designs.map(d => <article key={d}><DesignFigure design={d} /><div><h3>{designNames[d]}</h3><p>{methods[d]}</p></div></article>)}</div>
+
+      <ReceiptDoor />
 
       <div className="research-row">
         <div><h2 className="d3">How Check works</h2><p>How much of the new group's gain did the old group lose?</p></div>

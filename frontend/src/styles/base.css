@@ -81,3 +81,4 @@ button, .button, .wallet-card { user-select: none; -webkit-user-select: none; -w
 @media (pointer: coarse) {
   button:active, .footer nav a:active, .menu nav a:active { opacity: .78; }
 }
+.calculation-link { display:inline-flex; align-items:center; min-height:44px; color:var(--soft); text-underline-offset:3px; }
