@@ -75,9 +75,13 @@ Hiện tượng chung ví làm A/B test bị lệch **không phải phát hiện
 | [Basse et al. (2016)](https://arxiv.org/abs/1605.09171) | Chỉ ra ngân sách làm A/B test đấu giá bị lệch, và gợi ý tách túi tiền riêng cho mỗi nhóm, trước bài Budget-Split | Mình so nhiều kiểu test và chấm bằng quyết định ship |
 | [Johari et al. (2024)](https://arxiv.org/abs/2410.06580) | Hỏi đúng câu "lệch thì quyết định có sai không", cho hàng tái sử dụng được như phòng cho thuê | Ví tiền có thể cạn, nên hai bản khác nhau vẫn thu bằng nhau |
 | [Johari et al. (2023)](https://arxiv.org/abs/2310.17165) | Vẽ vùng mà A/B test giá báo ngược dấu | Mình vẽ cho đấu giá quảng cáo có ví |
-| [Bright et al. (2025)](https://arxiv.org/abs/2205.02274) | Lấy dữ liệu A/B test đã chạy, giải lại hai thế giới rồi trừ nhau (Two-LP), cho bài toán ghép cặp | Replay (D19) đem ý này sang đấu giá có ví |
+| [Bright et al. (2025)](https://arxiv.org/abs/2205.02274) | Lấy dữ liệu A/B test đã chạy, giải lại hai thế giới rồi trừ nhau (Two-LP), cho bài toán ghép cặp | Replay (D19) đem ý này sang đấu giá có ví. Họ cũng đã nói hai chỗ lệch ngược dấu có thể bù nhau |
 | [Liao & Kroer (2023)](https://arxiv.org/abs/2301.02276) | Thống kê cho A/B test đã chia ví, trong mô hình pacing equilibrium | Mình xét cả test chưa chia ví |
 | [Shekhar & Howard (2026)](https://arxiv.org/abs/2605.25290) | So nhiều kiểu test, gồm cả 4 kiểu của mình, bằng điểm rủi ro | Mình chạy đấu giá có ví và chấm bằng tỉ lệ quyết định sai |
+| [Badanidiyuru (2026)](https://arxiv.org/abs/2605.31036) | Chỉ ra bằng lý thuyết và ví dụ số: có ngân sách thì model đoán tốt hơn vẫn có thể làm giảm doanh thu. Để ngỏ câu "chuyện này thường xảy ra cỡ nào trong mô phỏng" | D14, D17: đo nó xảy ra lúc nào, và kiểu A/B test nào phát hiện được |
+| [Menon et al. (2011)](https://doi.org/10.1145/2020408.2020436) | Dùng matrix factorization với hàm logistic để đoán click quảng cáo, bảng trang web x quảng cáo | Mình chọn và viết model D13 trước khi biết bài này, sau đó mới thấy công thức gần giống. Ghi ở đây để không nói model là điểm mới |
+| [Blake & Coey (2014)](https://doi.org/10.1145/2600057.2602837) | Test trên sàn đấu giá có hai chỗ lệch ngược chiều nhau, qua giá và qua số lượng | Mình gặp hai nhóm advertiser lệch ngược chiều vì chung ví (R-007) |
+| [Middleton et al. (2016)](https://doi.org/10.1093/pan/mpw015) | Gọi tên *bias unmasking*: bỏ một chỗ lệch thì chỗ lệch ngược chiều lộ ra, kết quả tệ hơn. Dùng cho dữ liệu quan sát | Nguyên lý này không mới. D18 đo nó khi chỉ chia ví một phần |
 | [Restelli & Garcia Alvarado (2026)](https://engineering.zalando.com/posts/2026/09/scaling-reliable-experimentation-in-two-sided-adtech-marketplace.html), Zalando | Dùng Budget-Split thật, chia ví của mọi campaign tham gia | D18 hỏi: chỉ chia ví của một số advertiser thì sao |
 
 Tên bài đầy đủ theo APA 7: [reference/README.md](../reference/README.md).
