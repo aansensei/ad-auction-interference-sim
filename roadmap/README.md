@@ -261,7 +261,7 @@ Xong thì mở pull request vào `main`, người kia review, merge, xóa branch
 | ID | Ai | Branch | Task | Xong khi |
 | :--- | :--- | :--- | :--- | :--- |
 | D17 | DS | `feat/d17-decision-map` | Bản đồ quyết định sai: mức ngân sách x kiểu thay đổi (đều, lẫn lộn, advertiser nhỏ tăng và lớn giảm). Tách khen nhầm với chê nhầm | Có hình kèm sai số cho report và trang Plan. Bản thử sớm với model CTR: R-006 |
-| D18 | DS | `feat/d18-partial-split` | Chỉ chia ví của advertiser hay hết tiền, chọn bằng dữ liệu pre-period. So với Naive, Budget-Split đủ, và chia ngẫu nhiên cùng số ví | Biết cần chia bao nhiêu ví, và khi nào chia thiếu tệ hơn không chia. Đã gặp trường hợp tệ hơn khi thử sớm (R-007) |
+| D18 | DS | `feat/d18-partial-split` | Chỉ chia ví của advertiser hay hết tiền, chọn bằng dữ liệu pre-period. So với Naive, Budget-Split đủ, và chia ngẫu nhiên cùng số ví | Biết cần chia bao nhiêu ví, và khi nào chia thiếu tệ hơn không chia. Code đã xong, số thử sớm 10 seed ở R-009 |
 | D19 | DS | `feat/d19-replay` | Sửa kết quả test Naive bằng log giá thầu | So với Naive, với cách giữ nguyên hệ số pacing, và với Budget-Split. Có trường hợp hỏng |
 
 D18 cần simulator cho phép chọn advertiser nào có hai ví. D19 cần chế độ ghi log giá thầu trước pacing, gồm cả advertiser thua và advertiser bị loại vì hết tiền, chỉ bật cho vài run. Hai việc này thuộc phần CM, **hỏi CM trước khi chốt**.

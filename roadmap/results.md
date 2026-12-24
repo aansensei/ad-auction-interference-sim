@@ -191,7 +191,7 @@ Quan sát:
 - Nguyên lý chung đã có người chỉ ra (*bias unmasking*, Middleton et al., 2016). Chưa tìm thấy ai chỉ ra cho việc chia ví một phần trong đấu giá quảng cáo.
 - Không phải lúc nào cũng vậy. Hệ số 2,0 ở seed 0: thật +8,0%, không chia +8,9%, chia 25 ví lớn +8,4%. Trên sàn lift tự đặt, chia thêm ví thì lệch ít dần.
 
-- **Loại:** thử sớm, chạy bằng script riêng, chưa có lệnh trong repo. D18 sẽ làm lại đàng hoàng.
+- **Loại:** thử sớm, chạy bằng script riêng. R-009 làm lại với 10 seed và có lệnh.
 - **Chạy ngày, phiên bản:** 24/12/2026, nhánh `feat/d17-early-map`.
 - **Cỡ và seed:** như R-006, seed 0 đến 2. Phần tách lift chỉ có seed 0.
 - **Dùng ở:** chưa dùng ở đâu ngoài repo.
@@ -213,9 +213,43 @@ Lấy mức tiêu mỗi ngày của từng advertiser trong một nhóm, chia ch
 
 - Phần tràn của nhóm mới luôn cao hơn hẳn mức cùng model. Nó cho biết có tiền bị chuyển, không cho biết lift đúng là bao nhiêu.
 - Tìm chưa thấy ai công bố đúng cách này, nhưng mới tìm có giới hạn.
-- **Loại:** thử sớm, script riêng, chưa có lệnh trong repo. D18 sẽ chạy lại với 10 seed.
+- **Loại:** thử sớm, script riêng. R-009 làm lại với 10 seed ở `budget_mix` 0,5 và có lệnh.
 - **Chạy ngày, phiên bản:** 24/12/2026, nhánh `feat/d17-early-map`. Cỡ như R-006.
 - **Giới hạn:** 2 seed. Trường hợp thứ 9 (`budget_mix` 0, hệ số 2,0) chưa chạy xong.
+- **Dùng ở:** chưa dùng ở đâu ngoài repo.
+
+### R-009: chia ví một phần và ví tràn, 10 seed
+
+`budget_mix` 0,5. Sai số là trung bình của |đo được trừ lift thật|, tính bằng điểm phần trăm. "Tệ hơn" là số sàn có sai số lớn hơn khi không chia ai.
+
+| Ai có hai ví | 0,4: sai số | Tệ hơn | 1,0: sai số | Tệ hơn | 2,0: sai số | Tệ hơn |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| Không ai | 15,5 | | 3,5 | | 3,5 | |
+| 10 ví lớn nhất | 18,7 | 10/10 | 13,0 | 10/10 | 3,9 | 9/10 |
+| 25 ví lớn nhất | 16,5 | 8/10 | 12,8 | 10/10 | 2,9 | 0/10 |
+| 50 ví lớn nhất | 15,0 | 2/10 | 9,4 | 10/10 | 1,4 | 1/10 |
+| 100 ví lớn nhất | 14,0 | 1/10 | 4,3 | 6/10 | 1,1 | 1/10 |
+| 25 ví ngẫu nhiên | 15,6 | 3/10 | 4,7 | 8/10 | 3,4 | 2/10 |
+| 100 ví ngẫu nhiên | 14,8 | 3/10 | 4,9 | 7/10 | 2,4 | 0/10 |
+| Hay hết tiền trước test | 2,4 | 0/10 | 4,4 | 6/10 | 3,9 | 9/10 |
+| Tất cả | 0,2 | 0/10 | 0,5 | 1/10 | 1,1 | 2/10 |
+
+Lift thật trung bình là +2,6%, +12,7% và +8,5%.
+
+Quan sát:
+
+- Ở hệ số 1,0, chia 10, 25 hay 50 ví lớn nhất đều tệ hơn không chia ai ở cả 10 sàn. Tách lift theo 25 ví lớn và phần còn lại: thật là -0,3 và +12,9, không chia ai là -18,5 và +34,0, chia 25 ví lớn là -0,4 và +25,9.
+- Ở hệ số 2,0, chia 50 ví lớn nhất (62% số tiền) đã gần bằng chia hết. Ở hệ số 0,4 và 1,0 chưa có cách chọn nào gần bằng chia hết. Nhóm hay hết tiền ở hệ số 0,4 lệch 2,4 điểm, nhưng đó đã là khoảng 177 trên 200 ví.
+- Chuyện này làm sai độ lớn, chưa làm sai quyết định. Lift thật ở cả 30 sàn đều trên 0,5%, nên đo quá cao vẫn ra đúng "nên ship". Không chia ai sai 1/30, chia hết sai 5/30, đều là bỏ lỡ bản tốt.
+- Ví tràn khi không chia ai: nhóm mới trung bình 23,2%, 19,9%, 12,3% ở ba mức ví. Hai nhóm cùng model: 3,0%, 2,9%, 0,4%. Cả 30 sàn đều vượt mức cùng model cao nhất.
+- Độ lớn của ví tràn không nói được sai số. Hệ số 0,4 và 1,0 tràn gần bằng nhau (23,2% và 19,9%), sai số lại là 15,5 và 3,5 điểm.
+
+- **Loại:** thử sớm. Chưa phải số của báo cáo.
+- **Lệnh:** `python -m scripts.partial_split --seeds 0 1 2 3 4 5 6 7 8 9 --budgets 0.4 1.0 2.0 --root data/partial --out data/partial/numbers.json --workers 4`
+- **Chạy ngày, phiên bản:** 24/12/2026, nhánh `feat/d18-partial-split`.
+- **Cỡ và seed:** 25.000 auction mỗi ngày, 14 ngày test, seed 0 đến 9.
+- **Kiểm lại:** tính lại 270 lượt test từ file parquet bằng truy vấn riêng, và chạy lại 3 ô bằng code riêng, đều khớp.
+- **Giới hạn:** một kiểu sàn, một model. Model cũ cho mọi user cùng điểm với một quảng cáo, nên tiền dồn vào ít advertiser. Mức cùng model chỉ đo 10 lần mỗi mức ví, chưa đủ để nói tỉ lệ báo động nhầm.
 - **Dùng ở:** chưa dùng ở đâu ngoài repo.
 
 ## Đang chờ số
