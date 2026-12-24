@@ -103,7 +103,7 @@ def test_cluster_treats_the_adv_and_records_the_arm_of_the_winner():
 
 def test_bids_use_pred_ctr_and_clicks_use_true_ctr(monkeypatch):
     # adv 0 looks best but is never clicked, adv 1 is always clicked but never wins
-    def fake_ctrs(market, user_ids, adv_ids, arm):
+    def fake_ctrs(market, user_ids, adv_ids, arm, models=None):
         return np.where(adv_ids == 0, 0.5, 0.1), np.where(adv_ids == 0, 0.0, 1.0)
 
     monkeypatch.setattr(simulator, "get_ctrs", fake_ctrs)

@@ -34,11 +34,25 @@ def eligible_advs(market, user_ids, leak, rng):
     return same_segment | (rng.random(same_segment.shape) < leak)
 
 
-def get_ctrs(market, user_ids, adv_ids, arm):
+def get_ctrs(market, user_ids, adv_ids, arm, models=None):
     # pred_ctr sets the bids, true_ctr draws the clicks
-    # they are equal for now: the lift is a real change in CTR
-    true_ctr = predict_ctr(market, user_ids, adv_ids, arm)
-    pred_ctr = true_ctr
+    if models is None:
+        # made up lift: a real change in CTR, so the 2 are equal
+        true_ctr = predict_ctr(market, user_ids, adv_ids, arm)
+        return true_ctr, true_ctr
+
+    control, treatment = models
+    # users click as before, only the guess changes
+    true_ctr = predict_ctr(market, user_ids, adv_ids, 0)
+    user_ids = np.asarray(user_ids)
+    adv_ids = np.asarray(adv_ids)
+    is_treated = np.broadcast_to(np.asarray(arm) == 1, user_ids.shape)
+    pred_ctr = np.empty(user_ids.shape, dtype=np.float64)
+    # skip treatment entirely when arm is all 0, e.g. pre-period and calibration
+    if (~is_treated).any():
+        pred_ctr[~is_treated] = control.predict(user_ids[~is_treated], adv_ids[~is_treated])
+    if is_treated.any():
+        pred_ctr[is_treated] = treatment.predict(user_ids[is_treated], adv_ids[is_treated])
     return pred_ctr, true_ctr
 
 
@@ -98,7 +112,7 @@ def make_wallets(cfg, assignment, budgets):
     return np.stack([advs, np.where(split, n_advs + advs, advs)]), np.concatenate([first, second])
 
 
-def simulate(cfg, market, arrivals, assignment, budgets, rng, writer, bid_writer=None):
+def simulate(cfg, market, arrivals, assignment, budgets, rng, writer, bid_writer=None, models=None):
     """Run every auction in time order and pass one row per auction to writer.add().
 
     budgets: money per adv per day, refilled every midnight. None means unlimited.
@@ -149,7 +163,7 @@ def simulate(cfg, market, arrivals, assignment, budgets, rng, writer, bid_writer
 
             # pre-period (day < 0) is never treated, even though the router labels an arm
             treated = np.where(days[auction_idx] >= 0, pair_arm, 0)
-            pred_ctr, true_ctr = get_ctrs(market, users[auction_idx], adv_idx, treated)
+            pred_ctr, true_ctr = get_ctrs(market, users[auction_idx], adv_idx, treated, models)
             full_bids = (market.value[adv_idx] * pred_ctr).astype(np.float64)
             if bid_writer is not None:
                 bid_writer.add(
@@ -169,9 +183,10 @@ def simulate(cfg, market, arrivals, assignment, budgets, rng, writer, bid_writer
             win_pair = run_slot(auction_idx, wallet_idx, bids, n, remaining, reserve)
             won = win_pair >= 0
             winner = np.where(won, adv_idx[win_pair], -1) if len(adv_idx) else win_pair
-            revenue, win_ctr = np.zeros(n), np.zeros(n)
+            revenue, win_ctr, win_pred = np.zeros(n), np.zeros(n), np.zeros(n)
             revenue[won] = bids[win_pair[won]]
             win_ctr[won] = true_ctr[win_pair[won]]
+            win_pred[won] = pred_ctr[win_pair[won]]
 
             if assignment.auction_arm is None:
                 arm[won] = assignment.adv_arm[winner[won]]
@@ -186,6 +201,8 @@ def simulate(cfg, market, arrivals, assignment, budgets, rng, writer, bid_writer
                     "revenue": revenue,
                     "clicks": click_rng.random(n) < win_ctr,
                     "adv_id": winner,  # not in metrics.parquet, needed for spend per adv
+                    "true_ctr": win_ctr,
+                    "pred_ctr": win_pred,
                 }
             )
 
@@ -193,7 +210,7 @@ def simulate(cfg, market, arrivals, assignment, budgets, rng, writer, bid_writer
             mu = pacer.update(daily - remaining, ELAPSED[slot_of_day])
 
 
-def calibrate_budgets(cfg, market, arrivals, rng):
+def calibrate_budgets(cfg, market, arrivals, rng, models=None):
     """Daily budget per adv: budget_ratio x what the adv spends per day without any budget."""
     day, ts, user_id = arrivals
     # only days before the experiment, like a real platform. no pre-period: use every day
@@ -202,7 +219,7 @@ def calibrate_budgets(cfg, market, arrivals, rng):
     control = Assignment(np.zeros(past.sum(), dtype=np.int8))
 
     writer = MemoryWriter()
-    simulate(cfg, market, past_arrivals, control, None, rng, writer)
+    simulate(cfg, market, past_arrivals, control, None, rng, writer, models=models)
     out = writer.columns()
     won = out["adv_id"] >= 0
     spend = np.bincount(
@@ -212,7 +229,7 @@ def calibrate_budgets(cfg, market, arrivals, rng):
     return cfg["auction"]["budget_ratio"] * spend / n_days
 
 
-def run_experiment(cfg, bid_writer=None):
+def run_experiment(cfg, bid_writer=None, fit_models=None):
     """Run one config and return the results in memory: a dict of arrays, one row per auction.
 
     No auction.budget_ratio in the config means unlimited budgets.
@@ -232,10 +249,13 @@ def run_experiment(cfg, bid_writer=None):
     )
 
     market = generate_market(cfg, market_rng)
+    models = fit_models(cfg, market) if fit_models is not None else None
     arrivals = generate_arrivals(cfg, traffic_rng)
     assignment = assign(cfg, arrivals, market, router_rng)
-    budgets = calibrate_budgets(cfg, market, arrivals, budget_rng) if limited else None
+    budgets = (
+        calibrate_budgets(cfg, market, arrivals, budget_rng, models=models) if limited else None
+    )
 
     writer = MemoryWriter()
-    simulate(cfg, market, arrivals, assignment, budgets, auction_rng, writer, bid_writer)
+    simulate(cfg, market, arrivals, assignment, budgets, auction_rng, writer, bid_writer, models)
     return writer.columns()
