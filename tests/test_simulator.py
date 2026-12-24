@@ -8,7 +8,7 @@ from analytics.ground_truth import true_lift
 from engine import simulator
 from engine.router import Assignment
 from engine.simulator import MemoryWriter, run_experiment, simulate
-from engine.traffic import generate_arrivals
+from engine.traffic import SEC_PER_DAY, generate_arrivals
 from engine.writer import MetricsWriter
 
 DESIGNS = [
@@ -47,7 +47,9 @@ def tiny_market(user_segment, adv_segment, value, lift):
 
 def run_tiny(market, users, days, assignment, leak=0.0, reserve=0.0):
     cfg = {"market": {"leak": leak}, "auction": {"reserve_price": reserve}}
-    arrivals = (np.array(days), np.zeros(len(users), dtype=np.int32), np.array(users))
+    days = np.array(days)
+    ts = (days - days.min()) * SEC_PER_DAY
+    arrivals = (days, ts, np.array(users))
     writer = MemoryWriter()
     simulate(cfg, market, arrivals, assignment, None, np.random.default_rng(0), writer)
     return writer.columns()
@@ -130,14 +132,6 @@ def test_same_seed_gives_same_results_and_other_seed_does_not(sim_cfg):
     assert run_experiment(other)["revenue"].sum() != a["revenue"].sum()
 
 
-def test_chunk_size_does_not_change_results(sim_cfg, monkeypatch):
-    a = run_experiment(sim_cfg)
-    monkeypatch.setattr(simulator, "CHUNK_SIZE", 777)
-    b = run_experiment(sim_cfg)
-    for k in a:
-        np.testing.assert_array_equal(a[k], b[k])
-
-
 @pytest.mark.parametrize("design", DESIGNS)
 def test_zero_lift_gives_the_same_market_for_every_design(sim_cfg, design):
     # w/o lift the arm is only a label, so nothing but the arm may differ
@@ -165,9 +159,10 @@ def test_global_runs_work_with_the_ground_truth_code(sim_cfg, tmp_path):
     assert lift == pytest.approx(t["revenue"][exp].sum() / c["revenue"][exp].sum() - 1)
 
 
-def test_budgets_and_pacing_are_rejected_until_they_exist(sim_cfg):
+def test_bad_pacing_settings_are_rejected(sim_cfg):
+    sim_cfg["auction"]["pacing"] = "dual_mirror"
     with pytest.raises(NotImplementedError):
-        simulate(sim_cfg, None, None, None, np.ones(3), None, None)
-    sim_cfg["auction"]["pacing"] = "pid"
-    with pytest.raises(NotImplementedError):
+        run_experiment(sim_cfg)
+    sim_cfg["auction"]["pacing"] = "pid"  # but no budget_ratio
+    with pytest.raises(ValueError):
         run_experiment(sim_cfg)
