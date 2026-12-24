@@ -54,8 +54,8 @@ def test_globals_share_arrivals_and_have_no_lift_without_treatment(replay_cfg, t
 
 
 def test_command_saves_both_files_and_prints_the_lift(tmp_path, capsys):
-    args = f"--root {tmp_path} --seed 3 --auctions-per-day 2000 --pre-days 1 --days 1"
-    main(args.split())
+    args = "--seed 3 --auctions-per-day 2000 --pre-days 1 --days 1"
+    main(["--root", str(tmp_path), *args.split()])
     control = metrics_path(tmp_path, "global_control", "unlimited", 3)
     treatment = metrics_path(tmp_path, "global_treatment", "unlimited", 3)
     assert f"revenue lift={true_lift(treatment, control):+.4f}" in capsys.readouterr().out
