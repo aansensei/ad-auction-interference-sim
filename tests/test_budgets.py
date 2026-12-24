@@ -90,6 +90,12 @@ def test_bid_log_is_before_pacing_and_does_not_change_the_run(budget_cfg):
     assert np.all(a["revenue"] <= best)
     assert a["revenue"].sum() < 0.9 * best.sum()
 
+    # same bids w/ and w/o pacing: mu must not leak into the log
+    budget_cfg["auction"]["pacing"] = "none"
+    no_pacing = MemoryWriter()
+    run_experiment(budget_cfg, no_pacing)
+    np.testing.assert_array_equal(bids["bid"], no_pacing.columns()["bid"])
+
 
 @pytest.mark.parametrize("pacing", ["none", "pid"])
 @pytest.mark.parametrize("design", ["global_treatment", "naive_user", "cluster", "switchback"])
