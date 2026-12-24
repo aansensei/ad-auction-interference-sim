@@ -3,7 +3,7 @@ header, nav, button, .button, summary, label, legend, .skip-link,
 svg, img, canvas, figure, [role="img"], [aria-hidden="true"],
 .wallet-card, .math-receipt, .receipt-door, .home-door, .why-doors, .play-page, .picker,
 .money, .finding-chart, .finding-legend, .axis-legend, .scale, .today-badge, .today-row,
-.equation-top, .equation-box, .taste-figure, .method-index {
+.equation-top, .equation-box, .taste-figure, .method-index, .call-map, .balance-chart {
   -webkit-user-select: none;
   user-select: none;
 }

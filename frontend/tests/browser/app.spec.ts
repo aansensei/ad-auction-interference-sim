@@ -124,7 +124,7 @@ test('check updates, formats pasted currency and rejects invalid inputs', async 
 test('plan missing, fixture data and shared query', async ({ page }) => {
   await page.route('**/data/plan.json', route => route.fulfill({ status: 404 }));
   await ready(page, '/plan');
-  await expect(page.getByText(/We are still checking the simulator/)).toBeVisible();
+  await expect(page.getByText(/The picker uses a small model/)).toBeVisible();
   await expect(page.locator('.design-panel')).toHaveCount(4);
   await expect(page.getByRole('combobox')).toHaveCount(0);
   await page.unroute('**/data/plan.json');

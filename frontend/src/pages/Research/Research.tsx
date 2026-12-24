@@ -1,6 +1,8 @@
+import { lazy, type ReactNode } from 'react';
 import { PageMeta } from '../../components/PageMeta';
 import { pages } from '../../data/pages';
 import DesignFigure from '../../components/DesignFigure';
+import NearScreen from '../../components/NearScreen';
 import CopyBlock from '../../components/CopyBlock';
 import CheckScale from './CheckScale';
 import TwoWorlds from './TwoWorlds';
@@ -9,14 +11,19 @@ import { designNames, percent } from '../../lib/format';
 import ReceiptDoor from './ReceiptDoor';
 import './Research.css';
 
+const SplitBalance = lazy(() => import('./SplitBalance/SplitBalance'));
+
+type RefItem = { short: string; entry: ReactNode; pdf?: string; learned: string };
+
 // APA 7, sorted by first author
-const references = [
+const references: RefItem[] = [
   { short: 'Basse et al., 2016', entry: <>Basse, G. W., Soufiani, H. A., &amp; Lambert, D. (2016). Randomization and the pernicious effects of limited budgets on auction experiments. In <i>Proceedings of the 19th International Conference on Artificial Intelligence and Statistics</i> (Vol. 51, pp. 1412–1420). PMLR. <a target="_blank" rel="noreferrer" href="https://proceedings.mlr.press/v51/basse16b.html">https://proceedings.mlr.press/v51/basse16b.html</a></>, pdf: 'https://arxiv.org/pdf/1605.09171', learned: 'Budgets can badly bias an auction test, and giving each group its own pot of money reduces that. It is an early form of the split wallet.' },
   { short: 'Bojinov et al., 2023', entry: <>Bojinov, I., Simchi-Levi, D., &amp; Zhao, J. (2023). Design and analysis of switchback experiments. <i>Management Science</i>, <i>69</i>(7), 3759–3777. <a target="_blank" rel="noreferrer" href="https://doi.org/10.1287/mnsc.2022.4583">https://doi.org/10.1287/mnsc.2022.4583</a></>, pdf: 'https://arxiv.org/pdf/2009.00148', learned: 'A version can keep having an effect after it is switched off, so the length of each time block matters. That is why we compare blocks of 1, 4 and 12 hours.' },
   { short: 'Conitzer et al., 2022', entry: <>Conitzer, V., Kroer, C., Panigrahi, D., Schrijvers, O., Stier-Moses, N. E., Sodomka, E., &amp; Wilkens, C. A. (2022). Pacing equilibrium in first price auction markets. <i>Management Science</i>, <i>68</i>(12), 8515–8535. <a target="_blank" rel="noreferrer" href="https://doi.org/10.1287/mnsc.2022.4310">https://doi.org/10.1287/mnsc.2022.4310</a></>, pdf: 'https://arxiv.org/pdf/1811.07166', learned: 'When every advertiser paces a budget in first-price auctions, the market settles on one outcome, and it can be computed. Our toy model computes it.' },
   { short: 'Johari et al., 2024', entry: <>Johari, R., Li, H., Murthy, A., &amp; Weintraub, G. Y. (2024). <i>When does interference matter? Decision-making in platform experiments</i> (arXiv:2410.06580). arXiv. <a target="_blank" rel="noreferrer" href="https://doi.org/10.48550/arXiv.2410.06580">https://doi.org/10.48550/arXiv.2410.06580</a></>, pdf: 'https://arxiv.org/pdf/2410.06580', learned: 'A biased test does not always lead to a bad decision, and removing bias can make a test less sensitive. So we count wrong decisions, not only bias.' },
   { short: 'Liao et al., 2025', entry: <>Liao, L., Kroer, C., Leonenkov, S., Schrijvers, O., Shi, L., Stier-Moses, N., &amp; Zhang, C. (2025). Interference among first-price pacing equilibria: A bias and variance analysis. In <i>The Thirteenth International Conference on Learning Representations</i>. <a target="_blank" rel="noreferrer" href="https://openreview.net/forum?id=6bDJ3CIm5w">https://openreview.net/forum?id=6bDJ3CIm5w</a></>, pdf: 'https://arxiv.org/pdf/2402.07322', learned: 'Budgets cut into very small pieces make a test work worse. Testing inside nearly separate submarkets helps, but any leak between them brings some bias back.' },
   { short: 'Liu et al., 2021', entry: <>Liu, M., Mao, J., &amp; Kang, K. (2021). Trustworthy and powerful online marketplace experimentation with budget-split design. In <i>Proceedings of the 27th ACM SIGKDD Conference on Knowledge Discovery &amp; Data Mining</i> (pp. 3319–3329). Association for Computing Machinery. <a target="_blank" rel="noreferrer" href="https://doi.org/10.1145/3447548.3467193">https://doi.org/10.1145/3447548.3467193</a></>, pdf: 'https://arxiv.org/pdf/2012.08724', learned: 'Splitting both the users and every budget creates two markets that share no money. In their own tests, the usual approach typically overstated the effect.' },
+  { short: 'Middleton et al., 2016', entry: <>Middleton, J. A., Scott, M. A., Diakow, R., &amp; Hill, J. L. (2016). Bias amplification and bias unmasking. <i>Political Analysis</i>, <i>24</i>(3), 307–323. <a target="_blank" rel="noreferrer" href="https://doi.org/10.1093/pan/mpw015">https://doi.org/10.1093/pan/mpw015</a></>, learned: 'Removing one of two opposite errors can make the answer worse. That is why splitting only some wallets can be a trap.' },
 ];
 
 const methods = {
@@ -41,12 +48,14 @@ const bibtex = `@software{nguyen2026adauction,
 export default function Research() {
   const source = useSource('benchmark');
   const results = useSource('results');
+  const early = useSource('early');
   return <section className="section page research-page">
     <PageMeta {...pages['/research']} />
     <div className="inner">
       <h1 className="d1" tabIndex={-1}>Live the same <br />day twice.</h1>
       <p className="lead page-lead">A real experiment never shows the true effect. A simulated market can run twice, once with each version, so the answer is known.</p>
       {results.status === 'ready' && <TwoWorlds data={results.data} />}
+      {early.status === 'ready' ? <NearScreen placeholder="balance-space"><SplitBalance data={early.data} /></NearScreen> : early.status !== 'loading' && <p className="cap early-status" role="status">{sourceMessage(early.status)}</p>}
 
       <div className="research-row">
         <div><h2 className="d3">Test your estimator</h2><p>Write one function. The benchmark returns its bias, RMSE, interval coverage and share of wrong decisions.</p></div>
@@ -77,7 +86,7 @@ export default function Research() {
 
       <div className="research-row">
         <h2 className="d3">What this does not show</h2>
-        <p>The market is synthetic. It explains how shared budgets mislead a test, not how large the error is at a real company. The toy model uses first-price pacing equilibrium (Conitzer et al., 2022) with 100 advertisers, 50,000 auctions and 3 seeds. It has no confidence intervals. It assumes the same market can be run with each version for everyone.</p>
+        <p>The market is synthetic. It explains how shared budgets mislead a test, not how large the error is at a real company. The toy model uses first-price pacing equilibrium (Conitzer et al., 2022) with 100 advertisers, 50,000 auctions and 3 seeds. It has no confidence intervals. It assumes the same market can be run with each version for everyone. The split wallet chart and the Plan call map come from early runs of the full simulator on one kind of market (2,000 users, 200 advertisers, 25,000 auctions a day, 10 seeds), so treat them as early results too.</p>
       </div>
 
       <div className="research-row">
@@ -87,7 +96,7 @@ export default function Research() {
 
       <h2 className="d3 research-title">References</h2>
       <p>Shared budgets misleading a test is a known problem. We did not discover it. These are the papers this project learns from.</p>
-      <ul className="research-refs">{references.map(r => <li key={r.pdf}><p className="ref-learned">{r.learned}</p><div><p>{r.entry}</p><a target="_blank" rel="noreferrer" className="cap" href={r.pdf}>Free PDF<span className="sr-only"> of {r.short}</span></a></div></li>)}</ul>
+      <ul className="research-refs">{references.map(r => <li key={r.short}><p className="ref-learned">{r.learned}</p><div><p>{r.entry}</p>{r.pdf && <a target="_blank" rel="noreferrer" className="cap" href={r.pdf}>Free PDF<span className="sr-only"> of {r.short}</span></a>}</div></li>)}</ul>
       <p className="research-code-link"><a target="_blank" rel="noreferrer" href="https://github.com/aansensei/ad-auction-interference-sim">Project code on GitHub</a></p>
     </div>
   </section>;

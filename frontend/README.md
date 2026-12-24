@@ -26,7 +26,8 @@ engine + algorithms  ->  data/*.parquet  ->  analytics  ->  frontend/public/data
 
 | File | Written by | Used by | Exists |
 | :--- | :--- | :--- | :--- |
-| `public/data/results.json` | Copied from the table in the root README, later `analytics/` | Overview, Play, Plan, Research | First version |
+| `public/data/results.json` | Copied from the table in the root README, later `analytics/` | Overview, Play, Plan picker, Research | First version |
+| `public/data/early.json` | `scripts/export_early.py`, from early 10-seed simulator runs | Plan call map, Research split-wallet chart | Early version |
 | `public/data/plan.json` | `analytics/`, after the full batch | Plan | Not yet |
 | `public/data/benchmark.json` | `analytics/`, after the full batch | Research | Not yet |
 
