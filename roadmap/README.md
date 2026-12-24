@@ -165,7 +165,7 @@ Xong thì mở pull request vào `main`, người kia review, merge, xóa branch
 
 | Trạng thái | Task |
 | :--- | :--- |
-| Xong, nằm trên `main` | C1 đến C6 (đã có ví và pacing), D1 đến D5, D12 (bản đầu, chưa deploy), D14 (3 seed, R-004), D18 (thử sớm 10 seed, R-009), D20 |
+| Xong, nằm trên `main` | C1 đến C6 (đã có ví và pacing), D1 đến D5, D12 (bản đầu, chưa deploy), D14 (3 seed, R-004), D18 (thử sớm 10 seed, R-009), D19 (thử sớm 10 seed, R-010), D20 |
 | Trên `main`, mới chạy trên dữ liệu giả | D6 đến D9, D11 (chưa có kết quả), D13, D15, D16. Có batch từ C7 thì chạy lại trên kết quả của simulator |
 | Tiếp theo | C7: runner, để ghi số chính thức cho Mốc 2 (10 seed) rồi Mốc 3 (50 seed) |
 
@@ -262,9 +262,9 @@ Xong thì mở pull request vào `main`, người kia review, merge, xóa branch
 | :--- | :--- | :--- | :--- | :--- |
 | D17 | DS | `feat/d17-decision-map` | Bản đồ quyết định sai: mức ngân sách x kiểu thay đổi (đều, lẫn lộn, advertiser nhỏ tăng và lớn giảm). Tách khen nhầm với chê nhầm | Có hình kèm sai số cho report và trang Plan. Bản thử sớm với model CTR: R-006, đã có hình trên trang Plan |
 | D18 | DS | `feat/d18-partial-split` | Chỉ chia ví của advertiser hay hết tiền, chọn bằng dữ liệu pre-period. So với Naive, Budget-Split đủ, và chia ngẫu nhiên cùng số ví | Biết cần chia bao nhiêu ví, và khi nào chia thiếu tệ hơn không chia. Code đã xong, số thử sớm 10 seed ở R-009 |
-| D19 | DS | `feat/d19-replay` | Sửa kết quả test Naive bằng log giá thầu | So với Naive, với cách giữ nguyên hệ số pacing, và với Budget-Split. Có trường hợp hỏng |
+| D19 | DS | `feat/d19-replay` | Sửa kết quả test Naive bằng log giá thầu | So với Naive (cũng là cách giữ nguyên hệ số pacing) và với Budget-Split. Có trường hợp hỏng. Code đã xong, số thử sớm 10 seed ở R-010 |
 
-D18 cần simulator cho phép chọn advertiser nào có hai ví. D19 cần chế độ ghi log giá thầu trước pacing, gồm cả advertiser thua và advertiser bị loại vì hết tiền, chỉ bật cho vài run. Hai việc này thuộc phần CM, **hỏi CM trước khi chốt**.
+D18 và D19 dùng hai chế độ có sẵn trong `engine/simulator.py`: `experiment.split_advs` chọn advertiser nào có hai ví, `bid_writer` ghi mọi giá thầu trước pacing. Log giá thầu rất nặng, chỉ bật cho vài run.
 
 **Stretch:** Lab chạy simulator trong trình duyệt, CUPED (D10, branch `feat/d10-cuped`), Dual Mirror Descent (C8), GSP, debiasing theo Liao et al., chia ngân sách nhiều arm hơn để tìm chỗ budget-split hỏng.
 

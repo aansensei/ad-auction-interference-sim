@@ -252,6 +252,53 @@ Quan sát:
 - **Giới hạn:** một kiểu sàn, một model. Model cũ cho mọi user cùng điểm với một quảng cáo, nên tiền dồn vào ít advertiser. Mức cùng model chỉ đo 10 lần mỗi mức ví, chưa đủ để nói tỉ lệ báo động nhầm.
 - **Dùng ở:** chưa dùng ở đâu ngoài repo.
 
+### R-010: sửa test Naive bằng log giá thầu (Replay), 10 seed
+
+Lấy log giá thầu trước pacing của test Naive đã chạy xong. Mỗi bản được một sàn riêng: chỉ giữ lượt của nhóm đó, chia ví theo tỉ lệ lượt, rồi giải lại hệ số pacing từng ngày. "Sai số" là trung bình của |đo được trừ lift thật|, tính bằng điểm phần trăm. "Phủ" là số lần CI 95% chứa lift thật.
+
+| `budget_mix` | Mức ví | Lift thật | Naive: sai số, phủ | Replay: sai số, phủ | Budget-Split: sai số, phủ |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| 0 | 0,4 | 0,0% | 5,3, 2/10 | 0,05, 2/10 | 0,2, 10/10 |
+| | 1,0 | -1,6% | 6,6, 1/10 | 1,4, 10/10 | 1,5, 9/10 |
+| | 2,0 | +5,0% | 3,6, 5/10 | 1,3, 9/10 | 1,3, 9/10 |
+| 0,5 | 0,4 | +2,6% | 15,9, 0/10 | 0,7, 0/10 | 0,2, 10/10 |
+| | 1,0 | +12,7% | 3,9, 4/10 | 1,6, 6/10 | 0,5, 10/10 |
+| | 2,0 | +8,5% | 3,8, 4/10 | 1,2, 10/10 | 1,1, 9/10 |
+| **Cả 60** | | | **6,5, 16/60** | **1,0, 37/60** | **0,8, 57/60** |
+
+| Quyết định, trên 60 | Ship nhầm | Bỏ lỡ bản tốt |
+| :--- | :--- | :--- |
+| Naive | 14 | 2 |
+| Replay | 0 | 4 |
+| Budget-Split | 0 | 8 |
+
+Nếu log chỉ giữ vài giá thầu cao nhất (tính trước pacing) của mỗi lượt, độ lệch trung bình (có dấu, điểm phần trăm) là:
+
+| `budget_mix` | Mức ví | Log đủ | 3 giá cao nhất | Chỉ giá cao nhất |
+| :--- | :--- | :--- | :--- | :--- |
+| 0 | 0,4 | +0,05 | +0,06 | -0,2 |
+| | 1,0 | -0,2 | -4,3 | -18,4 |
+| | 2,0 | 0,0 | -4,7 | -22,0 |
+| 0,5 | 0,4 | +0,7 | +3,0 | +7,4 |
+| | 1,0 | +1,6 | -3,6 | -1,6 |
+| | 2,0 | +0,4 | +0,3 | -14,2 |
+
+Quan sát:
+
+- Replay gần lift thật hơn Naive ở 56 trên 60 lần. Nó dùng đúng dữ liệu của test Naive, không chạy thêm gì.
+- **CI của Replay chưa tin được khi ví chật.** Ở `budget_mix` 0,5 và mức ví 0,4, Replay luôn cao hơn thật 0,4 đến 0,9 điểm, còn CI chỉ rộng 0,8 điểm, nên trượt cả 10 lần. CI chỉ đo may rủi khi chia user, không đo chỗ simulator khác mô hình equilibrium.
+- Vì sao có phần lệch đó thì chưa kiểm tra. Simulator chỉnh giá bằng PID mỗi 15 phút và ví có thể cạn giữa ngày, còn Replay giả định hệ số đứng yên cả ngày và tiêu vừa khít.
+- Không có log đầy đủ thì đừng dùng: chỉ giữ 3 giá cao nhất đã lệch 3 đến 5 điểm ở 4 trên 6 ô.
+- Giữ nguyên hệ số pacing của test rồi so hai nhóm thì chính là Naive, vì giá phải trả là hệ số nhân giá thầu.
+
+- **Loại:** thử sớm. Chưa phải số của báo cáo.
+- **Lệnh:** `python -m scripts.replay_experiment --seeds 0 1 2 3 4 5 6 7 8 9 --mixes 0 0.5 --budgets 0.4 1.0 2.0 --root data/replay --out data/replay/numbers.json --workers 5`
+- **Chạy ngày, phiên bản:** 24/12/2026, nhánh `feat/d19-replay`.
+- **Cỡ và seed:** 25.000 auction mỗi ngày, 14 ngày test, seed 0 đến 9, bản mới là model CTR.
+- **Kiểm lại:** 240 file kết quả giống từng dòng với bản đồ R-006. Lift thật, Naive và Budget-Split tính lại bằng SQL đều khớp.
+- **Giới hạn:** cần log mọi giá thầu, kể cả bên thua và bên hết tiền. Giả định advertiser không đổi giá vì đang có test, và nền tảng biết ví mỗi ngày. Chưa so với cách sửa của [Liao và Kroer](references.md). Cùng 10 seed cho mọi ô nên 60 lần không độc lập.
+- **Dùng ở:** chưa dùng ở đâu ngoài repo.
+
 ## Đang chờ số
 
 | Số | Cần gì trước |
