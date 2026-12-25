@@ -1,12 +1,18 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { noAxe } from './axe';
 import plan from '../fixtures/plan.json' with { type: 'json' };
 
+// the map loads only when the reader comes near, so scroll to the space it keeps first
+async function showMap(page: Page) {
+  await page.locator('.call-map-space, .call-map').first().scrollIntoViewIfNeeded();
+  await page.locator('.call-map').scrollIntoViewIfNeeded();
+}
+
 test('call map switches designs, keeps URL state, opens trays and table, and passes axe', async ({ page }) => {
   await page.goto('/plan');
   const map = page.locator('.call-map');
-  await map.scrollIntoViewIfNeeded();
+  await showMap(page);
   await expect(map.locator('.cm-slot')).toHaveCount(120);
   await expect(map.locator('.call-map-answer')).toHaveText(
     'In 120 simulated tests, Usual A/B shipped 22 updates that did not help and missed 2 that did.',
@@ -65,7 +71,7 @@ test('call map switches designs, keeps URL state, opens trays and table, and pas
 test('call map preserves plan.json query parameters', async ({ page }) => {
   await page.route('**/data/plan.json', route => route.fulfill({ json: plan }));
   await page.goto('/plan?budget=medium&leak=medium&days=14');
-  await page.locator('.call-map').scrollIntoViewIfNeeded();
+  await showMap(page);
   await page.locator('.call-map').getByRole('button', { name: 'Split budget' }).click();
   await expect(page).toHaveURL(/budget=medium/);
   await expect(page).toHaveURL(/days=14/);
@@ -144,7 +150,7 @@ test('reduced motion shows the final state at once', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/plan');
   const map = page.locator('.call-map');
-  await map.scrollIntoViewIfNeeded();
+  await showMap(page);
   const cardDuration = await map.locator('.cm-card').first().evaluate(el => getComputedStyle(el).transitionDuration);
   expect(cardDuration).toBe('0s');
 
@@ -165,6 +171,7 @@ for (const width of [320, 375, 768, 1280, 1920]) {
     await page.setViewportSize({ width, height: 800 });
     for (const path of ['/plan', '/research']) {
       await page.goto(path);
+      if (path === '/plan') await showMap(page);
       const target = page.locator(path === '/plan' ? '.call-map' : '.balance-chart');
       await target.scrollIntoViewIfNeeded();
       await expect(target).toBeVisible();

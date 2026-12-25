@@ -40,6 +40,7 @@ Change in revenue when the new version replaces the old one, averaged over 50 si
 
 - **With medium budgets, the naive test launches a change that loses money, in all 50 markets.**
 - With tight budgets it reports a gain of almost 5% that does not exist. Almost all of the budget money is spent either way.
+- A longer test does not fix it. With medium or tight budgets, the naive test is wrong in 10 of 10 markets after 7, 14 and 28 days (separate 28-day runs, entry R-014 in the results log).
 - Switching the whole market back and forth over time does not fix it: 49 or 50 wrong calls of 50 at both levels.
 - Giving each version its own half of every budget made no wrong call here. It still reads 0.5 points too high at medium budgets, so its 95% range holds the truth only 70% of the time there.
 
@@ -98,7 +99,8 @@ Full diagrams: [roadmap/system-architecture.md](roadmap/system-architecture.md).
 | Web app: a daily budget page, a launch decision game and a check for your own test | Runs locally. The game uses the main run, the other two use what you type |
 | Batch runner | Works, 1,200 runs for the main table |
 | [Technical report](report/README.md): method, main table, charts, limits | Has the main results |
-| Uneven budgets with 50 markets, numbers by test length for the Plan page | **Next** |
+| Numbers by test length for the Plan page | Works, 10 markets |
+| Uneven budgets with 50 markets | **Next** |
 | Experiment service (FastAPI, Postgres job queue, workers) | Planned |
 
 ## Run it

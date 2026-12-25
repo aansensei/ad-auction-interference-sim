@@ -1,5 +1,5 @@
-import { useState } from 'react';
 import { Axis, axisDomain, Legend } from '../../components/Axis';
+import Segments from '../../components/Segments';
 import { budgets, type Budget, type Results } from '../../data/source';
 import { budgetNames, percent } from '../../lib/format';
 import { verdict } from '../../lib/play';
@@ -12,15 +12,11 @@ const meaning: Record<Budget, string> = {
 };
 
 // results.json has these two designs only
-export default function BudgetPicker({ data }: { data: Results }) {
-  const [budget, setBudget] = useState<Budget>('medium');
+export default function BudgetPicker({ data, budget, onBudget }: { data: Results; budget: Budget; onBudget: (budget: Budget) => void }) {
   const row = data.results[budget];
   return <section className="picker" aria-labelledby="picker-title">
     <h2 id="picker-title" className="d3">How tight are budgets in your market?</h2>
-    <div className="picker-tabs" role="group" aria-labelledby="picker-title">
-      <i aria-hidden="true" style={{ transform: `translateX(${budgets.indexOf(budget) * 100}%)` }} />
-      {budgets.map(b => <button type="button" key={b} aria-pressed={b === budget} onClick={() => setBudget(b)}>{budgetNames[b]}</button>)}
-    </div>
+    <Segments labelledby="picker-title" options={budgets} value={budget} names={budgetNames} onChange={onBudget} />
     <p className="picker-meaning">{meaning[budget]}</p>
     <Axis row={row} domain={axisDomain(data)} />
     <div className="picker-numbers" aria-live="polite">

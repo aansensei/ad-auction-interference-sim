@@ -131,16 +131,29 @@ test('plan missing, fixture data and shared query', async ({ page }) => {
   await ready(page, '/plan');
   await expect(page.getByText(/The picker shows averages over 50 simulated markets/)).toBeVisible();
   await expect(page.locator('.design-panel')).toHaveCount(4);
-  await expect(page.getByRole('combobox')).toHaveCount(0);
+  await expect(page.locator('.length')).toHaveCount(0);
   await page.unroute('**/data/plan.json');
   await page.route('**/data/plan.json', route => route.fulfill({ json: plan }));
   await ready(page, '/plan?budget=medium&leak=medium&days=14');
-  await expect(page.getByText('10.0 out of 100')).toBeVisible();
-  await expect(page.locator('.market-row').first()).toContainText('Split budget');
-  await page.getByLabel('Days you can run').selectOption('7');
-  await expect(page).toHaveURL(/days=7/);
-  await expect(page.getByText('No results for this combination yet.')).toBeVisible();
+  const rows = page.locator('.length-row');
+  await expect(rows.filter({ hasText: 'Usual A/B' })).toContainText('1 of 2 wrong');
+  await expect(rows.filter({ hasText: 'Usual A/B' }).locator('.turned')).toHaveCount(1);
+  await expect(rows.filter({ hasText: 'Category split' })).toContainText('Not run yet.');
+  await page.getByRole('group', { name: 'Days you can run' }).getByRole('button', { name: '7 days' }).click();
+  await expect(page).toHaveURL(/budget=medium&leak=medium&days=7/);
+  await expect(page.getByText('Not run yet.')).toHaveCount(4);
 });
+test('one budget choice moves both parts of the Plan page', async ({ page }) => {
+  await ready(page, '/plan');
+  const answer = page.locator('.length-answer');
+  await expect(answer).toHaveText('At medium budgets, no. After 14 days the usual test is wrong in 10 of 10 markets.');
+  await page.locator('.length').getByRole('button', { name: '28 days' }).click();
+  await expect(answer).toContainText('After 28 days');
+  await page.locator('.picker').getByRole('button', { name: 'Loose' }).click();
+  await expect(answer).toHaveText('At loose budgets there is nothing to fix. The usual test makes 0 wrong calls of 10.');
+  await expect(page.locator('.length').getByRole('button', { name: 'Loose' })).toHaveAttribute('aria-pressed', 'true');
+});
+
 test('benchmark file and malformed data', async ({ page }) => {
   await page.route('**/data/benchmark.json', route => route.fulfill({ json: benchmark }));
   await ready(page, '/research');
@@ -160,8 +173,8 @@ for (const width of [320, 375, 768, 1280, 1920]) {
   });
 }
 
-test('axe on every page and both Play faces', async ({ page }) => {
-  for (const path of routes) {
+for (const path of routes) {
+  test(`axe on ${path}`, async ({ page }) => {
     await ready(page, path);
     await noAxe(page);
     if (path === '/') {
@@ -176,8 +189,14 @@ test('axe on every page and both Play faces', async ({ page }) => {
       await page.waitForTimeout(850);
       await noAxe(page);
     }
-  }
-});
+    if (path === '/plan') {
+      await page.locator('.length-rows').scrollIntoViewIfNeeded();
+      await expect(page.locator('.length-rows')).toHaveClass(/on/);
+      await page.waitForTimeout(1200);
+      await noAxe(page);
+    }
+  });
+}
 
 test('reduced motion shows still cut and immediate result', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });

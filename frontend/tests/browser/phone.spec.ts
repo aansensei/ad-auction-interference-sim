@@ -1,6 +1,5 @@
 import { test, expect, type Page, type Locator } from '@playwright/test';
 import { noAxe } from './axe';
-import plan from '../fixtures/plan.json' with { type: 'json' };
 import benchmark from '../fixtures/benchmark.json' with { type: 'json' };
 import data from '../../public/data/results.json' with { type: 'json' };
 import { percent } from '../../src/lib/format';
@@ -63,11 +62,10 @@ for (const [width, height] of sizes) {
   test(`phone layouts ${width}x${height}, every page`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.route('**/data/plan.json', route => route.fulfill({ json: plan }));
     await page.route('**/data/benchmark.json', route => route.fulfill({ json: benchmark }));
     for (const path of routes) {
       await ready(page, path);
-      if (path === '/plan') await expect(page.getByText('10.0 out of 100')).toBeVisible();
+      if (path === '/plan') await expect(page.locator('.length-count').first()).toHaveText('10 of 10 wrong');
       if (path === '/research') await expect(page.getByText('Test estimator')).toBeVisible();
       await layout(page);
       if (path === '/about') await openDisclaimer(page);

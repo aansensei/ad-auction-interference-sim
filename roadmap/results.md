@@ -349,6 +349,31 @@ Quan sát:
 - **Kiểm lại:** cùng câu SQL với R-011, khớp.
 - **Dùng ở:** README, report, một câu ở trang Research.
 
+### R-014: chạy test lâu hơn có đỡ sai không, 10 seed
+
+Chạy 28 ngày thí nghiệm, 3 mức `leak`, rồi cắt lấy 7 và 14 ngày đầu. Lift thật tính trên đủ 28 ngày. Mỗi ô là số sàn quyết sai trên 10, sau 7 / 14 / 28 ngày, ở `leak` 0,01.
+
+| Kiểu test | Ví dư (2,0) | Ví vừa (1,0) | Ví thiếu (0,4) |
+| :--- | :--- | :--- | :--- |
+| Naive | 0 / 0 / 0 | 10 / 10 / 10 | 10 / 10 / 10 |
+| Budget-Split | 0 / 0 / 0 | 0 / 0 / 0 | 0 / 0 / 0 |
+| Switchback 4 giờ | 0 / 0 / 0 | 9 / 10 / 10 | 9 / 10 / 10 |
+| Cluster | 1 / 1 / 1 | 0 / 0 / 0 | 0 / 0 / 0 |
+
+Quan sát:
+
+- **Chạy lâu hơn không sửa được Naive.** Ở ví vừa nó đọc cao hơn thật 6,81, 6,82 và 6,83 điểm sau 7, 14 và 28 ngày. Thêm ngày chỉ bớt nhiễu, còn chỗ lệch do tranh nhau một ví thì giữ nguyên.
+- `leak` 0,03 và 0,1 cho cùng kết luận với mọi kiểu test.
+- **Cluster ở ví dư đọc quá cao, và càng nhiều `leak` càng tệ:** +4,1, +9,3 và +17,5 điểm ở `leak` 0,01, 0,03 và 0,1. Quyết định vẫn đúng 9/10 vì bản mới lời thật.
+
+Giới hạn: 0 sai trên 10 vẫn có thể là khoảng 3 trên 10 về lâu dài (khoảng tin cậy 95%). `wrong_decision_se` bằng 0 ở các ô này không có nghĩa là chắc chắn.
+
+- **Loại:** chính thức cho trang Plan, 10 seed, 540 run.
+- **Chạy ngày, phiên bản:** 24/12/2026, commit `5a7f15e`.
+- **Lệnh:** `python -m engine.runner --root data/official_plan --seeds 10 --plan --workers 5`, rồi `python -m analytics.plan --root data/official_plan --seeds 10 --source "Full simulator, separate 28-day runs" --out frontend/public/data/plan.json`
+- **Kiểm lại:** độ lệch của cả 108 dòng tính lại bằng SQL riêng, khớp.
+- **Dùng ở:** trang Plan, README.
+
 ### R-013: thời gian chạy
 
 - Một run trung bình 30 giây khi chạy 5 tiến trình. 1.200 run hết khoảng 2 tiếng và 11 GB.
@@ -360,6 +385,5 @@ Quan sát:
 | Số | Cần gì trước |
 | :--- | :--- |
 | Độ phủ CI trên test A/A | Chạy batch với lift bằng 0 |
-| Tỉ lệ sai theo số ngày test (7, 14, 28) cho trang Plan | Batch `--plan`, 10 seed |
 | Tỉ lệ quyết định sai khi treatment là model CTR, 50 seed | Runner chưa có lựa chọn này |
 | Bảng chính với ví lệch, đủ 50 seed | Chạy tiếp R-012 |
