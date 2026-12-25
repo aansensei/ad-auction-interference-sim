@@ -25,6 +25,7 @@ export default function Hero() {
       <div className="readouts">
         <div><MotionDiv className="number" data-testid="hero-reported">{reported}</MotionDiv><div className="cap">What your A/B test reports</div></div>
         <div><div className="number">$0</div><div className="cap">What you gained</div></div>
+        <p className="cap hero-example">An example. Drag the line to change it.</p>
       </div>
     </div>
   </section>;

@@ -2,7 +2,7 @@
 header, nav, button, .button, summary, label, legend, .skip-link,
 svg, img, canvas, figure, [role="img"], [aria-hidden="true"],
 .wallet-card, .math-receipt, .receipt-door, .home-door, .why-doors, .play-page, .picker,
-.money, .finding-chart, .finding-legend, .axis-legend, .scale, .today-badge, .today-row,
+.money, .market-wall, .axis-legend, .scale, .today-badge, .today-row,
 .equation-top, .equation-box, .taste-figure, .method-index, .call-map, .balance-chart {
   -webkit-user-select: none;
   user-select: none;
@@ -14,5 +14,5 @@ input, textarea, select { -webkit-user-select: text; user-select: text; }
 
 /* .99 because browsers mix a full alpha color with white, which muddies it */
 :root { --highlight: rgb(255 226 199 / .99); --highlight-ink: var(--ink); }
-.method-range, .method-opening, .finding-main, .error-panel, .copy-block, .lab-code, .footer-dark { --highlight: rgb(255 138 63 / .42); --highlight-ink: #fff; }
+.method-range, .method-opening, .market-wall, .error-panel, .copy-block, .lab-code, .footer-dark { --highlight: rgb(255 138 63 / .42); --highlight-ink: #fff; }
 ::selection { background: var(--highlight); color: var(--highlight-ink); text-shadow: none; }

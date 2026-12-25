@@ -27,6 +27,7 @@ engine + algorithms  ->  data/*.parquet  ->  analytics  ->  frontend/public/data
 | File | Written by | Used by | Exists |
 | :--- | :--- | :--- | :--- |
 | `public/data/results.json` | `python -m analytics.report`, copied from `report/results.json` | Overview, Play, Plan picker, Research | Main run, 50 seeds |
+| `public/data/markets.json` | `scripts/export_markets.py` | Overview, the wall of 50 cards | Main run, 50 seeds |
 | `public/data/early.json` | `scripts/export_early.py`, from early 10-seed simulator runs | Plan call map, Research split-wallet chart | Early version |
 | `public/data/plan.json` | `analytics/`, after the full batch | Plan | Not yet |
 | `public/data/benchmark.json` | `analytics/`, after the full batch | Research | Not yet |
@@ -52,6 +53,28 @@ A missing `plan.json` or `benchmark.json` is normal. The page then says what it 
     "loose":  { "truth": 5.91,  "naive_user": 6.03, "budget_split": 5.86 },
     "medium": { "truth": -1.91, "naive_user": 4.95, "budget_split": -1.4 },
     "tight":  { "truth": 0.02,  "naive_user": 4.76, "budget_split": 0.02 }
+  }
+}
+```
+
+### markets.json
+
+One list per budget level, with one entry for each seed, in the same order everywhere. The home page draws one card per entry.
+
+```bash
+python -m scripts.export_markets --root data/official --seeds 50 --source "Full simulator, 50 simulated markets"
+```
+
+```text
+{
+  "version": 1,
+  "source": string,
+  "seeds": integer,
+  "budgets": {
+    "loose" | "medium" | "tight": {
+      "truth_pct": number[],
+      "naive_user" | "budget_split": { "lift_pct": number[], "launch": boolean[], "wrong": boolean[] }
+    }
   }
 }
 ```
