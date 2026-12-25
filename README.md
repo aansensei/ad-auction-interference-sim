@@ -8,15 +8,23 @@ This project simulates an ad auction market, computes the true effect of a new r
 
 > **Status:** the main run is done: 50 simulated markets, 4 designs, 3 budget levels. The web app is not online yet.
 
-![Fifty cards from the web app, one per simulated market, turning from the gain the usual A/B test reported to the loss that was true. At medium budgets all 50 calls were wrong](.github/images/overview.png)
+<picture>
+  <source media="(max-width: 600px)" srcset=".github/images/main-finding-phone.svg">
+  <img src=".github/images/main-finding.svg" width="100%" alt="Fifty cards, one per simulated market, that turn over. All 50 usual A/B tests said launch. All 50 launches were wrong: the test said +4.95% on average and the truth was −1.91%. With a split budget, 0 of 50 were wrong.">
+</picture>
 
-*The Overview page of the web app in this repository.*
+*One card is one simulated market at medium budgets. Each one turns from what the usual A/B test said, to the truth, to what a split budget says.*
 
 ## The problem
 
 Picture a team that trains a better click model. In the A/B test it earns 5% more, so they ship it. A month later, revenue is down, and nothing was computed wrong.
 
 Here is what happened. An advertiser has $100 a day. In the test, the new version spends $55 of it and the old version $45. The new version looks 22% better, but the advertiser still spent $100. Give the new version to everyone and there is nobody left to take from. The gain disappears, and in some markets revenue even falls.
+
+<picture>
+  <source media="(max-width: 600px)" srcset=".github/images/shared-wallet-phone.svg">
+  <img src=".github/images/shared-wallet.svg" width="100%" alt="One advertiser with $100 a day. The new version takes $55 of it and the old one keeps $45. The A/B test reports +22.2%, but the market gained $0.">
+</picture>
 
 (The team is made up. The bias is known: Basse et al., 2016; Liu et al., 2021.) This project adds an open simulator that compares four experiment designs across budget levels and scores them by how often they lead to the wrong launch decision, a question Johari et al. (2024) study for other marketplaces.
 
@@ -112,6 +120,12 @@ The main results: 1,200 runs, about 2 hours with 5 workers and 11 GB of disk. Ru
 ```powershell
 python -m engine.runner --root data/official --seeds 50 --workers 5
 python -m analytics.report --root data/official --seeds 50 --source "Full simulator" --out report
+```
+
+The moving pictures in this README, drawn from the data files of the web app:
+
+```powershell
+python -m scripts.readme_pictures
 ```
 
 The benchmark, on practice data with a fixed 5% effect:
