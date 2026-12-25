@@ -7,6 +7,7 @@ authors:
     given-names: "Cao Thien An"
   - family-names: "Nguyen"
     given-names: "Khanh Toan"
+license: MIT
 date-released: 2026-12-23
 url: "https://github.com/aansensei/ad-auction-interference-sim"
 repository-code: "https://github.com/aansensei/ad-auction-interference-sim"

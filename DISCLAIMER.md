@@ -32,10 +32,10 @@ To the fullest extent the law allows, the authors are not liable for any loss or
 
 ## Other people's work
 
-Papers, company names, product names and trademarks belong to their owners. We name them only to cite research or explain an idea. The summaries are ours and may be wrong, so read the original. We do not control the sites we link to.
+Papers, company names, product names and trademarks belong to their owners. We name them only to cite research or explain an idea. The summaries are ours and may be wrong, so read the original. Our MIT License covers our own code and documents, not work that belongs to other people. We do not control the sites we link to.
 
 ## Corrections and removal requests
 
 If you find a mistake, or something here is yours and you want it credited, changed or removed, open an issue on GitHub. We will look into it.
 
-Last updated: December 23, 2026.
+Last updated: December 24, 2026.

@@ -1,5 +1,5 @@
 // DISCLAIMER.md holds the same words, a test keeps the two in step
-export const updated = "December 23, 2026";
+export const updated = "December 24, 2026";
 export const intro = "Same Wallet, an ad auction A/B test simulator, is a student project by An Nguyen and Toan Nguyen. Please read this before you rely on anything here.";
 export const items: [string, string][] = [
   ["For learning and research", "This is a personal project. It is not a commercial product or service, and it is not affiliated with, sponsored by or endorsed by any university, employer, ad platform or other company."],
@@ -9,6 +9,6 @@ export const items: [string, string][] = [
   ["The numbers you type", "Numbers you type stay in your browser. Check does not save them. Today keeps them on your own device until you delete them. We never receive them. The service that hosts this site may keep ordinary access logs. Please do not post confidential data in a public GitHub issue."],
   ["No warranty", "The website, code, data and documents are provided as is, without warranties of any kind, express or implied, including accuracy, completeness, availability, fitness for a purpose and non-infringement. They may contain mistakes, and they may change or disappear at any time."],
   ["Limit of liability", "To the fullest extent the law allows, the authors are not liable for any loss or damage, direct or indirect, that comes from using this project or being unable to use it, including lost revenue, profit or data. This does not remove any right that the law does not let us exclude."],
-  ["Other people's work", "Papers, company names, product names and trademarks belong to their owners. We name them only to cite research or explain an idea. The summaries are ours and may be wrong, so read the original. We do not control the sites we link to."],
+  ["Other people's work", "Papers, company names, product names and trademarks belong to their owners. We name them only to cite research or explain an idea. The summaries are ours and may be wrong, so read the original. Our MIT License covers our own code and documents, not work that belongs to other people. We do not control the sites we link to."],
   ["Corrections and removal requests", "If you find a mistake, or something here is yours and you want it credited, changed or removed, open an issue on GitHub. We will look into it."],
 ];
