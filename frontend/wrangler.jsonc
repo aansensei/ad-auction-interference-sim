@@ -1,0 +1,9 @@
+{
+  "name": "same-wallet",
+  "compatibility_date": "2026-12-24",
+  "assets": {
+    "directory": "./dist",
+    // every page has its own HTML file, so an unknown address is a real 404
+    "not_found_handling": "404-page"
+  }
+}

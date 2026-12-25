@@ -2,6 +2,7 @@ import { Link } from 'react-router';
 import WalletCard from './WalletCard/WalletCard';
 import { Brand } from './Header';
 import Disclaimer from './Disclaimer';
+import { tagline } from '../data/pages';
 import './Footer.css';
 
 const REPO = 'https://github.com/aansensei/ad-auction-interference-sim';
@@ -12,7 +13,7 @@ export default function Footer({ dark }: { dark: boolean }) {
       <div className="footer-grid">
         <div className="footer-brand">
           <Brand />
-          <p>See how shared ad budgets can mislead an A/B test.</p>
+          <p>{tagline}. See how a shared budget can mislead a test.</p>
         </div>
         <nav aria-labelledby="footer-explore">
           <h2 id="footer-explore">Explore</h2>

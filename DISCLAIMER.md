@@ -1,6 +1,6 @@
 # Disclaimer
 
-Same Wallet and the Ad-Auction Interference Simulator are a student project by An Nguyen and Toan Nguyen. Please read this before you rely on anything here.
+Same Wallet, an ad auction A/B test simulator, is a student project by An Nguyen and Toan Nguyen. Please read this before you rely on anything here.
 
 ## For learning and research
 

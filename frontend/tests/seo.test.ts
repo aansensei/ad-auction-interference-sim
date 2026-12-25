@@ -1,6 +1,6 @@
 import { readFileSync, statSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { head, robots, sitemap, siteUrl } from '../seo';
+import { head, plainText, robots, sitemap, siteUrl } from '../seo';
 import { pages, type Path } from '../src/data/pages';
 
 const all = Object.entries(pages) as [Path, (typeof pages)[Path]][];
@@ -48,9 +48,18 @@ describe('files for search engines', () => {
     expect(robots('')).not.toContain('Sitemap');
   });
 
-  it('take the address from SITE_URL first, then from Vercel', () => {
-    expect(siteUrl({ SITE_URL: 'https://example.com/', VERCEL_PROJECT_PRODUCTION_URL: 'x.vercel.app' })).toBe('https://example.com');
-    expect(siteUrl({ VERCEL_PROJECT_PRODUCTION_URL: 'x.vercel.app' })).toBe('https://x.vercel.app');
+  it('take the address from SITE_URL and stop a live build without one', () => {
+    expect(siteUrl({ SITE_URL: 'https://example.com/' })).toBe('https://example.com');
     expect(siteUrl({})).toBe('');
+    expect(() => siteUrl({ WORKERS_CI: '1' })).toThrow('SITE_URL');
+  });
+
+  it('give every page a heading and links to the others without JavaScript', () => {
+    for (const [path, p] of all) {
+      const text = plainText(path);
+      expect(text, path).toContain(`<h1>${p.title}</h1>`);
+      expect(text.match(/<a href=/g), path).toHaveLength(all.length - 1);
+      expect(text, path).not.toContain(`href="${path}"`);
+    }
   });
 });

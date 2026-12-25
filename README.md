@@ -1,6 +1,6 @@
-# Ad-Auction Interference Simulator
+# Same Wallet
 
-By [An Nguyen](https://github.com/aansensei) and [Toan Nguyen](https://github.com/kitgcoat118).
+**An ad auction A/B test simulator.** By [An Nguyen](https://github.com/aansensei) and [Toan Nguyen](https://github.com/kitgcoat118).
 
 **Can an A/B test tell you to ship a change that actually loses money?** In an ad marketplace it can, because treatment and control spend the same advertiser budgets.
 
@@ -10,7 +10,7 @@ This project simulates an ad auction market, computes the true effect of a new r
 
 ![Bar chart from the web app: the usual A/B test makes the wrong call in 2 of 3 simulated markets](.github/images/overview.png)
 
-*The Overview page of Same Wallet, the web app in this repository.*
+*The Overview page of the web app in this repository.*
 
 ## The problem
 
@@ -158,7 +158,7 @@ A student project for learning and research. The data is simulated, nothing here
 
 ## Cite this project
 
-Nguyen, C. T. A., & Nguyen, K. T. (2026). *Ad-auction interference simulator* [Computer software]. GitHub. https://github.com/aansensei/ad-auction-interference-sim
+Nguyen, C. T. A., & Nguyen, K. T. (2026). *Same Wallet: An ad auction A/B test simulator* [Computer software]. GitHub. https://github.com/aansensei/ad-auction-interference-sim
 
 GitHub also builds APA and BibTeX from [CITATION.cff](CITATION.cff) through "Cite this repository".
 

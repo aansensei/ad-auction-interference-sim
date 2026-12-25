@@ -3,6 +3,7 @@ import { useMotionValue, useReducedMotion, useTransform } from 'motion/react';
 
 import InteractiveWallet, { clampMoved } from '../../components/WalletCard/InteractiveWallet';
 import { percent } from '../../lib/format';
+import { tagline } from '../../data/pages';
 
 export default function Hero() {
   const reduced = useReducedMotion();
@@ -15,7 +16,10 @@ export default function Hero() {
   const reported = useTransform(lift, x => percent(x));
   return <section className="hero center">
     <div className="inner">
-      <h1 className="d1" tabIndex={-1}><MotionSpan>{first}</MotionSpan><br /><MotionSpan>{second}</MotionSpan></h1>
+      <div className="hero-title">
+        <p className="hero-name">{tagline}</p>
+        <h1 className="d1" tabIndex={-1}><MotionSpan>{first}</MotionSpan><br /><MotionSpan>{second}</MotionSpan></h1>
+      </div>
       <MotionP className="lead">{sentence}</MotionP>
       <InteractiveWallet moved={moved} />
       <div className="readouts">

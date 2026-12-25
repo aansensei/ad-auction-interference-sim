@@ -1,11 +1,13 @@
+export const tagline = 'Ad auction A/B test simulator';
+
 export type Page = { title: string; description: string; image: string; imageAlt: string };
 
 // one entry per page: used by the browser tab, search results and shared links
 export const pages = {
   '/': {
-    title: 'Same Wallet | Is your A/B test win real?',
-    description: 'Two versions of an ad share one budget, so an A/B test can count moved money as a win. See it happen, then check your own test for free.',
-    image: '/share.png', imageAlt: 'A wallet card split in two. The test reports +22.2%, the real gain is $0.',
+    title: `Same Wallet | ${tagline}`,
+    description: 'Is your A/B test win real? Two versions of an ad share one budget, so a test can count moved money as a win. See it happen, then check your own.',
+    image: '/share.png', imageAlt: 'Is your A/B test win real? A wallet card split in two: the test reports +22.2%, the real gain is $0.',
   },
   '/today': {
     title: 'What can I spend today? | Same Wallet',

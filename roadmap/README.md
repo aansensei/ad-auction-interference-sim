@@ -120,7 +120,7 @@ Không đọc reference vẫn code được tuần 1, nhưng sẽ không trả l
 **Web app** không cần service: Play đọc `frontend/public/data/results.json` tính sẵn, Check tính tại chỗ, Plan và Research đọc JSON do `analytics/` xuất. Mẫu từng file nằm trong `frontend/README.md`. Service dành cho thí nghiệm lớn (nhiều seed, nhiều auction).
 
 **Deploy**
-- Web app: **Cloudflare** (Workers static assets), gói miễn phí, file tĩnh không tính lượt tải. DS làm chủ project, thư mục build là `frontend`. Chưa nối, làm ở task D12 sau khi có số 50 seed. Việc cần làm: thêm file cấu hình của Cloudflare thay `frontend/vercel.json`, cho link trang con như `/plan` mở thẳng được, đặt `SITE_URL`, bật link xem thử cho pull request.
+- Web app: **Cloudflare** (Workers static assets), gói miễn phí, file tĩnh không tính lượt tải. DS làm chủ project, thư mục build là `frontend`. Chưa nối, làm ở task D12 sau khi có số 50 seed. Cấu hình đã có trong `frontend/wrangler.jsonc`, các ô cần điền trên Cloudflare nằm ở [frontend/README.md](../frontend/README.md).
 - Service: cần chỗ chạy container và Postgres. Chọn nhà cung cấp ở task C15 và xem giá lúc đó. `docker compose up` chạy được ở máy là bắt buộc, deploy công khai là phần cộng thêm.
 
 ## 4. CI/CD

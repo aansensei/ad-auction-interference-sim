@@ -123,8 +123,22 @@ All loading goes through `src/data/source.ts`. Only that file changes when a res
 
 | Variable at build time | What it does |
 | :--- | :--- |
-| `SITE_URL` | The public address, for example `https://example.com`. Without it, a Vercel build uses its own production domain. With neither, the sitemap and full links are left out |
+| `SITE_URL` | The public address, for example `https://example.com`. Without it a local build leaves out the sitemap and full links, and a Cloudflare build stops with an error |
 | `GOOGLE_SITE_VERIFICATION` | The code from Google Search Console, optional |
+
+## Deploy on Cloudflare
+
+`wrangler.jsonc` tells Cloudflare to serve `dist/` as plain files, with `404.html` and a real 404 status for unknown addresses. `public/_headers` lets browsers keep the files in `assets/` for a year, since their names change with their content.
+
+In the dashboard: Workers & Pages, Create application, GitHub, then this repository.
+
+| Setting | Value |
+| :--- | :--- |
+| Project name | `same-wallet`, the same as in `wrangler.jsonc` |
+| Root directory | `frontend` |
+| Build command | `npm run build` |
+| Deploy command | `npx wrangler deploy` |
+| Build variable | `SITE_URL`, the public address |
 
 On launch day:
 
