@@ -1,0 +1,1087 @@
+{
+  "version": 1,
+  "source": "Full simulator, separate 28-day runs",
+  "seeds": 10,
+  "rows": [
+    {
+      "budget": "loose",
+      "leak": "low",
+      "days": 7,
+      "design": "naive_user",
+      "wrong_decision_rate": 0.0,
+      "wrong_decision_se": 0.0,
+      "bias_pct": 0.1742054820802852,
+      "rmse_pct": 0.30231351009816987
+    },
+    {
+      "budget": "loose",
+      "leak": "low",
+      "days": 14,
+      "design": "naive_user",
+      "wrong_decision_rate": 0.0,
+      "wrong_decision_se": 0.0,
+      "bias_pct": 0.18063710746642148,
+      "rmse_pct": 0.30670948702267353
+    },
+    {
+      "budget": "loose",
+      "leak": "low",
+      "days": 28,
+      "design": "naive_user",
+      "wrong_decision_rate": 0.0,
+      "wrong_decision_se": 0.0,
+      "bias_pct": 0.18794391858354853,
+      "rmse_pct": 0.3156228027824121
+    },
+    {
+      "budget": "loose",
+      "leak": "low",
+      "days": 7,
+      "design": "budget_split",
+      "wrong_decision_rate": 0.0,
+      "wrong_decision_se": 0.0,
+      "bias_pct": 0.008218779985140756,
+      "rmse_pct": 0.27948365822656296
+    },
+    {
+      "budget": "loose",
+      "leak": "low",
+      "days": 14,
+      "design": "budget_split",
+      "wrong_decision_rate": 0.0,
+      "wrong_decision_se": 0.0,
+      "bias_pct": 0.035104145903288586,
+      "rmse_pct": 0.2788021067630566
+    },
+    {
+      "budget": "loose",
+      "leak": "low",
+      "days": 28,
+      "design": "budget_split",
+      "wrong_decision_rate": 0.0,
+      "wrong_decision_se": 0.0,
+      "bias_pct": 0.04480435017880646,
+      "rmse_pct": 0.29110835202075946
+    },
+    {
+      "budget": "loose",
+      "leak": "low",
+      "days": 7,
+      "design": "switchback",
+      "wrong_decision_rate": 0.0,
+      "wrong_decision_se": 0.0,
+      "bias_pct": 0.020546322386620908,
+      "rmse_pct": 0.08744372223127833
+    },
+    {
+      "budget": "loose",
+      "leak": "low",
+      "days": 14,
+      "design": "switchback",
+      "wrong_decision_rate": 0.0,
+      "wrong_decision_se": 0.0,
+      "bias_pct": 0.019730060283094097,
+      "rmse_pct": 0.056391189042269266
+    },
+    {
+      "budget": "loose",
+      "leak": "low",
+      "days": 28,
+      "design": "switchback",
+      "wrong_decision_rate": 0.0,
+      "wrong_decision_se": 0.0,
+      "bias_pct": 0.020189560298202736,
+      "rmse_pct": 0.04347399907331542
+    },
+    {
+      "budget": "loose",
+      "leak": "low",
+      "days": 7,
+      "design": "cluster",
+      "wrong_decision_rate": 0.1,
+      "wrong_decision_se": 0.09486832980505139,
+      "bias_pct": 4.0103159097752705,
+      "rmse_pct": 4.460637222320298
+    },
+    {
+      "budget": "loose",
+      "leak": "low",
+      "days": 14,
+      "design": "cluster",
+      "wrong_decision_rate": 0.1,
+      "wrong_decision_se": 0.09486832980505139,
+      "bias_pct": 4.069158096921945,
+      "rmse_pct": 4.507890370401031
+    },
+    {
+      "budget": "loose",
+      "leak": "low",
+      "days": 28,
+      "design": "cluster",
+      "wrong_decision_rate": 0.1,
+      "wrong_decision_se": 0.09486832980505139,
+      "bias_pct": 4.048972381385991,
+      "rmse_pct": 4.468035888262502
+    },
+    {
+      "budget": "medium",
+      "leak": "low",
+      "days": 7,
+      "design": "naive_user",
+      "wrong_decision_rate": 1.0,
+      "wrong_decision_se": 0.0,
+      "bias_pct": 6.809449589721067,
+      "rmse_pct": 6.858113933235209
+    },
+    {
+      "budget": "medium",
+      "leak": "low",
+      "days": 14,
+      "design": "naive_user",
+      "wrong_decision_rate": 1.0,
+      "wrong_decision_se": 0.0,
+      "bias_pct": 6.815573866294179,
+      "rmse_pct": 6.862474984501782
+    },
+    {
+      "budget": "medium",
+      "leak": "low",
+      "days": 28,
+      "design": "naive_user",
+      "wrong_decision_rate": 1.0,
+      "wrong_decision_se": 0.0,
+      "bias_pct": 6.827218433313758,
+      "rmse_pct": 6.873770332344733
+    },
+    {
+      "budget": "medium",
+      "leak": "low",
+      "days": 7,
+      "design": "budget_split",
+      "wrong_decision_rate": 0.0,
+      "wrong_decision_se": 0.0,
+      "bias_pct": 0.5828878108338409,
+      "rmse_pct": 0.616500746283272
+    },
+    {
+      "budget": "medium",
+      "leak": "low",
+      "days": 14,
+      "design": "budget_split",
+      "wrong_decision_rate": 0.0,
+      "wrong_decision_se": 0.0,
+      "bias_pct": 0.5530312739692056,
+      "rmse_pct": 0.581700241574641
+    },
+    {
+      "budget": "medium",
+      "leak": "low",
+      "days": 28,
+      "design": "budget_split",
+      "wrong_decision_rate": 0.0,
+      "wrong_decision_se": 0.0,
+      "bias_pct": 0.5324427255688202,
+      "rmse_pct": 0.5577128963751457
+    },
+    {
+      "budget": "medium",
+      "leak": "low",
+      "days": 7,
+      "design": "switchback",
+      "wrong_decision_rate": 0.9,
+      "wrong_decision_se": 0.09486832980505137,
+      "bias_pct": 6.161628452196731,
+      "rmse_pct": 6.23725534899441
+    },
+    {
+      "budget": "medium",
+      "leak": "low",
+      "days": 14,
+      "design": "switchback",
+      "wrong_decision_rate": 1.0,
+      "wrong_decision_se": 0.0,
+      "bias_pct": 6.107106844157016,
+      "rmse_pct": 6.146633685289344
+    },
+    {
+      "budget": "medium",
+      "leak": "low",
+      "days": 28,
+      "design": "switchback",
+      "wrong_decision_rate": 1.0,
+      "wrong_decision_se": 0.0,
+      "bias_pct": 6.232228741263936,
+      "rmse_pct": 6.266644829393127
+    },
+    {
+      "budget": "medium",
+      "leak": "low",
+      "days": 7,
+      "design": "cluster",
+      "wrong_decision_rate": 0.0,
+      "wrong_decision_se": 0.0,
+      "bias_pct": -0.8199464455574146,
+      "rmse_pct": 1.091554452093907
+    },
+    {
+      "budget": "medium",
+      "leak": "low",
+      "days": 14,
+      "design": "cluster",
+      "wrong_decision_rate": 0.0,
+      "wrong_decision_se": 0.0,
+      "bias_pct": -0.7992806329969283,
+      "rmse_pct": 1.0692519491987034
+    },
+    {
+      "budget": "medium",
+      "leak": "low",
+      "days": 28,
+      "design": "cluster",
+      "wrong_decision_rate": 0.0,
+      "wrong_decision_se": 0.0,
+      "bias_pct": -0.7929514883100397,
+      "rmse_pct": 1.0456636073181704
+    },
+    {
+      "budget": "tight",
+      "leak": "low",
+      "days": 7,
+      "design": "naive_user",
+      "wrong_decision_rate": 1.0,
+      "wrong_decision_se": 0.0,
+      "bias_pct": 4.476221431925147,
+      "rmse_pct": 4.563631753222879
+    },
+    {
+      "budget": "tight",
+      "leak": "low",
+      "days": 14,
+      "design": "naive_user",
+      "wrong_decision_rate": 1.0,
+      "wrong_decision_se": 0.0,
+      "bias_pct": 4.4810431197484535,
+      "rmse_pct": 4.565697755272989
+    },
+    {
+      "budget": "tight",
+      "leak": "low",
+      "days": 28,
+      "design": "naive_user",
+      "wrong_decision_rate": 1.0,
+      "wrong_decision_se": 0.0,
+      "bias_pct": 4.4931407417954805,
+      "rmse_pct": 4.577181826511438
+    },
+    {
+      "budget": "tight",
+      "leak": "low",
+      "days": 7,
+      "design": "budget_split",
+      "wrong_decision_rate": 0.0,
+      "wrong_decision_se": 0.0,
+      "bias_pct": 0.11476733570488727,
+      "rmse_pct": 0.3049126871405475
+    },
+    {
+      "budget": "tight",
+      "leak": "low",
+      "days": 14,
+      "design": "budget_split",
+      "wrong_decision_rate": 0.0,
+      "wrong_decision_se": 0.0,
+      "bias_pct": 0.08747632572981612,
+      "rmse_pct": 0.2169936348991841
+    },
+    {
+      "budget": "tight",
+      "leak": "low",
+      "days": 28,
+      "design": "budget_split",
+      "wrong_decision_rate": 0.0,
+      "wrong_decision_se": 0.0,
+      "bias_pct": 0.008657495457906617,
+      "rmse_pct": 0.04958863397237088
+    },
+    {
+      "budget": "tight",
+      "leak": "low",
+      "days": 7,
+      "design": "switchback",
+      "wrong_decision_rate": 0.9,
+      "wrong_decision_se": 0.09486832980505137,
+      "bias_pct": 4.312456070277557,
+      "rmse_pct": 4.41864150380898
+    },
+    {
+      "budget": "tight",
+      "leak": "low",
+      "days": 14,
+      "design": "switchback",
+      "wrong_decision_rate": 1.0,
+      "wrong_decision_se": 0.0,
+      "bias_pct": 4.179514548963539,
+      "rmse_pct": 4.24895866757407
+    },
+    {
+      "budget": "tight",
+      "leak": "low",
+      "days": 28,
+      "design": "switchback",
+      "wrong_decision_rate": 1.0,
+      "wrong_decision_se": 0.0,
+      "bias_pct": 4.271443907970067,
+      "rmse_pct": 4.335023766822622
+    },
+    {
+      "budget": "tight",
+      "leak": "low",
+      "days": 7,
+      "design": "cluster",
+      "wrong_decision_rate": 0.0,
+      "wrong_decision_se": 0.0,
+      "bias_pct": -0.02753975324989888,
+      "rmse_pct": 0.08519911315832218
+    },
+    {
+      "budget": "tight",
+      "leak": "low",
+      "days": 14,
+      "design": "cluster",
+      "wrong_decision_rate": 0.0,
+      "wrong_decision_se": 0.0,
+      "bias_pct": -0.018664567353644523,
+      "rmse_pct": 0.06087344713845786
+    },
+    {
+      "budget": "tight",
+      "leak": "low",
+      "days": 28,
+      "design": "cluster",
+      "wrong_decision_rate": 0.0,
+      "wrong_decision_se": 0.0,
+      "bias_pct": -0.022147387426469933,
+      "rmse_pct": 0.05966736996775716
+    },
+    {
+      "budget": "loose",
+      "leak": "medium",
+      "days": 7,
+      "design": "naive_user",
+      "wrong_decision_rate": 0.0,
+      "wrong_decision_se": 0.0,
+      "bias_pct": 0.15352482484007446,
+      "rmse_pct": 0.25561696202714335
+    },
+    {
+      "budget": "loose",
+      "leak": "medium",
+      "days": 14,
+      "design": "naive_user",
+      "wrong_decision_rate": 0.0,
+      "wrong_decision_se": 0.0,
+      "bias_pct": 0.14573764630362085,
+      "rmse_pct": 0.24672708445909516
+    },
+    {
+      "budget": "loose",
+      "leak": "medium",
+      "days": 28,
+      "design": "naive_user",
+      "wrong_decision_rate": 0.0,
+      "wrong_decision_se": 0.0,
+      "bias_pct": 0.15009371916138825,
+      "rmse_pct": 0.25196219162381595
+    },
+    {
+      "budget": "loose",
+      "leak": "medium",
+      "days": 7,
+      "design": "budget_split",
+      "wrong_decision_rate": 0.0,
+      "wrong_decision_se": 0.0,
+      "bias_pct": 0.005650159441283886,
+      "rmse_pct": 0.2363004987868972
+    },
+    {
+      "budget": "loose",
+      "leak": "medium",
+      "days": 14,
+      "design": "budget_split",
+      "wrong_decision_rate": 0.0,
+      "wrong_decision_se": 0.0,
+      "bias_pct": 0.03338825531075562,
+      "rmse_pct": 0.22228892705734096
+    },
+    {
+      "budget": "loose",
+      "leak": "medium",
+      "days": 28,
+      "design": "budget_split",
+      "wrong_decision_rate": 0.0,
+      "wrong_decision_se": 0.0,
+      "bias_pct": 0.028295329222693955,
+      "rmse_pct": 0.2311982232424248
+    },
+    {
+      "budget": "loose",
+      "leak": "medium",
+      "days": 7,
+      "design": "switchback",
+      "wrong_decision_rate": 0.0,
+      "wrong_decision_se": 0.0,
+      "bias_pct": 0.03642523010430665,
+      "rmse_pct": 0.08522986007365288
+    },
+    {
+      "budget": "loose",
+      "leak": "medium",
+      "days": 14,
+      "design": "switchback",
+      "wrong_decision_rate": 0.0,
+      "wrong_decision_se": 0.0,
+      "bias_pct": 0.029462437539145014,
+      "rmse_pct": 0.0599528518523882
+    },
+    {
+      "budget": "loose",
+      "leak": "medium",
+      "days": 28,
+      "design": "switchback",
+      "wrong_decision_rate": 0.0,
+      "wrong_decision_se": 0.0,
+      "bias_pct": 0.028032430605302583,
+      "rmse_pct": 0.04496888128889977
+    },
+    {
+      "budget": "loose",
+      "leak": "medium",
+      "days": 7,
+      "design": "cluster",
+      "wrong_decision_rate": 0.1,
+      "wrong_decision_se": 0.09486832980505139,
+      "bias_pct": 9.298547701105578,
+      "rmse_pct": 9.807519029270173
+    },
+    {
+      "budget": "loose",
+      "leak": "medium",
+      "days": 14,
+      "design": "cluster",
+      "wrong_decision_rate": 0.1,
+      "wrong_decision_se": 0.09486832980505139,
+      "bias_pct": 9.313727598046952,
+      "rmse_pct": 9.817505506306121
+    },
+    {
+      "budget": "loose",
+      "leak": "medium",
+      "days": 28,
+      "design": "cluster",
+      "wrong_decision_rate": 0.1,
+      "wrong_decision_se": 0.09486832980505139,
+      "bias_pct": 9.302492600304602,
+      "rmse_pct": 9.788072274284088
+    },
+    {
+      "budget": "medium",
+      "leak": "medium",
+      "days": 7,
+      "design": "naive_user",
+      "wrong_decision_rate": 1.0,
+      "wrong_decision_se": 0.0,
+      "bias_pct": 7.061447966247811,
+      "rmse_pct": 7.105034356057454
+    },
+    {
+      "budget": "medium",
+      "leak": "medium",
+      "days": 14,
+      "design": "naive_user",
+      "wrong_decision_rate": 1.0,
+      "wrong_decision_se": 0.0,
+      "bias_pct": 7.056556895393094,
+      "rmse_pct": 7.096954993379419
+    },
+    {
+      "budget": "medium",
+      "leak": "medium",
+      "days": 28,
+      "design": "naive_user",
+      "wrong_decision_rate": 1.0,
+      "wrong_decision_se": 0.0,
+      "bias_pct": 7.063644910473796,
+      "rmse_pct": 7.104833096649026
+    },
+    {
+      "budget": "medium",
+      "leak": "medium",
+      "days": 7,
+      "design": "budget_split",
+      "wrong_decision_rate": 0.0,
+      "wrong_decision_se": 0.0,
+      "bias_pct": 0.5002187862194851,
+      "rmse_pct": 0.5342339786991794
+    },
+    {
+      "budget": "medium",
+      "leak": "medium",
+      "days": 14,
+      "design": "budget_split",
+      "wrong_decision_rate": 0.0,
+      "wrong_decision_se": 0.0,
+      "bias_pct": 0.48923021950174617,
+      "rmse_pct": 0.5176220184078286
+    },
+    {
+      "budget": "medium",
+      "leak": "medium",
+      "days": 28,
+      "design": "budget_split",
+      "wrong_decision_rate": 0.0,
+      "wrong_decision_se": 0.0,
+      "bias_pct": 0.4665055828606812,
+      "rmse_pct": 0.48991055902213343
+    },
+    {
+      "budget": "medium",
+      "leak": "medium",
+      "days": 7,
+      "design": "switchback",
+      "wrong_decision_rate": 0.9,
+      "wrong_decision_se": 0.09486832980505137,
+      "bias_pct": 6.399290670358672,
+      "rmse_pct": 6.476352159116427
+    },
+    {
+      "budget": "medium",
+      "leak": "medium",
+      "days": 14,
+      "design": "switchback",
+      "wrong_decision_rate": 1.0,
+      "wrong_decision_se": 0.0,
+      "bias_pct": 6.349158559627234,
+      "rmse_pct": 6.38610964369466
+    },
+    {
+      "budget": "medium",
+      "leak": "medium",
+      "days": 28,
+      "design": "switchback",
+      "wrong_decision_rate": 1.0,
+      "wrong_decision_se": 0.0,
+      "bias_pct": 6.482303610619265,
+      "rmse_pct": 6.515076990817639
+    },
+    {
+      "budget": "medium",
+      "leak": "medium",
+      "days": 7,
+      "design": "cluster",
+      "wrong_decision_rate": 0.0,
+      "wrong_decision_se": 0.0,
+      "bias_pct": -1.390299031592449,
+      "rmse_pct": 1.6266237824859655
+    },
+    {
+      "budget": "medium",
+      "leak": "medium",
+      "days": 14,
+      "design": "cluster",
+      "wrong_decision_rate": 0.0,
+      "wrong_decision_se": 0.0,
+      "bias_pct": -1.3895266892987623,
+      "rmse_pct": 1.6290056012182794
+    },
+    {
+      "budget": "medium",
+      "leak": "medium",
+      "days": 28,
+      "design": "cluster",
+      "wrong_decision_rate": 0.0,
+      "wrong_decision_se": 0.0,
+      "bias_pct": -1.3623909053297911,
+      "rmse_pct": 1.5876062880335158
+    },
+    {
+      "budget": "tight",
+      "leak": "medium",
+      "days": 7,
+      "design": "naive_user",
+      "wrong_decision_rate": 1.0,
+      "wrong_decision_se": 0.0,
+      "bias_pct": 4.505684150754745,
+      "rmse_pct": 4.595123459778361
+    },
+    {
+      "budget": "tight",
+      "leak": "medium",
+      "days": 14,
+      "design": "naive_user",
+      "wrong_decision_rate": 1.0,
+      "wrong_decision_se": 0.0,
+      "bias_pct": 4.498678560783296,
+      "rmse_pct": 4.582682355898555
+    },
+    {
+      "budget": "tight",
+      "leak": "medium",
+      "days": 28,
+      "design": "naive_user",
+      "wrong_decision_rate": 1.0,
+      "wrong_decision_se": 0.0,
+      "bias_pct": 4.5057147547463465,
+      "rmse_pct": 4.590031591253667
+    },
+    {
+      "budget": "tight",
+      "leak": "medium",
+      "days": 7,
+      "design": "budget_split",
+      "wrong_decision_rate": 0.0,
+      "wrong_decision_se": 0.0,
+      "bias_pct": 0.10249896338521247,
+      "rmse_pct": 0.2923748822456049
+    },
+    {
+      "budget": "tight",
+      "leak": "medium",
+      "days": 14,
+      "design": "budget_split",
+      "wrong_decision_rate": 0.0,
+      "wrong_decision_se": 0.0,
+      "bias_pct": 0.08201439288306744,
+      "rmse_pct": 0.2108304759696315
+    },
+    {
+      "budget": "tight",
+      "leak": "medium",
+      "days": 28,
+      "design": "budget_split",
+      "wrong_decision_rate": 0.0,
+      "wrong_decision_se": 0.0,
+      "bias_pct": 0.002902152111929901,
+      "rmse_pct": 0.04944796381993726
+    },
+    {
+      "budget": "tight",
+      "leak": "medium",
+      "days": 7,
+      "design": "switchback",
+      "wrong_decision_rate": 0.9,
+      "wrong_decision_se": 0.09486832980505137,
+      "bias_pct": 4.366257572822445,
+      "rmse_pct": 4.472297221187875
+    },
+    {
+      "budget": "tight",
+      "leak": "medium",
+      "days": 14,
+      "design": "switchback",
+      "wrong_decision_rate": 1.0,
+      "wrong_decision_se": 0.0,
+      "bias_pct": 4.235903906744089,
+      "rmse_pct": 4.303626715496971
+    },
+    {
+      "budget": "tight",
+      "leak": "medium",
+      "days": 28,
+      "design": "switchback",
+      "wrong_decision_rate": 1.0,
+      "wrong_decision_se": 0.0,
+      "bias_pct": 4.321990573112553,
+      "rmse_pct": 4.388277559439181
+    },
+    {
+      "budget": "tight",
+      "leak": "medium",
+      "days": 7,
+      "design": "cluster",
+      "wrong_decision_rate": 0.0,
+      "wrong_decision_se": 0.0,
+      "bias_pct": -0.03699911475153694,
+      "rmse_pct": 0.06713066104887296
+    },
+    {
+      "budget": "tight",
+      "leak": "medium",
+      "days": 14,
+      "design": "cluster",
+      "wrong_decision_rate": 0.0,
+      "wrong_decision_se": 0.0,
+      "bias_pct": -0.026890413520230805,
+      "rmse_pct": 0.05289884118112451
+    },
+    {
+      "budget": "tight",
+      "leak": "medium",
+      "days": 28,
+      "design": "cluster",
+      "wrong_decision_rate": 0.0,
+      "wrong_decision_se": 0.0,
+      "bias_pct": -0.024243214528727464,
+      "rmse_pct": 0.04797591842569377
+    },
+    {
+      "budget": "loose",
+      "leak": "high",
+      "days": 7,
+      "design": "naive_user",
+      "wrong_decision_rate": 0.0,
+      "wrong_decision_se": 0.0,
+      "bias_pct": 0.13014943818668634,
+      "rmse_pct": 0.21037553668756181
+    },
+    {
+      "budget": "loose",
+      "leak": "high",
+      "days": 14,
+      "design": "naive_user",
+      "wrong_decision_rate": 0.0,
+      "wrong_decision_se": 0.0,
+      "bias_pct": 0.12671317823415684,
+      "rmse_pct": 0.21122835810726187
+    },
+    {
+      "budget": "loose",
+      "leak": "high",
+      "days": 28,
+      "design": "naive_user",
+      "wrong_decision_rate": 0.0,
+      "wrong_decision_se": 0.0,
+      "bias_pct": 0.12316855099651747,
+      "rmse_pct": 0.2028598557762153
+    },
+    {
+      "budget": "loose",
+      "leak": "high",
+      "days": 7,
+      "design": "budget_split",
+      "wrong_decision_rate": 0.0,
+      "wrong_decision_se": 0.0,
+      "bias_pct": -0.013066163844444034,
+      "rmse_pct": 0.1960519916938327
+    },
+    {
+      "budget": "loose",
+      "leak": "high",
+      "days": 14,
+      "design": "budget_split",
+      "wrong_decision_rate": 0.0,
+      "wrong_decision_se": 0.0,
+      "bias_pct": 0.00018417043762264385,
+      "rmse_pct": 0.19189441717429337
+    },
+    {
+      "budget": "loose",
+      "leak": "high",
+      "days": 28,
+      "design": "budget_split",
+      "wrong_decision_rate": 0.0,
+      "wrong_decision_se": 0.0,
+      "bias_pct": 0.00056503611316705,
+      "rmse_pct": 0.18397572399139622
+    },
+    {
+      "budget": "loose",
+      "leak": "high",
+      "days": 7,
+      "design": "switchback",
+      "wrong_decision_rate": 0.0,
+      "wrong_decision_se": 0.0,
+      "bias_pct": 0.0629376021722372,
+      "rmse_pct": 0.11544387938336312
+    },
+    {
+      "budget": "loose",
+      "leak": "high",
+      "days": 14,
+      "design": "switchback",
+      "wrong_decision_rate": 0.0,
+      "wrong_decision_se": 0.0,
+      "bias_pct": 0.05396339207564659,
+      "rmse_pct": 0.08745426772452426
+    },
+    {
+      "budget": "loose",
+      "leak": "high",
+      "days": 28,
+      "design": "switchback",
+      "wrong_decision_rate": 0.0,
+      "wrong_decision_se": 0.0,
+      "bias_pct": 0.05665847116389289,
+      "rmse_pct": 0.08250337019087577
+    },
+    {
+      "budget": "loose",
+      "leak": "high",
+      "days": 7,
+      "design": "cluster",
+      "wrong_decision_rate": 0.1,
+      "wrong_decision_se": 0.09486832980505139,
+      "bias_pct": 17.444228227688406,
+      "rmse_pct": 18.26680659478553
+    },
+    {
+      "budget": "loose",
+      "leak": "high",
+      "days": 14,
+      "design": "cluster",
+      "wrong_decision_rate": 0.1,
+      "wrong_decision_se": 0.09486832980505139,
+      "bias_pct": 17.499999102430515,
+      "rmse_pct": 18.29718630519796
+    },
+    {
+      "budget": "loose",
+      "leak": "high",
+      "days": 28,
+      "design": "cluster",
+      "wrong_decision_rate": 0.1,
+      "wrong_decision_se": 0.09486832980505139,
+      "bias_pct": 17.480774727560604,
+      "rmse_pct": 18.279486245631706
+    },
+    {
+      "budget": "medium",
+      "leak": "high",
+      "days": 7,
+      "design": "naive_user",
+      "wrong_decision_rate": 1.0,
+      "wrong_decision_se": 0.0,
+      "bias_pct": 7.445960464345321,
+      "rmse_pct": 7.493954229419842
+    },
+    {
+      "budget": "medium",
+      "leak": "high",
+      "days": 14,
+      "design": "naive_user",
+      "wrong_decision_rate": 1.0,
+      "wrong_decision_se": 0.0,
+      "bias_pct": 7.443883540829647,
+      "rmse_pct": 7.490697294160001
+    },
+    {
+      "budget": "medium",
+      "leak": "high",
+      "days": 28,
+      "design": "naive_user",
+      "wrong_decision_rate": 1.0,
+      "wrong_decision_se": 0.0,
+      "bias_pct": 7.440436736930814,
+      "rmse_pct": 7.486363176507833
+    },
+    {
+      "budget": "medium",
+      "leak": "high",
+      "days": 7,
+      "design": "budget_split",
+      "wrong_decision_rate": 0.0,
+      "wrong_decision_se": 0.0,
+      "bias_pct": 0.44472583332401006,
+      "rmse_pct": 0.4665903177633319
+    },
+    {
+      "budget": "medium",
+      "leak": "high",
+      "days": 14,
+      "design": "budget_split",
+      "wrong_decision_rate": 0.0,
+      "wrong_decision_se": 0.0,
+      "bias_pct": 0.417367857137344,
+      "rmse_pct": 0.43855560022556034
+    },
+    {
+      "budget": "medium",
+      "leak": "high",
+      "days": 28,
+      "design": "budget_split",
+      "wrong_decision_rate": 0.0,
+      "wrong_decision_se": 0.0,
+      "bias_pct": 0.3866855952480164,
+      "rmse_pct": 0.4051712205508459
+    },
+    {
+      "budget": "medium",
+      "leak": "high",
+      "days": 7,
+      "design": "switchback",
+      "wrong_decision_rate": 0.9,
+      "wrong_decision_se": 0.09486832980505137,
+      "bias_pct": 6.781648441891294,
+      "rmse_pct": 6.8694476067118275
+    },
+    {
+      "budget": "medium",
+      "leak": "high",
+      "days": 14,
+      "design": "switchback",
+      "wrong_decision_rate": 1.0,
+      "wrong_decision_se": 0.0,
+      "bias_pct": 6.724792681511023,
+      "rmse_pct": 6.768486825048798
+    },
+    {
+      "budget": "medium",
+      "leak": "high",
+      "days": 28,
+      "design": "switchback",
+      "wrong_decision_rate": 1.0,
+      "wrong_decision_se": 0.0,
+      "bias_pct": 6.8661882835237025,
+      "rmse_pct": 6.905278355479242
+    },
+    {
+      "budget": "medium",
+      "leak": "high",
+      "days": 7,
+      "design": "cluster",
+      "wrong_decision_rate": 0.0,
+      "wrong_decision_se": 0.0,
+      "bias_pct": -1.8465499373444347,
+      "rmse_pct": 2.0926167234072985
+    },
+    {
+      "budget": "medium",
+      "leak": "high",
+      "days": 14,
+      "design": "cluster",
+      "wrong_decision_rate": 0.0,
+      "wrong_decision_se": 0.0,
+      "bias_pct": -1.8736078645663976,
+      "rmse_pct": 2.1255054320884947
+    },
+    {
+      "budget": "medium",
+      "leak": "high",
+      "days": 28,
+      "design": "cluster",
+      "wrong_decision_rate": 0.0,
+      "wrong_decision_se": 0.0,
+      "bias_pct": -1.8803618803858981,
+      "rmse_pct": 2.1217902082914923
+    },
+    {
+      "budget": "tight",
+      "leak": "high",
+      "days": 7,
+      "design": "naive_user",
+      "wrong_decision_rate": 1.0,
+      "wrong_decision_se": 0.0,
+      "bias_pct": 4.508765806261896,
+      "rmse_pct": 4.618956089076023
+    },
+    {
+      "budget": "tight",
+      "leak": "high",
+      "days": 14,
+      "design": "naive_user",
+      "wrong_decision_rate": 1.0,
+      "wrong_decision_se": 0.0,
+      "bias_pct": 4.5058110599981065,
+      "rmse_pct": 4.6129181334938805
+    },
+    {
+      "budget": "tight",
+      "leak": "high",
+      "days": 28,
+      "design": "naive_user",
+      "wrong_decision_rate": 1.0,
+      "wrong_decision_se": 0.0,
+      "bias_pct": 4.5022636850084385,
+      "rmse_pct": 4.60595654233807
+    },
+    {
+      "budget": "tight",
+      "leak": "high",
+      "days": 7,
+      "design": "budget_split",
+      "wrong_decision_rate": 0.0,
+      "wrong_decision_se": 0.0,
+      "bias_pct": 0.09321972216220775,
+      "rmse_pct": 0.2771242203294738
+    },
+    {
+      "budget": "tight",
+      "leak": "high",
+      "days": 14,
+      "design": "budget_split",
+      "wrong_decision_rate": 0.0,
+      "wrong_decision_se": 0.0,
+      "bias_pct": 0.07388695413240942,
+      "rmse_pct": 0.20408170375913323
+    },
+    {
+      "budget": "tight",
+      "leak": "high",
+      "days": 28,
+      "design": "budget_split",
+      "wrong_decision_rate": 0.0,
+      "wrong_decision_se": 0.0,
+      "bias_pct": 0.0004771418778581893,
+      "rmse_pct": 0.05135086905736763
+    },
+    {
+      "budget": "tight",
+      "leak": "high",
+      "days": 7,
+      "design": "switchback",
+      "wrong_decision_rate": 1.0,
+      "wrong_decision_se": 0.0,
+      "bias_pct": 4.433475820873483,
+      "rmse_pct": 4.5507935933549515
+    },
+    {
+      "budget": "tight",
+      "leak": "high",
+      "days": 14,
+      "design": "switchback",
+      "wrong_decision_rate": 1.0,
+      "wrong_decision_se": 0.0,
+      "bias_pct": 4.303542469756634,
+      "rmse_pct": 4.383275908234091
+    },
+    {
+      "budget": "tight",
+      "leak": "high",
+      "days": 28,
+      "design": "switchback",
+      "wrong_decision_rate": 1.0,
+      "wrong_decision_se": 0.0,
+      "bias_pct": 4.38171170120414,
+      "rmse_pct": 4.4627644929826
+    },
+    {
+      "budget": "tight",
+      "leak": "high",
+      "days": 7,
+      "design": "cluster",
+      "wrong_decision_rate": 0.0,
+      "wrong_decision_se": 0.0,
+      "bias_pct": -0.023745894569436876,
+      "rmse_pct": 0.03814344829121642
+    },
+    {
+      "budget": "tight",
+      "leak": "high",
+      "days": 14,
+      "design": "cluster",
+      "wrong_decision_rate": 0.0,
+      "wrong_decision_se": 0.0,
+      "bias_pct": -0.024471825873587646,
+      "rmse_pct": 0.032742601088355715
+    },
+    {
+      "budget": "tight",
+      "leak": "high",
+      "days": 28,
+      "design": "cluster",
+      "wrong_decision_rate": 0.0,
+      "wrong_decision_se": 0.0,
+      "bias_pct": -0.022049162905830588,
+      "rmse_pct": 0.029437530191513638
+    }
+  ]
+}

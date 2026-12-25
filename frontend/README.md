@@ -29,10 +29,10 @@ engine + algorithms  ->  data/*.parquet  ->  analytics  ->  frontend/public/data
 | `public/data/results.json` | `python -m analytics.report`, copied from `report/results.json` | Overview, Play, Plan picker, Research | Main run, 50 seeds |
 | `public/data/markets.json` | `scripts/export_markets.py` | Overview, the wall of 50 cards | Main run, 50 seeds |
 | `public/data/early.json` | `scripts/export_early.py`, from early 10-seed simulator runs | Plan call map, Research split-wallet chart | Early version |
-| `public/data/plan.json` | `analytics/`, after the full batch | Plan | Not yet |
+| `public/data/plan.json` | `analytics/plan.py` | Plan, the cards by test length | 28-day runs, 10 seeds |
 | `public/data/benchmark.json` | `analytics/`, after the full batch | Research | Not yet |
 
-A missing `plan.json` or `benchmark.json` is normal. The page then says what it is waiting for and shows no numbers.
+A missing `benchmark.json` is normal. The page then says what it is waiting for. Without `plan.json`, the Plan page leaves out the cards.
 
 ### Units
 
@@ -82,6 +82,11 @@ python -m scripts.export_markets --root data/official --seeds 50 --source "Full 
 ### plan.json
 
 One row for each combination of market, design and duration. The values below only show the types.
+
+```bash
+python -m engine.runner --root data/official_plan --seeds 10 --plan --workers 5
+python -m analytics.plan --root data/official_plan --seeds 10 --source "Full simulator, separate 28-day runs" --out frontend/public/data/plan.json
+```
 
 ```text
 {

@@ -45,7 +45,7 @@ Ba mốc ở mục 6 là cổng kiểm tra. Mốc 2 quan trọng nhất.
 
 **Check tính gì.** Trước test hai nhóm thu 50 và 50, trong lúc test thu 55 và 45. A/B test báo hơn 22%, nhưng tổng vẫn 100, nên phần hơn là lấy của nhóm kia. Đây là dấu hiệu cảnh báo, không phải kết luận: doanh thu còn đổi theo mùa, nên trang phải nói rõ và có ô nhập xu hướng chung. Số người dùng nhập chỉ nằm trong trình duyệt của họ, không gửi đi đâu.
 
-**Plan lấy số từ đâu.** Đọc `frontend/public/data/plan.json`, do `analytics/` xuất ra sau batch đầy đủ. Mỗi dòng là một tổ hợp ngân sách, `leak`, số ngày và kiểu test. Chưa có file thì trang ghi là đang chờ, không hiện số nào.
+**Plan lấy số từ đâu.** Đọc `frontend/public/data/plan.json`, do `analytics/plan.py` xuất ra. Mỗi dòng là một tổ hợp ngân sách, `leak`, số ngày và kiểu test. Mới có 10 seed nên trang hiện số sàn sai trên 10 và ghi rõ là mẫu nhỏ, không hiện phần trăm.
 
 **Lab (stretch)** cho người dùng tự chạy thí nghiệm nhỏ ngay trên web, bằng chính code Python của repo qua Pyodide, không viết lại simulator bằng JavaScript.
 
@@ -161,15 +161,15 @@ Xong thì mở pull request vào `main`, người kia review, merge, xóa branch
 
 ## 6. Task
 
-**Tiến độ (24/12/2026)**
+**Tiến độ (25/12/2026)**
 
 | Trạng thái | Task |
 | :--- | :--- |
-| Xong, nằm trên `main` | C1 đến C8 (đã có ví, hai cách pacing và runner), D1 đến D9, D11 (có bảng chính), D12 (bản đầu, chưa deploy), D14 (3 seed, R-004), D18 (thử sớm 10 seed, R-009), D19 (thử sớm 10 seed, R-010), D20 |
+| Xong, nằm trên `main` | C1 đến C8 (đã có ví, hai cách pacing và runner), D1 đến D9, D11 (có bảng chính), D12 (bản đầu, chưa deploy), D14 (3 seed, R-004), D15 (10 seed, R-014), D18 (thử sớm 10 seed, R-009), D19 (thử sớm 10 seed, R-010), D20 |
 | Đạt | **Mốc 2** và phần số của **Mốc 3**: bảng chính 50 seed với ví khít (R-011), đã vào README, report và web |
-| Trên `main`, mới chạy trên dữ liệu giả | D13, D15, D16 |
-| Đang chạy | Batch cho trang Plan (D15), rồi 50 seed với ví lệch (R-012 mới có 10) |
-| Tiếp theo | CM: C12, C13. DS: D15, D17, rồi deploy (D12) |
+| Trên `main`, mới chạy trên dữ liệu giả | D13, D16 |
+| Chạy tiếp | 50 seed với ví lệch (R-012 mới có 10) |
+| Tiếp theo | CM: C12, C13. DS: test A/A trên simulator, D17, rồi deploy (D12) |
 
 ### Số chính thức: chạy những gì
 
@@ -189,7 +189,7 @@ Xong thì mở pull request vào `main`, người kia review, merge, xóa branch
 - Đo ngày 24/12 trên máy DS, cỡ mặc định: khoảng 17 giây khi chạy một mình, trung bình 30 giây mỗi run khi chạy 5 tiến trình. 1.200 run mất khoảng 2 tiếng và 11 GB.
 - Đừng dùng `--force` để chạy lại rồi tắt giữa chừng: `run.json` cũ còn đó nên file hỏng bị coi là xong. Xóa thư mục run đó rồi chạy lại.
 - Chạy xong thì `python -m analytics.report` cho từng thư mục, rồi ghi số vào `results.md`.
-- Batch cho trang Plan (3 mức `leak`, 28 ngày, mục 0) là batch khác, làm sau hai batch này.
+- Batch cho trang Plan (3 mức `leak`, 28 ngày, mục 0) là batch khác, đã chạy 10 seed (R-014).
 
 **Đã đổi trong `engine/simulator.py`, nhờ Toan xem lại:** `budget_noise` và `budget_mix` trong `calibrate_budgets`, và tham số `models`, `fit_models` để dùng model CTR làm bản mới (D14). Không đặt gì thì mọi thứ chạy như cũ.
 

@@ -203,7 +203,7 @@ export default function SplitBalance({ data }: { data: Early }) {
         <p className="cap">Biggest wallets split, out of {data.partial_split.total_wallets}</p>
       </div>
 
-      <div className="picker-tabs balance-budget-tabs" role="group" aria-label="Budget level">
+      <div className="balance-budget-tabs" role="group" aria-label="Budget level">
         <i aria-hidden="true" style={{ transform: `translateX(${ratioOrder.indexOf(ratio) * 100}%)` }} />
         {ratioOrder.map(item => (
           <button
