@@ -165,27 +165,28 @@ Xong thì mở pull request vào `main`, người kia review, merge, xóa branch
 
 | Trạng thái | Task |
 | :--- | :--- |
-| Xong, nằm trên `main` | C1 đến C8 (đã có ví, hai cách pacing và runner), D1 đến D5, D12 (bản đầu, chưa deploy), D14 (3 seed, R-004), D18 (thử sớm 10 seed, R-009), D19 (thử sớm 10 seed, R-010), D20 |
-| Trên `main`, mới chạy trên dữ liệu giả | D6 đến D9, D11 (chưa có kết quả), D13, D15, D16. Có batch từ C7 thì chạy lại trên kết quả của simulator |
-| Đang chạy | Số chính thức bằng runner của C7: Mốc 2 (10 seed) rồi Mốc 3 (50 seed). DS chạy và ghi vào `results.md` |
-| Tiếp theo | CM: C12, C13. DS: D11, D15, D17 bằng số chính thức, rồi deploy (D12) |
+| Xong, nằm trên `main` | C1 đến C8 (đã có ví, hai cách pacing và runner), D1 đến D9, D11 (có bảng chính), D12 (bản đầu, chưa deploy), D14 (3 seed, R-004), D18 (thử sớm 10 seed, R-009), D19 (thử sớm 10 seed, R-010), D20 |
+| Đạt | **Mốc 2** và phần số của **Mốc 3**: bảng chính 50 seed với ví khít (R-011), đã vào README, report và web |
+| Trên `main`, mới chạy trên dữ liệu giả | D13, D15, D16 |
+| Đang chạy | Batch cho trang Plan (D15), rồi 50 seed với ví lệch (R-012 mới có 10) |
+| Tiếp theo | CM: C12, C13. DS: D15, D17, rồi deploy (D12) |
 
 ### Số chính thức: chạy những gì
 
-**Vì sao phải chạy hai kiểu ví.** Ví mặc định đúng bằng mức advertiser đã tiêu dưới bản cũ. Ở ngân sách vừa, bản mới lời hay lỗ tùy vào chính giả định này: ví khít thì lift thật -1,4%, ví lệch 50% thì khoảng +1,6% đến +2% (thử sớm, 2 seed, xem R-005 trong [results.md](results.md)). Chỉ chạy một kiểu thì kết luận không đứng vững.
+**Vì sao phải chạy hai kiểu ví.** Ví mặc định đúng bằng mức advertiser đã tiêu dưới bản cũ. Ở ngân sách vừa, bản mới lời hay lỗ tùy vào chính giả định này: ví khít thì lift thật -1,9%, ví lệch thì +1,6% (R-011 và R-012 trong [results.md](results.md)). Chỉ chạy một kiểu thì kết luận không đứng vững.
 
 **Phải chạy gì**
 
 | Batch | `auction.budget_noise` | Lưu ở |
 | :--- | :--- | :--- |
-| Ví khít | 0 | `data/design=.../budget=.../seed=.../metrics.parquet` |
-| Ví lệch | 0,5 | `data/noise_0.5/design=.../budget=.../seed=.../metrics.parquet` |
+| Ví khít, đã đủ 50 seed | 0 | `data/official/design=.../budget=.../seed=.../metrics.parquet` |
+| Ví lệch, mới 10 seed | 0,5 | `data/official_noise_0.5/design=.../budget=.../seed=.../metrics.parquet` |
 
 - Mỗi batch: ngân sách `2.0`, `1.0`, `0.4` và 8 thư mục `global_control`, `global_treatment`, `naive_user`, `budget_split`, `cluster`, `switchback_1h`, `switchback_4h`, `switchback_12h`. 50 seed là 1.200 run.
 - **Không ghi chung một thư mục.** Đường dẫn không có chỗ cho `budget_noise`, nên batch sau sẽ đè batch trước.
 - Cùng seed thì mọi thiết kế có cùng market, lượt khách và ví. Runner chỉ đổi config rồi gọi `run_experiment(cfg)`, không tự tạo số ngẫu nhiên.
 - Thứ tự: 10 seed cho cả hai batch trước (Mốc 2), xem số ổn rồi mới chạy đủ 50 seed (Mốc 3).
-- Đo ngày 24/12 trên máy DS, cỡ mặc định: khoảng 17 giây khi chạy một mình, khoảng 26 giây mỗi run khi chạy 5 tiến trình. 1.200 run mất chừng 100 phút nếu máy không làm việc nặng khác, và khoảng 11 GB.
+- Đo ngày 24/12 trên máy DS, cỡ mặc định: khoảng 17 giây khi chạy một mình, trung bình 30 giây mỗi run khi chạy 5 tiến trình. 1.200 run mất khoảng 2 tiếng và 11 GB.
 - Đừng dùng `--force` để chạy lại rồi tắt giữa chừng: `run.json` cũ còn đó nên file hỏng bị coi là xong. Xóa thư mục run đó rồi chạy lại.
 - Chạy xong thì `python -m analytics.report` cho từng thư mục, rồi ghi số vào `results.md`.
 - Batch cho trang Plan (3 mức `leak`, 28 ngày, mục 0) là batch khác, làm sau hai batch này.
