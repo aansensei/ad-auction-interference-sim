@@ -2,6 +2,8 @@ import { test, expect, type Page, type Locator } from '@playwright/test';
 import { noAxe } from './axe';
 import plan from '../fixtures/plan.json' with { type: 'json' };
 import benchmark from '../fixtures/benchmark.json' with { type: 'json' };
+import data from '../../public/data/results.json' with { type: 'json' };
+import { percent } from '../../src/lib/format';
 
 const routes = ['/', '/today', '/play', '/check', '/plan', '/research', '/methodology', '/about', '/authors', '/not-found'];
 const upright = [[360, 640], [344, 882], [393, 852], [440, 956], [466, 678], [669, 951], [720, 800], [884, 690]];
@@ -176,8 +178,8 @@ test('short landscape cut uses both still states', async ({ page }) => {
   await ready(page,'/');
   await page.getByTestId('cut-story').scrollIntoViewIfNeeded();
   await expect(page.locator('.cut-static .cut-stage')).toHaveCount(2);
-  await expect(page.getByTestId('cut-reported').first()).toHaveText('+5.4%');
-  await expect(page.getByTestId('cut-reported').last()).toHaveText('\u22123.1%');
+  await expect(page.getByTestId('cut-reported').first()).toHaveText(percent(data.results.medium.naive_user));
+  await expect(page.getByTestId('cut-reported').last()).toHaveText(percent(data.results.medium.budget_split));
 });
 
 for (const [width,height] of [[393,852],[852,393]]) {

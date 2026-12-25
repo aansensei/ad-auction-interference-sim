@@ -17,7 +17,7 @@ import './Methodology.css';
 const sections = [
   ['market', 'The market'], ['truth', 'The real effect'], ['designs', 'Four ways to split'],
   ['lift', 'Measured lift'], ['range', 'Range and call'], ['score', 'Scoring a test'],
-  ['early', 'Early results'], ['check', 'The Check page'], ['today', 'The Today page'],
+  ['early', 'The runs'], ['check', 'The Check page'], ['today', 'The Today page'],
 ] as const;
 type SectionId = typeof sections[number][0];
 const facts = [
@@ -31,7 +31,7 @@ function Section({ id, children }: { id: SectionId; children: ReactNode }) {
   const i = sections.findIndex(([key]) => key === id);
   return <section className={'method-section method-' + id} id={id} aria-labelledby={id + '-heading'}>
     <p className="method-index" aria-hidden="true">{i + 1}</p>
-    <h2 id={id + '-heading'} className="d2" tabIndex={-1}>{id === 'early' ? 'Where the early results come from' : sections[i][1]}</h2>{children}
+    <h2 id={id + '-heading'} className="d2" tabIndex={-1}>{id === 'early' ? 'Where the numbers come from' : sections[i][1]}</h2>{children}
   </section>;
 }
 
@@ -89,7 +89,7 @@ export default function Methodology() {
             <p>A bid is the value of a click times its chance.</p>
             <Equation name="auction" note="w is the value of a click, log-normal with parameters 0 and 0.3. The script A is the set of advertisers who may bid. If no bid clears the reserve, revenue is zero." />
             <p>Each advertiser belongs to one of 20 categories and always bids for its own category. It bids for other visitors with a small chance called the leak. Traffic is highest at 20:00.</p>
-            <aside className="method-note"><strong>Daily budgets.</strong><p>Each advertiser has a daily wallet and adjusts its bids every 15 minutes so the money lasts. The full results with budgets are not ready yet.</p></aside>
+            <aside className="method-note"><strong>Daily budgets.</strong><p>Each advertiser has a daily wallet and adjusts its bids every 15 minutes so the money lasts.</p></aside>
           </Section>
           <Section id="truth"><p className="lead">A real company sees one world. We run the same market twice with the same visitors, arrival times and luck: all old, then all new.</p>
             <WorldsFigure />
@@ -124,15 +124,15 @@ export default function Methodology() {
               <Equation name="wrong" />
             </div>
           </Section>
-          <Section id="early"><p className="lead">The early results on Overview, Play and the Plan picker come from a smaller model, not the main simulator. It has 100 advertisers, 50,000 auctions, 3 seeds and no ranges. It splits auctions at random, not visitors.</p>
-            <p>The map of wrong calls on Plan and the split wallet chart on Research come from the full simulator: 2,000 users, 200 advertisers, 25,000 auctions and 14 test days in each of 10 markets. The new version is a model that learned from past clicks. It is one kind of market, so read them as early results.</p>
+          <Section id="early"><p className="lead">Overview, Play and the Plan picker use the main simulator: 50,000 visitors, 200 advertisers and 100,000 auctions a day, with 7 days before the test and 14 test days. Each number is an average over 50 simulated markets.</p>
+            <p>The map of wrong calls on Plan and the split wallet chart on Research come from smaller, earlier runs of it: 2,000 users, 200 advertisers, 25,000 auctions and 14 test days in each of 10 markets. The new version is a model that learned from past clicks. It is one kind of market, so read them as early results.</p>
             <p>Each advertiser gets a loose, medium or tight budget.</p>
             <BudgetFigure />
             <Equation name="budget" note="S(1) is the spending when nobody lowers a bid, with the old click chances." />
-            <p>Every advertiser multiplies its bids by a pacing multiplier. The model corrects it in 200 small steps, so spending gets close to the budget.</p>
+            <p>Before the simulator was ready, we checked the idea on a smaller model with 100 advertisers, 50,000 auctions and 3 seeds. Every advertiser multiplies its bids by a pacing multiplier. That model corrects it in 200 small steps, so spending gets close to the budget.</p>
             <Equation name="pacing" note="j counts the steps from zero. One step can only change a bid by a factor between 0.8 and 1.25, and nobody bids above full value." />
             <p>The smaller model approximates a first-price pacing equilibrium (<Link to="/research">Conitzer et al., 2022</Link>). Unlike the main simulator, it uses an exponential click model and has no category routing.</p>
-            {results.status === 'ready' ? <p>A gain counts when it is above {results.data.ship_threshold_pct.toFixed(1)}%. The main simulator uses the same line, but the whole range must be above it.</p> : <p role="status" className="cap">{sourceMessage(results.status)}</p>}
+            {results.status === 'ready' ? <p>A gain counts when it is above {results.data.ship_threshold_pct.toFixed(1)}%. On Overview and Play the average has to be above it. In a single test the whole range has to be above it.</p> : <p role="status" className="cap">{sourceMessage(results.status)}</p>}
           </Section>
           <div className="method-tools">
             <Section id="check"><p className="lead">How much of the new group's gain did the old group lose?</p>

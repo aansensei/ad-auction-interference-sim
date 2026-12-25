@@ -72,7 +72,7 @@ export default function Plan() {
     <PageMeta {...pages['/plan']} />
     <div className="inner"><h1 className="d2" tabIndex={-1}>Four ways to split a wallet.</h1>
       {source.status === 'ready' ? <MarketResults plan={source.data} /> :
-        <><p className="lead page-lead">Pick your budgets and see which test you can trust. The picker uses a small model. The map below uses early runs of the full simulator.</p>{source.status !== 'missing' && <p className="cap market-source" role="status">{sourceMessage(source.status)}</p>}
+        <><p className="lead page-lead">Pick your budgets and see which test you can trust. The picker shows averages over 50 simulated markets. The map below shows single tests from smaller, earlier runs.</p>{source.status !== 'missing' && <p className="cap market-source" role="status">{sourceMessage(source.status)}</p>}
           {results.status === 'ready' && <BudgetPicker data={results.data} />}</>}
       {early.status === 'ready' ? <NearScreen placeholder="call-map-space"><CallMap data={early.data} /></NearScreen> : early.status !== 'loading' && <p className="cap market-source" role="status">{sourceMessage(early.status)}</p>}
       <Link className="cap calculation-link" to={source.status === 'ready' ? '/methodology#score' : '/methodology#early'}>How this is calculated</Link>

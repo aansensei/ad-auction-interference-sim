@@ -17,7 +17,7 @@ export const pages = {
   '/play': {
     title: 'Would you ship it? | Same Wallet',
     description: 'Read six ad test results and decide which ones to launch. Then turn over each card to see what really happened.',
-    image: '/share/play.png', imageAlt: 'A metal card with a test result of +5.4% and the question: would you ship it?',
+    image: '/share/play.png', imageAlt: 'A metal card with a test result of +5.0% and the question: would you ship it?',
   },
   '/check': {
     title: 'A/B test check: new money, or moved money? | Same Wallet',
