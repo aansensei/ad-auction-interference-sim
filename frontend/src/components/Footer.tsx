@@ -30,6 +30,7 @@ export default function Footer({ dark }: { dark: boolean }) {
           <Link to="/about" viewTransition>About</Link>
           <a target="_blank" rel="noreferrer" href={REPO}>Source code</a>
           <a target="_blank" rel="noreferrer" href={`${REPO}/issues`}>Report an issue</a>
+          <a target="_blank" rel="noreferrer" href={`${REPO}/blob/main/LICENSE`}>MIT License</a>
         </nav>
         <nav aria-labelledby="footer-authors">
           <h2 id="footer-authors">Authors</h2>
@@ -39,7 +40,7 @@ export default function Footer({ dark }: { dark: boolean }) {
         </nav>
       </div>
       <div className="footer-legal">
-        <p>&copy; 2026 An Nguyen and Toan Nguyen</p>
+        <p>&copy; 2026 An Nguyen and Toan Nguyen. Open source under the MIT License.</p>
         <p>Simulated data. It says nothing about any real company.</p>
       </div>
       <Disclaimer />

@@ -14,7 +14,7 @@ function about(site: string) {
   return { '@context': 'https://schema.org', '@graph': [
     { '@type': 'WebSite', name: 'Same Wallet', alternateName: `Same Wallet: ${tagline}`, url: site + '/' },
     { '@type': 'WebApplication', name: 'Same Wallet', url: site + '/', description: pages['/'].description, image: site + pages['/'].image,
-      applicationCategory: 'BusinessApplication', operatingSystem: 'Any', sameAs: 'https://github.com/aansensei/ad-auction-interference-sim', inLanguage: 'en', isAccessibleForFree: true,
+      applicationCategory: 'BusinessApplication', operatingSystem: 'Any', sameAs: 'https://github.com/aansensei/ad-auction-interference-sim', inLanguage: 'en', isAccessibleForFree: true, license: 'https://opensource.org/license/mit',
       author: [person('An Nguyen', 'aansensei'), person('Toan Nguyen', 'kitgcoat118')] },
   ] };
 }

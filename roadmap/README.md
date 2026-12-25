@@ -202,7 +202,7 @@ Xong thì mở pull request vào `main`, người kia review, merge, xóa branch
 - [ ] **S3** Chốt chữ ký hàm và schema trong architecture doc. Chốt luôn: ở chế độ `synthetic_lift`, `pred_ctr` bằng `true_ctr` đã nhân `(1 + lift)` cho advertiser ở treatment. Khi có model CTR thì `true_ctr` không đổi và `pred_ctr` lấy từ model.
 - [x] **S4** Thêm `pyarrow`, `duckdb` vào `requirements.txt`.
 - [ ] **S5** Bật bảo vệ branch `main` (cần pull request và CI xanh): repo Settings, Branches.
-- [ ] **S6** Hai người chọn license cho repo. Chưa có license thì người khác không được phép dùng lại code, kể cả repo public.
+- [x] **S6** License của repo là MIT, đứng tên cả hai: [LICENSE](../LICENSE).
 
 ### Tuần 1: chạy được từ đầu đến cuối
 

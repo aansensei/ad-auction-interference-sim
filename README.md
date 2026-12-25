@@ -179,6 +179,10 @@ Nguyen, C. T. A., & Nguyen, K. T. (2026). *Same Wallet: An ad auction A/B test s
 
 GitHub also builds APA and BibTeX from [CITATION.cff](CITATION.cff) through "Cite this repository".
 
+## License
+
+[MIT](LICENSE). You may use, change and share the code and documents if you keep the copyright notice. The license does not cover work by other people, such as the paper in `reference/papers/`, the profile pictures and company names. The [disclaimer](DISCLAIMER.md) also applies.
+
 ## References
 
 APA 7th edition. The note under each source is our own summary of what this project took from it.
