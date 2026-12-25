@@ -168,7 +168,7 @@ test('axe on every page and both Play faces', async ({ page }) => {
       await scrollCut(page, .6);
       await noAxe(page);
       await page.locator('.home-findings').scrollIntoViewIfNeeded();
-      await expect(page.locator('.finding-market')).toHaveCount(3);
+      await expect(page.locator('.wall-card')).toHaveCount(50);
       await noAxe(page);
     }
     if (path === '/play') {

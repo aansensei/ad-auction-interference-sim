@@ -398,6 +398,9 @@
 }
 
 .balance-notes a {
+  display: inline-block;
+  padding-block: 13px;
+  margin-block: -13px;
   color: var(--ink);
 }
 

@@ -7,8 +7,9 @@
 .brand-orange { fill: var(--orange); }
 .navigation-dark .brand-silver, .footer-dark .brand-silver { fill: #d5d7da; }
 
+/* dark enough to read while a black panel passes under the header */
 .navigation-links { display: flex; gap: 32px; font-size: 14px; }
-.navigation-links a { position: relative; display: inline-flex; align-items: center; min-height: var(--nav-height); color: var(--soft); text-decoration: none; transition: color .2s; }
+.navigation-links a { position: relative; display: inline-flex; align-items: center; min-height: var(--nav-height); color: #636366; text-decoration: none; transition: color .2s; }
 .navigation-links a[aria-current] { color: inherit; }
 .navigation-links a::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--orange); transform: scaleX(0); transform-origin: left; transition: transform .35s cubic-bezier(.22,1,.36,1); }
 .navigation-links a[aria-current]::after { transform: none; }

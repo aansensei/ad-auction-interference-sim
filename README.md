@@ -8,7 +8,7 @@ This project simulates an ad auction market, computes the true effect of a new r
 
 > **Status:** the main run is done: 50 simulated markets, 4 designs, 3 budget levels. The web app is not online yet.
 
-![Bar chart from the web app: the usual A/B test makes the wrong call at 2 of 3 budget levels](.github/images/overview.png)
+![Fifty cards from the web app, one per simulated market, turning from the gain the usual A/B test reported to the loss that was true. At medium budgets all 50 calls were wrong](.github/images/overview.png)
 
 *The Overview page of the web app in this repository.*
 

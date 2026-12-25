@@ -32,6 +32,8 @@ export type DecisionMapRow = { wallets: WalletRule; budget_ratio: MapRatio; trut
 export type PartialPoint = { budget_ratio: PartialRatio; split_wallets: PartialStop; money_pct: number; truth_pct: number; lift_pct: number; error_points: number; worse_than_none: number };
 export type PartialPart = { budget_ratio: PartialRatio; split_wallets: PartStop; measured_big_25: number; measured_rest: number; true_big_25: number; true_rest: number };
 export type Early = { version: 1; source: string; seeds: number; ship_threshold_pct: number; decision_map: DecisionMapRow[]; partial_split: { total_wallets: number; points: PartialPoint[]; parts: PartialPart[] } };
+export type MarketTest = { lift_pct: number[]; launch: boolean[]; wrong: boolean[] };
+export type Markets = { version: 1; source: string; seeds: number; budgets: Record<Budget, { truth_pct: number[] } & Record<TestedDesign, MarketTest>> };
 export type SourceState<T> = { status: 'loading' } | { status: 'missing' } | { status: 'invalid' } | { status: 'error' } | { status: 'ready'; data: T };
 
 const object = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
@@ -111,8 +113,20 @@ export function validEarly(v: unknown): v is Early {
   return ptsOk && partsOk;
 }
 
-type SourceMap = { results: Results; plan: Plan; benchmark: Benchmark; early: Early };
-const validators: { [K in keyof SourceMap]: (v: unknown) => v is SourceMap[K] } = { results: validResults, plan: validPlan, benchmark: validBenchmark, early: validEarly };
+export function validMarkets(v: unknown): v is Markets {
+  if (!object(v) || !sourceHeader(v) || !hasSeeds(v) || !object(v.budgets)) return false;
+  const full = (list: unknown, ok: (x: unknown) => boolean) => Array.isArray(list) && list.length === v.seeds && list.every(ok);
+  const flag = (x: unknown) => typeof x === 'boolean';
+  const blocks = v.budgets;
+  return budgets.every(b => {
+    const block = blocks[b];
+    return object(block) && full(block.truth_pct, finite) && [block.naive_user, block.budget_split].every(t =>
+      object(t) && full(t.lift_pct, finite) && full(t.launch, flag) && full(t.wrong, flag));
+  });
+}
+
+type SourceMap = { results: Results; plan: Plan; benchmark: Benchmark; early: Early; markets: Markets };
+const validators: { [K in keyof SourceMap]: (v: unknown) => v is SourceMap[K] } = { results: validResults, plan: validPlan, benchmark: validBenchmark, early: validEarly, markets: validMarkets };
 
 export async function loadSource<K extends keyof SourceMap>(name: K): Promise<SourceState<SourceMap[K]>> {
   let response: Response;
