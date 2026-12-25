@@ -28,17 +28,17 @@ Chúng ta xây một sàn đấu giá giả lập. Vì tự dựng, ta chạy đ
 
 - **Vấn đề có thật:** LinkedIn (Liu et al.) và Meta (Liao et al.) đều công bố paper về đúng vấn đề này. Xem [reference/README.md](../reference/README.md).
 - **Đo bằng quyết định, không chỉ bằng bias:** người ra quyết định cần biết "có nên ship không", nên metric đầu bảng là tỉ lệ quyết định sai.
-- **Kết quả thử ban đầu** (từ `scripts/toy_check.py`, bản rút gọn, chưa phải kết quả chính thức):
+- **Kết quả chính** (simulator đầy đủ, 50 seed, ví bằng mức tiêu cũ nhân hệ số, mục R-011 trong [results.md](results.md)):
 
 | Ngân sách | Revenue lift thật | Naive A/B đo | Budget-Split đo |
 | :--- | :--- | :--- | :--- |
-| Dư (loose) | +6,74% | +6,91% | +6,81% |
-| Vừa (medium) | **-3,57%** | **+5,36%** | -3,07% |
-| Thiếu (tight) | 0,00% | +5,16% | +0,02% |
+| Dư (loose) | +5,91% | +6,03% | +5,86% |
+| Vừa (medium) | **-1,91%** | **+4,95%** | -1,40% |
+| Thiếu (tight) | +0,02% | +4,76% | +0,02% |
 
-Ở mức medium, Naive A/B bảo ship, trong khi thật ra thuật toán làm giảm doanh thu.
+Ở mức medium, Naive A/B bảo ship ở cả 50 sàn, trong khi thật ra thuật toán làm giảm doanh thu.
 
-Bản thử này dùng first-price pacing equilibrium, 100 advertiser, 50.000 auction, 3 seed, chưa có confidence interval, chưa có PID. Project thật phải tái lập được hiện tượng này bằng simulator đầy đủ.
+Đặt ví lệch khỏi mức tiêu cũ thì ở mức medium thuật toán lại làm tăng doanh thu 1,6% (R-012, mới 10 seed). Nói về con số -1,91% thì phải nói kèm điều này.
 
 ## 3. Người xem nhận được gì
 
@@ -59,10 +59,10 @@ Web app là trang tĩnh trong `frontend/`, deploy bằng Cloudflare, nên chạy
 - [x] Market, traffic, router, writer (D1 đến D5).
 - [x] Hàm đấu giá first-price (C1).
 - [x] Simulator có ví ngân sách, pacing và hai ví cho Budget-Split (C2 đến C6).
-- [ ] Batch 50 seed (C7): **chưa có**. Đây là phần đang quyết định Mốc 2 và Mốc 3.
-- [x] Web app: bản đầu trong `frontend/`, chưa deploy. Play dùng số toy model, Plan và Research chờ simulator.
-- [x] Analytics (D6 đến D9) và model CTR (D13): có code và test, mới chạy trên dữ liệu giả.
-- [ ] Report (D11): có cách đo và lệnh điền kết quả, **chưa có số**.
+- [x] Batch 50 seed (C7) với ví khít. Ví lệch mới có 10 seed.
+- [x] Web app: bản đầu trong `frontend/`, chưa deploy. Overview, Play và phần đầu của Plan dùng bảng chính 50 seed. Phần còn lại của Plan và bảng benchmark chờ batch riêng.
+- [x] Analytics (D6 đến D9), đã chấm trên batch chính. Model CTR (D13) có code và test.
+- [x] Report (D11): có cách đo, bảng chính, biểu đồ và giới hạn.
 
 ## 5. Các quyết định thiết kế đã chốt
 

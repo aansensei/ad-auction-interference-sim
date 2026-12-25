@@ -6,9 +6,9 @@
 
 This project simulates an ad auction market, computes the true effect of a new ranking model, and measures how often four experiment designs (Naive user-level, Advertiser Cluster, Switchback, Budget-Split) lead to the wrong launch decision as budgets get tight.
 
-> **Status: early stage.** The simulator now has budgets and pacing, but the full batch of 50 seeds has not run yet. The numbers below come from a small feasibility check, `scripts/toy_check.py`.
+> **Status:** the main run is done: 50 simulated markets, 4 designs, 3 budget levels. The web app is not online yet.
 
-![Bar chart from the web app: the usual A/B test makes the wrong call in 2 of 3 simulated markets](.github/images/overview.png)
+![Bar chart from the web app: the usual A/B test makes the wrong call at 2 of 3 budget levels](.github/images/overview.png)
 
 *The Overview page of the web app in this repository.*
 
@@ -20,22 +20,32 @@ Here is what happened. An advertiser has $100 a day. In the test, the new versio
 
 (The team is made up. The bias is known: Basse et al., 2016; Liu et al., 2021.) This project adds an open simulator that compares four experiment designs across budget levels and scores them by how often they lead to the wrong launch decision, a question Johari et al. (2024) study for other marketplaces.
 
-## Early signal
+## Results
 
-Revenue lift of treatment over control, from the toy check (first-price pacing equilibrium, Conitzer et al., 2022; 100 advertisers, 50,000 auctions, 3 seeds, no confidence intervals).
+Change in revenue when the new version replaces the old one, averaged over 50 simulated markets. Each market has 50,000 users, 200 advertisers and 100,000 auctions a day, tested for 14 days.
 
-| Budgets | True effect | Naive A/B says | Budget-Split says |
-| :--- | :--- | :--- | :--- |
-| Loose | +6.74% | +6.91% | +6.81% |
-| Medium | **-3.57%** | **+5.36%** | -3.07% |
-| Tight | 0.00% | +5.16% | +0.02% |
+| Budgets | True effect | Naive A/B says | Budget-Split says | Naive wrong calls | Budget-Split wrong calls |
+| :--- | ---: | ---: | ---: | ---: | ---: |
+| Loose | +5.91% | +6.03% | +5.86% | 0 of 50 | 0 of 50 |
+| Medium | **-1.91%** | **+4.95%** | -1.40% | **50 of 50** | 0 of 50 |
+| Tight | +0.02% | +4.76% | +0.02% | **50 of 50** | 0 of 50 |
 
-With medium budgets the naive test recommends shipping a model that lowers revenue.
+- **With medium budgets, the naive test launches a change that loses money, in all 50 markets.**
+- With tight budgets it reports a gain of almost 5% that does not exist. Almost all of the budget money is spent either way.
+- Switching the whole market back and forth over time does not fix it: 49 or 50 wrong calls of 50 at both levels.
+- Giving each version its own half of every budget made no wrong call here. It still reads 0.5 points too high at medium budgets, so its 95% range holds the truth only 70% of the time there.
+
+![Share of wrong launch decisions for six tests at three budget levels. At medium and tight budgets, Naive A/B and Switchback are wrong 98% to 100% of the time. Budget-Split and Advertiser Cluster are never wrong there.](report/figures/decisions.png)
+
+**The loss depends on how budgets are set.** Here each budget equals what the advertiser spent under the old version, times a level. In a first run with uneven budgets (10 markets), medium budgets give a true gain of 1.60%. Naive A/B still reads +4.82%, but launching is then the right call in 8 of 10 markets. At tight budgets it is wrong 10 of 10 times either way.
+
+Full table with error bars: [report](report/README.md#4-results). Where each number comes from: entries R-011 and R-012 in the [results log](roadmap/results.md).
 
 ## What this does not claim
 
 - The market is simulated. The numbers say nothing about how large the error is at a real company.
-- Three seeds and no confidence intervals make this a signal, not a result. The full run will use 50 seeds.
+- 50 of 50 means this kind of market, with these budgets. It is not the error rate of A/B tests in general.
+- Advertisers keep the same budget and the same value per click during the test.
 - Shared budgets misleading an A/B test is not our discovery. See [References](#references).
 - The Check page gives a warning sign from four revenue numbers. It cannot prove that money was moved.
 
@@ -44,7 +54,7 @@ With medium budgets the naive test recommends shipping a model that lowers reven
 | You | What you can do here |
 | :--- | :--- |
 | Run ads or launch features | See what daily budget makes your month's money last, play "Ship or not?", or check whether a test you already ran may only have moved money |
-| Design experiments | Compare the four designs before you start a test (needs the full run) |
+| Design experiments | Compare the four designs in the [results](report/README.md#4-results) before you start a test |
 | Build estimators | Score your own against a known truth with the [benchmark](benchmark/README.md) |
 
 ## Designs compared
@@ -66,7 +76,7 @@ flowchart LR
     ana --> out["Report and web app"]
 ```
 
-The report has its method but no results yet. Full diagrams: [roadmap/system-architecture.md](roadmap/system-architecture.md).
+Full diagrams: [roadmap/system-architecture.md](roadmap/system-architecture.md).
 
 ## What works today
 
@@ -74,13 +84,13 @@ The report has its method but no results yet. Full diagrams: [roadmap/system-arc
 | :--- | :--- |
 | Market, traffic, treatment assignment, first-price auction | Works |
 | Advertiser budgets, pacing, and split wallets for Budget-Split | Works |
-| Estimators for the four designs, confidence intervals, sample ratio check | Works, tested on generated data |
+| Estimators for the four designs, confidence intervals, sample ratio check | Works, used in the main run |
 | Click model (matrix factorization) as the new version, in place of a made up lift | Works, tried on 3 seeds |
 | [Benchmark](benchmark/README.md) that scores your own estimator against a known truth | Works on practice data |
-| Web app: a daily budget page, a launch decision game and a check for your own test | Runs locally. The game uses the toy check numbers, the other two use what you type |
-| Batch runner for 50 seeds | **Next** |
-| [Technical report](report/README.md): method and the command that fills in the results | Written, tested on practice data |
-| Main result table, numbers for the Plan and Research pages | Waits for the 50 seed batch |
+| Web app: a daily budget page, a launch decision game and a check for your own test | Runs locally. The game uses the main run, the other two use what you type |
+| Batch runner | Works, 1,200 runs for the main table |
+| [Technical report](report/README.md): method, main table, charts, limits | Has the main results |
+| Uneven budgets with 50 markets, numbers by test length for the Plan page | **Next** |
 | Experiment service (FastAPI, Postgres job queue, workers) | Planned |
 
 ## Run it
@@ -91,10 +101,17 @@ Python 3.11, the version CI runs.
 pip install -r requirements.txt
 ```
 
-The toy check behind the table above. It takes a few minutes.
+A quick look at the problem on a small model. It takes a few minutes.
 
 ```powershell
 python scripts/toy_check.py
+```
+
+The main results: 1,200 runs, about 2 hours with 5 workers and 11 GB of disk. Runs that are already done are skipped, so you can stop and continue.
+
+```powershell
+python -m engine.runner --root data/official --seeds 50 --workers 5
+python -m analytics.report --root data/official --seeds 50 --source "Full simulator" --out report
 ```
 
 The benchmark, on practice data with a fixed 5% effect:

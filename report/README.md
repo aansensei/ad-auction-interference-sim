@@ -2,7 +2,7 @@
 
 Cao Thien An Nguyen and Khanh Toan Nguyen
 
-> **Status:** the method is written, the results are not in yet. They need the full batch of 50 seeds. Until then the only numbers here are an early signal from a small model.
+> **In short:** when advertisers run short of money, a normal A/B test launched the wrong change in 50 of 50 simulated markets. Splitting every budget in two made no wrong call. How much money the change really makes depends on how budgets are set.
 
 ## 1. Question
 
@@ -23,7 +23,9 @@ We simulate the same market twice, once with everyone on the old model and once 
 | Switchback (Bojinov et al., 2023) | Blocks of 1, 4 or 12 hours. The whole market switches | Days |
 | Advertiser Cluster | Groups of advertisers that rarely compete | Advertiser groups |
 
-Each budget level is a multiple of what advertisers would spend with no limit: loose is 2.0, medium is 1.0, tight is 0.4.
+Each budget level is a multiple of what the advertiser would spend under the old model with no limit: loose is 2.0, medium is 1.0, tight is 0.4.
+
+**The market.** 50,000 users, 200 advertisers in 20 categories, 100,000 first-price auctions a day, 7 days before the test and 14 test days. Bids are corrected every 15 minutes so the daily budget lasts. The new model changes each advertiser's predicted clicks by its own amount, between -10% and +20%. 50 seeds give 50 different markets.
 
 ## 3. How we measure
 
@@ -45,20 +47,56 @@ Each seed is a different market, so the wrong decision rate is a share of simula
 ## 4. Results
 
 <!-- results start -->
-No results yet. This part is written by the command in section 7.
+Source: Full simulator, 50 seeds.
+
+| Budget | Design | True lift | Bias | RMSE | 95% range holds the truth | Wrong launch | Missed launch | Wrong decision |
+| :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Loose | Naive A/B | +5.91% | +0.12% (se 0.04%) | 0.33% | 98% | 0% | 0% | **0%** (0% to 7%) |
+| Loose | Budget-Split | +5.91% | -0.05% (se 0.05%) | 0.33% | 98% | 0% | 0% | **0%** (0% to 7%) |
+| Loose | Switchback, 1 hour | +5.91% | +0.04% (se 0.01%) | 0.08% | 94% | 0% | 0% | **0%** (0% to 7%) |
+| Loose | Switchback, 4 hours | +5.91% | +0.03% (se 0.01%) | 0.07% | 96% | 0% | 0% | **0%** (0% to 7%) |
+| Loose | Switchback, 12 hours | +5.91% | +0.01% (se 0.01%) | 0.07% | 92% | 0% | 0% | **0%** (0% to 7%) |
+| Loose | Advertiser Cluster | +5.91% | +4.22% (se 0.21%) | 4.47% | 50% | 0% | 2% | **2%** (0% to 10%) |
+| Medium | Naive A/B | -1.91% | +6.86% (se 0.11%) | 6.90% | 0% | 100% | 0% | **100%** (93% to 100%) |
+| Medium | Budget-Split | -1.91% | +0.51% (se 0.03%) | 0.54% | 70% | 0% | 0% | **0%** (0% to 7%) |
+| Medium | Switchback, 1 hour | -1.91% | +6.72% (se 0.10%) | 6.76% | 0% | 100% | 0% | **100%** (93% to 100%) |
+| Medium | Switchback, 4 hours | -1.91% | +6.16% (se 0.10%) | 6.20% | 0% | 100% | 0% | **100%** (93% to 100%) |
+| Medium | Switchback, 12 hours | -1.91% | +5.18% (se 0.11%) | 5.24% | 0% | 98% | 0% | **98%** (90% to 100%) |
+| Medium | Advertiser Cluster | -1.91% | -0.61% (se 0.08%) | 0.82% | 94% | 0% | 0% | **0%** (0% to 7%) |
+| Tight | Naive A/B | +0.02% | +4.74% (se 0.14%) | 4.83% | 0% | 100% | 0% | **100%** (93% to 100%) |
+| Tight | Budget-Split | +0.02% | -0.00% (se 0.01%) | 0.10% | 100% | 0% | 0% | **0%** (0% to 7%) |
+| Tight | Switchback, 1 hour | +0.02% | +4.59% (se 0.12%) | 4.67% | 0% | 100% | 0% | **100%** (93% to 100%) |
+| Tight | Switchback, 4 hours | +0.02% | +4.30% (se 0.13%) | 4.39% | 0% | 100% | 0% | **100%** (93% to 100%) |
+| Tight | Switchback, 12 hours | +0.02% | +3.85% (se 0.15%) | 3.99% | 0% | 100% | 0% | **100%** (93% to 100%) |
+| Tight | Advertiser Cluster | +0.02% | -0.02% (se 0.01%) | 0.05% | 94% | 0% | 0% | **0%** (0% to 7%) |
+
+![Wrong decision rate of each design at each budget level](figures/decisions.png)
+
+![Bias of each design at each budget level](figures/bias.png)
 <!-- results end -->
 
-### Early signal from a small model
+### What the table says
 
-Average revenue lift over 3 seeds, no error bars. Entry R-001 in the [results log](../roadmap/results.md).
+- **Naive A/B** is close to the truth with loose budgets. At medium budgets the true lift is negative in every market (from -2.72% to -1.22%), and the test reports a gain in every one (from +2.81% to +7.52%). At tight budgets it reports +4.76% when nothing changes.
+- **Switchback** has the same problem, a little smaller with longer blocks. The new version spends money early in the day that the old version would have had later. This explanation fits the pattern, but we have not tested it on its own.
+- **Budget-Split** made no wrong decision in 150 tests. Its weak spot is medium budgets: it reads 0.51 points too high, in all 50 markets, so the 95% range holds the truth 70% of the time instead of 95%.
+- **Advertiser Cluster** made one wrong decision in 150 tests, but its number is not reliable. At loose budgets it reads 4.22 points too high.
 
-| Budget | True lift | Naive A/B says | Budget-Split says |
-| :--- | ---: | ---: | ---: |
-| Loose | +6.74% | +6.91% | +6.81% |
-| Medium | **-3.57%** | **+5.36%** | -3.07% |
-| Tight | 0.00% | +5.16% | +0.02% |
+A wrong decision rate of 0% means 0 of 50. The true rate could still be as high as 7%.
 
-With medium budgets, Naive A/B points to a gain while revenue falls. The full simulator has to show this again before we call it a result. Liu et al. (2021) did not see the sign flip in their own tests, so we treat it as a hypothesis.
+### Does it depend on how budgets are set?
+
+Yes, at medium budgets. In the main table each budget equals past spending times a level. We also ran a market where each budget is off from that by a random amount (`budget_noise` 0.5). **This run has 10 markets so far, so read it as early.**
+
+| Budget | True lift | Naive A/B says | Budget-Split says | Naive wrong | Budget-Split wrong |
+| :--- | ---: | ---: | ---: | ---: | ---: |
+| Loose | +4.53% | +5.59% | +4.56% | 0 of 10 | 0 of 10 |
+| Medium | +1.60% | +4.82% | +1.66% | 2 of 10 | 1 of 10 |
+| Tight | +0.02% | +4.63% | +0.01% | 10 of 10 | 0 of 10 |
+
+Advertiser Cluster does worse here: it misses a good launch in 8 of 10 markets at medium budgets.
+
+The naive test still overstates the gain by 3 to 5 points when money is short. What changes is whether launching is a mistake: with uneven budgets, revenue at the medium level goes up in all 10 markets. So the sign flip is real in the first setting and absent in the second. Liu et al. (2021) did not see it in their own tests either.
 
 ## 5. Why budgets matter: the pacing equilibrium
 
@@ -75,7 +113,7 @@ This gives three cases to expect:
 
 - **Loose budgets.** Almost every $\mu_i$ is 1. One arm's spending does not limit the other, so Naive A/B should be close to the truth.
 - **Tight budgets.** Everyone spends the whole budget under either model. Revenue is $\sum_i B_i$ both times, so the true lift is 0 no matter how good the new model is.
-- **Medium budgets.** Some run out and some do not. A new model changes who wins and who runs out, and revenue can move either way.
+- **Medium budgets.** Some run out and some do not. A new model changes who wins and who runs out, and revenue can move either way. It fell with matched budgets and rose with uneven ones (section 4).
 
 Naive A/B breaks because $\mu_i$ depends on spending in both arms together. If the new model raises $p_{ij}$ in its arm, that arm bids more, $\mu_i$ falls for every advertiser who is short of money, and the old arm loses auctions it would have won on its own. Budget-Split gives each arm its own $B_i$, so each arm finds its own equilibrium.
 
@@ -83,6 +121,7 @@ Naive A/B breaks because $\mu_i$ depends on spending in both arms together. If t
 
 - The market is simulated. The numbers say nothing about how large the error is at a real company.
 - The results hold for the budget levels, competition and auction rules we ran, not for every ad platform.
+- The main table sets every budget to past spending times a level. Uneven budgets change the true lift, and have 10 markets so far.
 - Advertisers do not react to the test. They keep the same budget and the same value per click.
 - Budget-Split halves every budget. A very small budget may behave differently once it is cut, which Liao et al. (2025) discuss.
 - Switchback has few days and Advertiser Cluster has few groups, so both have wide ranges and can miss a real gain.
@@ -90,10 +129,11 @@ Naive A/B breaks because $\mu_i$ depends on spending in both arms together. If t
 
 ## 7. Reproduce
 
-After a full batch, this writes the table, both charts and `results.json` for the web app:
+The first command runs 1,200 simulations. The second writes the table, both charts and `results.json` for the web app:
 
 ```powershell
-python -m analytics.report --root data --seeds 50 --source "Simulator, leak 0.01" --out report
+python -m engine.runner --root data/official --seeds 50 --workers 5
+python -m analytics.report --root data/official --seeds 50 --source "Full simulator" --out report
 ```
 
 ## References

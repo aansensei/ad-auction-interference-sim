@@ -11,7 +11,7 @@ Hai paper chính mới được đọc phần abstract, phần mở đầu và c
 - **Vấn đề:** trong marketplace, chia ngẫu nhiên theo người mua hay người bán đều bị bias, vì nhóm này lấy phần của nhóm kia (cannibalization).
 - **Ý tưởng:** chia user thành hai bucket, chia ngân sách mỗi campaign theo tỉ lệ bucket. Kết quả là hai thị trường độc lập, mỗi thị trường một arm.
 - **Vì sao không chỉ dùng switchback:** hiệu ứng có thể kéo từ khung giờ này sang khung sau (carryover), khó phân tích.
-- **Lưu ý khi viết report:** dữ liệu thật của họ cho thấy Naive đo cao hơn khoảng một đến hai lần, và họ chưa gặp trường hợp bias làm đổi dấu. Toy check của mình có đổi dấu ở ngân sách vừa, nên coi đó là giả thuyết cần simulator xác nhận.
+- **Lưu ý khi viết report:** dữ liệu thật của họ cho thấy Naive đo cao hơn khoảng một đến hai lần, và họ chưa gặp trường hợp bias làm đổi dấu. Simulator của mình có đổi dấu ở ngân sách vừa khi ví bằng mức tiêu cũ (R-011), nhưng không đổi dấu khi ví lệch (R-012). Viết ra ngoài thì nói cả hai.
 - **Mình lấy:** thiết kế Budget-Split.
 - **Đọc:** abstract, phần 1, 2.2 (ví dụ 1), 2.3, 3. Chi tiết trang và giải thích: [reading-guide-ds.md](../reference/reading-guide-ds.md), [reading-guide-cs-math.md](../reference/reading-guide-cs-math.md).
 - **Trả lời được:** vì sao chia ví thì hết bias? Vì sao phải chia cả user?

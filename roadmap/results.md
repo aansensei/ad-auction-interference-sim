@@ -37,6 +37,8 @@ Mẫu:
 
 ### R-001: bias của Naive và Budget-Split, toy check
 
+**Đã thay bằng R-011:** README, web và report giờ dùng số của simulator đầy đủ.
+
 | Ngân sách | Lift thật | Naive đo | Budget-Split đo |
 | :--- | :--- | :--- | :--- |
 | Dư (loose) | +6,74% | +6,91% | +6,81% |
@@ -48,7 +50,7 @@ Mẫu:
 - **Lệnh:** `python scripts/toy_check.py`
 - **Cỡ và seed:** 100 advertiser, 50.000 auction, trung bình 3 seed.
 - **Giới hạn:** chưa có khoảng tin cậy, chia nhóm theo auction chứ không theo user, ví dùng pacing equilibrium chứ chưa có PID. Phải tái lập bằng simulator ở Mốc 2.
-- **Dùng ở:** README, `project-plan.md`, trang Home và Play.
+- **Dùng ở:** `project-plan.md`, ghi rõ là bản thử.
 
 ### R-002: model CTR mới so với cách lấy trung bình, `leak` 0,1
 
@@ -299,13 +301,65 @@ Quan sát:
 - **Giới hạn:** cần log mọi giá thầu, kể cả bên thua và bên hết tiền. Giả định advertiser không đổi giá vì đang có test, và nền tảng biết ví mỗi ngày. Chưa so với cách sửa của [Liao và Kroer](references.md). Cùng 10 seed cho mọi ô nên 60 lần không độc lập.
 - **Dùng ở:** chưa dùng ở đâu ngoài repo.
 
+### R-011: bảng chính, 50 seed, ví bằng mức tiêu cũ
+
+| Ngân sách | Lift thật | Naive đo | Budget-Split đo | Naive sai | Budget-Split sai |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| Dư (2,0) | +5,91% | +6,03% | +5,86% | 0/50 | 0/50 |
+| Vừa (1,0) | -1,91% | +4,95% | -1,40% | 50/50 | 0/50 |
+| Thiếu (0,4) | +0,02% | +4,76% | +0,02% | 50/50 | 0/50 |
+
+Bảng đủ 6 kiểu test với bias, RMSE, độ phủ nằm ở mục 4 của [report](../report/README.md#4-results).
+
+Quan sát:
+
+- Ở ví vừa, bản mới lỗ thật ở cả 50 sàn (-2,72% đến -1,22%), còn Naive báo lời ở cả 50 (+2,81% đến +7,52%).
+- Switchback sai 49 hoặc 50 trên 50 ở ví vừa và ví thiếu, block 1, 4 hay 12 giờ đều vậy. Block dài thì lệch ít hơn.
+- **Budget-Split chưa quyết sai lần nào, nhưng ở ví vừa luôn cao hơn thật** (trung bình +0,51 điểm, cả 50 sàn), nên CI 95% chỉ chứa số thật 70%. Lý do chưa chứng minh được.
+- Cluster ở ví dư lệch +4,22 điểm, dù chỉ quyết sai 1/50.
+- 0/50 không có nghĩa là không bao giờ sai: khoảng Wilson 95% là 0% đến 7%.
+
+- **Loại:** chính thức.
+- **Chạy ngày, phiên bản:** 24/12/2026, commit `5a7f15e`.
+- **Lệnh:** `python -m engine.runner --root data/official --seeds 50 --workers 5`, rồi `python -m analytics.report --root data/official --seeds 50 --source "Full simulator" --out report`
+- **Cỡ và seed:** 50.000 user, 200 advertiser, 100.000 auction mỗi ngày, 7 ngày trước và 14 ngày test, `leak` 0,01, seed 0 đến 49. Bản mới đổi giá thầu của mỗi advertiser từ -10% đến +20%.
+- **Kiểm lại:** lift thật, Naive, Budget-Split và Switchback 12 giờ tính lại bằng một câu SQL riêng, khớp.
+- **Giới hạn:** ví đúng bằng mức tiêu cũ nhân hệ số. Đổi cách đặt ví thì kết luận ở ví vừa đổi theo, xem R-012.
+- **Dùng ở:** README, report, trang Overview, Play, Plan và Research.
+
+### R-012: bảng chính với ví lệch, 10 seed
+
+Giống R-011, chỉ khác `budget_noise` 0,5: ví mỗi advertiser lệch ngẫu nhiên khỏi mức tiêu cũ.
+
+| Ngân sách | Lift thật | Naive đo | Budget-Split đo | Naive sai | Budget-Split sai | Cluster sai |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| Dư (2,0) | +4,53% | +5,59% | +4,56% | 0/10 | 0/10 | 2/10 |
+| Vừa (1,0) | +1,60% | +4,82% | +1,66% | 2/10 | 1/10 | 8/10 |
+| Thiếu (0,4) | +0,02% | +4,63% | +0,01% | 10/10 | 0/10 | 0/10 |
+
+Quan sát:
+
+- **Ở ví vừa, dấu của lift thật đổi chiều so với R-011.** Bản mới lời ở cả 10 sàn, nên Naive tuy vẫn thổi phồng 3 điểm mà chỉ quyết sai 2/10. Đem số của R-011 ra ngoài thì phải nói kèm điều này.
+- Ở ví thiếu, Naive sai 10/10 dù đặt ví kiểu nào.
+
+- **Loại:** thử sớm, mới 10 seed.
+- **Chạy ngày, phiên bản:** 24/12/2026, commit `5a7f15e`.
+- **Lệnh:** `python -m engine.runner --root data/official_noise_0.5 --seeds 10 --budget-noise 0.5 --workers 5`
+- **Cỡ và seed:** như R-011, seed 0 đến 9.
+- **Kiểm lại:** cùng câu SQL với R-011, khớp.
+- **Dùng ở:** README, report, một câu ở trang Research.
+
+### R-013: thời gian chạy
+
+- Một run trung bình 30 giây khi chạy 5 tiến trình. 1.200 run hết khoảng 2 tiếng và 11 GB.
+- **Loại:** chính thức, đo từ `seconds` trong 1.200 file `run.json` của R-011. Máy có làm việc khác cùng lúc.
+- **Dùng ở:** README.
+
 ## Đang chờ số
 
 | Số | Cần gì trước |
 | :--- | :--- |
-| Bảng bias bằng simulator thật, 10 seed | Mốc 2 (C1 đến C6) |
-| Tỉ lệ quyết định sai, 4 thiết kế x 3 mức ngân sách, 50 seed | Mốc 3 (C7, D8, D9) |
-| Độ phủ CI trên test A/A | Mốc 3 |
-| Thời gian chạy 1 run và cả batch | C7 |
-| Tỉ lệ quyết định sai khi treatment là model CTR, 50 seed | C7 |
-| Bảng chính với ví lệch so với mức tiêu cũ | C7, chạy với `budget_noise` 0,5 |
+| Độ phủ CI trên test A/A | Chạy batch với lift bằng 0 |
+| Tỉ lệ sai theo số ngày test (7, 14, 28) cho trang Plan | Batch `--plan`, 10 seed |
+| Tỉ lệ quyết định sai khi treatment là model CTR, 50 seed | Runner chưa có lựa chọn này |
+| Bảng chính với ví lệch, đủ 50 seed | Chạy tiếp R-012 |
