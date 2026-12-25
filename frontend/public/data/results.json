@@ -1,10 +1,22 @@
 {
   "version": 1,
-  "source": "Toy model, 3 seeds, no confidence intervals",
+  "source": "Full simulator, 50 seeds",
   "ship_threshold_pct": 0.5,
   "results": {
-    "loose": { "truth": 6.74, "naive_user": 6.91, "budget_split": 6.81 },
-    "medium": { "truth": -3.57, "naive_user": 5.36, "budget_split": -3.07 },
-    "tight": { "truth": 0.0, "naive_user": 5.16, "budget_split": 0.02 }
+    "loose": {
+      "truth": 5.91,
+      "naive_user": 6.03,
+      "budget_split": 5.86
+    },
+    "medium": {
+      "truth": -1.91,
+      "naive_user": 4.95,
+      "budget_split": -1.4
+    },
+    "tight": {
+      "truth": 0.02,
+      "naive_user": 4.76,
+      "budget_split": 0.02
+    }
   }
 }

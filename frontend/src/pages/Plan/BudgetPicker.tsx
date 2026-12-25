@@ -11,7 +11,7 @@ const meaning: Record<Budget, string> = {
   tight: 'Advertisers spend everything they have.',
 };
 
-// the two designs that already have toy results
+// results.json has these two designs only
 export default function BudgetPicker({ data }: { data: Results }) {
   const [budget, setBudget] = useState<Budget>('medium');
   const row = data.results[budget];

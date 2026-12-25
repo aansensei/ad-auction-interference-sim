@@ -2,7 +2,7 @@
 
 A static web app that shows how an A/B test can mislead when both groups spend the same advertiser budgets.
 
-Overview (`pages/Home`), Play, Check and the first part of Plan use the existing toy-model results. The rest of Plan and the benchmark table in Research wait for the full simulator outputs.
+Overview (`pages/Home`), Play, Check and the first part of Plan use the main run of the full simulator, 50 seeds. The rest of Plan and the benchmark table in Research wait for their own runs.
 
 Methodology (`/methodology`) is a lazy page opened by a shared receipt on Research. Its 23 source formulas live in `src/pages/Methodology/equations.ts`, rendered by KaTeX, with one plain line for each in `plain.ts`. The interactive example and calculation tests use `src/lib/interval.ts`; the receipt data is shared in `src/components/Receipt/Receipt.tsx`.
 
@@ -26,7 +26,7 @@ engine + algorithms  ->  data/*.parquet  ->  analytics  ->  frontend/public/data
 
 | File | Written by | Used by | Exists |
 | :--- | :--- | :--- | :--- |
-| `public/data/results.json` | Copied from the table in the root README, later `analytics/` | Overview, Play, Plan picker, Research | First version |
+| `public/data/results.json` | `python -m analytics.report`, copied from `report/results.json` | Overview, Play, Plan picker, Research | Main run, 50 seeds |
 | `public/data/early.json` | `scripts/export_early.py`, from early 10-seed simulator runs | Plan call map, Research split-wallet chart | Early version |
 | `public/data/plan.json` | `analytics/`, after the full batch | Plan | Not yet |
 | `public/data/benchmark.json` | `analytics/`, after the full batch | Research | Not yet |
@@ -46,12 +46,12 @@ A missing `plan.json` or `benchmark.json` is normal. The page then says what it 
 ```json
 {
   "version": 1,
-  "source": "Toy model, 3 seeds, no confidence intervals",
+  "source": "Full simulator, 50 seeds",
   "ship_threshold_pct": 0.5,
   "results": {
-    "loose":  { "truth": 6.74,  "naive_user": 6.91, "budget_split": 6.81 },
-    "medium": { "truth": -3.57, "naive_user": 5.36, "budget_split": -3.07 },
-    "tight":  { "truth": 0.00,  "naive_user": 5.16, "budget_split": 0.02 }
+    "loose":  { "truth": 5.91,  "naive_user": 6.03, "budget_split": 5.86 },
+    "medium": { "truth": -1.91, "naive_user": 4.95, "budget_split": -1.4 },
+    "tight":  { "truth": 0.02,  "naive_user": 4.76, "budget_split": 0.02 }
   }
 }
 ```

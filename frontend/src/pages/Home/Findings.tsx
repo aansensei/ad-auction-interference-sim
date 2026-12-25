@@ -10,8 +10,8 @@ import { verdict } from '../../lib/play';
 import './Findings.css';
 
 const next = [
-  { question: 'Which of the four designs makes the fewest wrong calls?', shows: 'Wrong calls out of 100, for each design.' },
-  { question: 'How tight can budgets get before the usual test points the wrong way?', shows: 'The budget level where the answer flips.' },
+  { question: 'What changes when budgets do not match past spending?', shows: 'The same chart, with uneven budgets.' },
+  { question: 'How many days does each kind of test need?', shows: 'Wrong calls out of 100 after 7, 14 and 28 days.' },
   { question: 'Does a better click model earn more revenue?', shows: 'Change in revenue, with its range of error.' },
 ];
 
@@ -42,7 +42,7 @@ function Ready({ data }: { data: Results }) {
   const [ref, seen] = useSeen<HTMLDivElement>(0.4);
   const total = budgets.length;
   return <>
-    <h2 className="d2">The usual A/B test made the wrong call in {total - right('naive_user')} of {total} markets.</h2>
+    <h2 className="d2">The usual A/B test made the wrong call at {total - right('naive_user')} of {total} budget levels.</h2>
     <div className="finding-grid">
       <article className="finding-main">
         <Chart data={data} />
@@ -65,7 +65,7 @@ export default function Findings({ result }: { result: SourceState<Results> }) {
     <ul className="finding-next">
       {next.map(n => <li key={n.question}>
         <p>{n.question}</p>
-        <div className="finding-blank" aria-hidden="true" /><span className="cap"><b>Not run yet.</b> {n.shows}</span>
+        <div className="finding-blank" aria-hidden="true" /><span className="cap"><b>Not ready yet.</b> {n.shows}</span>
       </li>)}
     </ul>
   </div></section>;

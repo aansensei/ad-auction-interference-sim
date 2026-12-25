@@ -2,6 +2,11 @@ import { test, expect, type Page } from '@playwright/test';
 import { noAxe } from './axe';
 import plan from '../fixtures/plan.json' with { type: 'json' };
 import benchmark from '../fixtures/benchmark.json' with { type: 'json' };
+import data from '../../public/data/results.json' with { type: 'json' };
+import { percent } from '../../src/lib/format';
+
+const { medium, tight } = data.results;
+const usual = percent(medium.naive_user), split = percent(medium.budget_split);
 
 const routes = ['/', '/today', '/play', '/check', '/plan', '/research', '/methodology', '/about', '/authors', '/not-found'];
 
@@ -65,7 +70,7 @@ test('cut reverses with scroll and restores Home position', async ({ page }) => 
   await ready(page, '/');
   // Bring the loading marker into view before testing the pinned stage.
   await page.getByTestId('cut-story').evaluate(e => window.scrollTo(0, e.getBoundingClientRect().top + window.scrollY));
-  for (const [p, value] of [[0, '+5.4%'], [.37, '+5.4%'], [.6, '−3.1%'], [1, '−3.1%'], [.6, '−3.1%'], [.37, '+5.4%'], [0, '+5.4%']] as const) {
+  for (const [p, value] of [[0, usual], [.37, usual], [.6, split], [1, split], [.6, split], [.37, usual], [0, usual]] as const) {
     await scrollCut(page, p);
     await expect(page.getByTestId('cut-reported')).toHaveText(value);
   }
@@ -124,7 +129,7 @@ test('check updates, formats pasted currency and rejects invalid inputs', async 
 test('plan missing, fixture data and shared query', async ({ page }) => {
   await page.route('**/data/plan.json', route => route.fulfill({ status: 404 }));
   await ready(page, '/plan');
-  await expect(page.getByText(/The picker uses a small model/)).toBeVisible();
+  await expect(page.getByText(/The picker shows averages over 50 simulated markets/)).toBeVisible();
   await expect(page.locator('.design-panel')).toHaveCount(4);
   await expect(page.getByRole('combobox')).toHaveCount(0);
   await page.unroute('**/data/plan.json');
@@ -269,10 +274,10 @@ test('author cards turn over and keep hidden links out of reach', async ({ page 
 test('budget picker changes both reported effects and the verdict', async ({ page }) => {
   await ready(page, '/plan');
   const picker = page.locator('.picker');
-  await expect(picker).toContainText('+5.4%');
+  await expect(picker).toContainText(usual);
   await expect(picker).toContainText('Would ship a loss');
   await picker.getByRole('button', { name: 'Tight' }).click();
-  await expect(picker).toContainText('+5.2%');
+  await expect(picker).toContainText(percent(tight.naive_user));
   await expect(picker).toContainText('Would ship no gain');
   await picker.getByRole('button', { name: 'Loose' }).click();
   await expect(picker.getByText('Right call')).toHaveCount(2);
