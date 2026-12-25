@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "If you use this simulator or its benchmark, please cite it as below."
 type: software
-title: "Ad-Auction Interference Simulator"
+title: "Same Wallet: An Ad Auction A/B Test Simulator"
 authors:
   - family-names: "Nguyen"
     given-names: "Cao Thien An"
