@@ -86,7 +86,7 @@ export default function Research() {
 
       <div className="research-row">
         <h2 className="d3">What this does not show</h2>
-        <p>The market is synthetic. It explains how shared budgets mislead a test, not how large the error is at a real company. Advertisers do not change their budgets or bids because of the test. The main numbers use budgets equal to past spending times a level, and this choice matters: with uneven budgets, a first run of 10 markets shows medium budgets earning more with the new version, not less. The split wallet chart and the Plan call map come from smaller, earlier runs on one kind of market (2,000 users, 200 advertisers, 25,000 auctions a day, 10 seeds), so treat them as early results.</p>
+        <p>The market is synthetic. It explains how shared budgets mislead a test, not how large the error is at a real company. Advertisers do not change their budgets or bids because of the test. The main numbers use budgets equal to past spending times a level, and this choice matters: with uneven budgets, the new version earns 1.6% more on average at medium budgets, not less, and gains in 46 of 50 markets. The split wallet chart and the Plan call map come from smaller, earlier runs on one kind of market (2,000 users, 200 advertisers, 25,000 auctions a day, 10 seeds), so treat them as early results.</p>
       </div>
 
       <div className="research-row">

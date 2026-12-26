@@ -38,7 +38,7 @@ Chúng ta xây một sàn đấu giá giả lập. Vì tự dựng, ta chạy đ
 
 Ở mức medium, Naive A/B bảo ship ở cả 50 sàn, trong khi thật ra thuật toán làm giảm doanh thu.
 
-Đặt ví lệch khỏi mức tiêu cũ thì ở mức medium thuật toán lại làm tăng doanh thu 1,6% (R-012, mới 10 seed). Nói về con số -1,91% thì phải nói kèm điều này.
+Đặt ví lệch khỏi mức tiêu cũ thì ở mức medium thuật toán lại làm tăng doanh thu 1,6% (R-016, 50 seed, 46 sàn lời và 4 sàn lỗ). Nói về con số -1,91% thì phải nói kèm điều này.
 
 ## 3. Người xem nhận được gì
 
@@ -59,7 +59,7 @@ Web app là trang tĩnh trong `frontend/`, deploy bằng Cloudflare, nên chạy
 - [x] Market, traffic, router, writer (D1 đến D5).
 - [x] Hàm đấu giá first-price (C1).
 - [x] Simulator có ví ngân sách, pacing và hai ví cho Budget-Split (C2 đến C6).
-- [x] Batch 50 seed (C7) với ví khít. Ví lệch mới có 10 seed.
+- [x] Batch 50 seed (C7) với ví khít và ví lệch, kèm test A/A.
 - [x] Web app: bản đầu trong `frontend/`, chưa deploy. Overview, Play và phần đầu của Plan dùng bảng chính 50 seed. Phần còn lại của Plan và bảng benchmark chờ batch riêng.
 - [x] Analytics (D6 đến D9), đã chấm trên batch chính. Model CTR (D13) có code và test.
 - [x] Report (D11): có cách đo, bảng chính, biểu đồ và giới hạn.
