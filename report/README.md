@@ -75,6 +75,21 @@ Source: Full simulator, 50 seeds.
 ![Bias of each design at each budget level](figures/bias.png)
 <!-- results end -->
 
+### Check: two identical versions
+
+We also ran an A/A test across 50 markets where both arms used the exact same version, so the true lift is 0. Naive A/B, the three Switchbacks and Advertiser Cluster reuse one simulation per market with 20 label draws each (1,000 tests per budget), while Budget-Split runs its own simulation once per market (50 tests per budget). Every design stays near 0, holds 0 in 93.4% to 100.0% of 95% ranges, and only 1 of 15,150 tests says launch (`switchback_4h` at tight budgets, seed 34). A launch needs the whole range above +0.5%, not just above 0, so it should be rare here.
+
+| Budget | Design | Tests | Mean lift (se) | Spread / reported SE | Holds 0 (95% range) | Launches |
+| :--- | :--- | ---: | ---: | ---: | ---: | ---: |
+| Loose (2.0) | Naive A/B | 1,000 | +0.010% (0.009) | 1.00 | 95.6% (94.5% to 96.7%) | 0 |
+| Medium (1.0) | Naive A/B | 1,000 | +0.010% (0.009) | 1.00 | 95.5% (94.4% to 96.6%) | 0 |
+| Medium (1.0) | Switchback, 4 hours | 1,000 | -0.001% (0.002) | 0.97 | 95.4% (94.2% to 96.6%) | 0 |
+| Medium (1.0) | Advertiser Cluster | 1,000 | +0.004% (0.005) | 1.06 | 95.9% (94.6% to 97.2%) | 0 |
+| Medium (1.0) | Budget-Split | 50 | -0.019% (0.023) | 0.53 | 100.0% (92.9% to 100.0%) | 0 |
+| Tight (0.4) | Budget-Split | 50 | -0.010% (0.014) | 0.32 | 100.0% (92.9% to 100.0%) | 0 |
+
+For Budget-Split at medium budgets, the error bars are not too narrow: the actual spread is 0.53 times the reported error, and the 95% range holds 0 in all 50 markets (Wilson 92.9% to 100.0%). So the 70% rate in the main table is not caused by narrow error bars; it reflects the +0.51 point bias in that design. Notice the reported error stays near 0.31% at all three budgets while the actual spread falls as money gets tight; a likely reason is that once wallets run dry, both halves earn close to the same fixed sum. We did not test that cause on its own.
+
 ### What the table says
 
 - **Naive A/B** is close to the truth with loose budgets. At medium budgets the true lift is negative in every market (from -2.72% to -1.22%), and the test reports a gain in every one (from +2.81% to +7.52%). At tight budgets it reports +4.76% when nothing changes.
@@ -86,17 +101,21 @@ A wrong decision rate of 0% means 0 of 50. The true rate could still be as high 
 
 ### Does it depend on how budgets are set?
 
-Yes, at medium budgets. In the main table each budget equals past spending times a level. We also ran a market where each budget is off from that by a random amount (`budget_noise` 0.5). **This run has 10 markets so far, so read it as early.**
+Yes, at medium budgets. In the main table each budget equals past spending times a level. We also ran 50 markets where each budget is moved off from that by a random amount (`budget_noise` 0.5), keeping total budget money the same.
 
 | Budget | True lift | Naive A/B says | Budget-Split says | Naive wrong | Budget-Split wrong |
 | :--- | ---: | ---: | ---: | ---: | ---: |
-| Loose | +4.53% | +5.59% | +4.56% | 0 of 10 | 0 of 10 |
-| Medium | +1.60% | +4.82% | +1.66% | 2 of 10 | 1 of 10 |
-| Tight | +0.02% | +4.63% | +0.01% | 10 of 10 | 0 of 10 |
+| Loose | +4.90% | +5.84% | +4.85% | 0 of 50 | 0 of 50 |
+| Medium | +1.59% | +5.06% | +1.58% | 8 of 50 | 9 of 50 |
+| Tight | +0.02% | +4.82% | +0.02% | 50 of 50 | 0 of 50 |
 
-Advertiser Cluster does worse here: it misses a good launch in 8 of 10 markets at medium budgets.
+At medium budgets the true lift is positive in 46 of 50 markets (from -0.65% to +4.33%), and above +0.5% in 42 of 50.
 
-The naive test still overstates the gain by 3 to 5 points when money is short. What changes is whether launching is a mistake: with uneven budgets, revenue at the medium level goes up in all 10 markets. So the sign flip is real in the first setting and absent in the second. Liu et al. (2021) did not see it in their own tests either.
+The naive test still overstates the gain at every budget level: by +0.95 points at loose (26% coverage), +3.47 points at medium (0% coverage), and +4.79 points at tight (0% coverage). Switchback (1, 4 and 12 hours) has the same bias: +0.50 to +0.83 points at loose (0% to 6% coverage), +2.61 to +3.33 points at medium (0% coverage, 8 of 50 wrong launches), and +3.84 to +4.61 points at tight (0% coverage, 50 of 50 wrong launches).
+
+At medium budgets, Budget-Split actually has a slightly higher total wrong-decision rate than Naive A/B (18%, 9 of 50, vs 16%, 8 of 50), but the mistakes are completely different. Budget-Split is unbiased (bias -0.01%, 98% coverage) and makes 0 wrong launches; all 9 of its errors are missed launches, on true gains from +0.72% to +1.67%. Naive A/B makes 0 missed launches only because it always overstates the gain, which causes 8 wrong launches. Advertiser Cluster misses a good launch in 38 of 50 markets (76%) at medium budgets and 7 of 50 (14%) at loose budgets.
+
+At tight budgets, Naive A/B and Switchback are wrong in 50 of 50 markets either way, while Budget-Split and Advertiser Cluster are wrong in 0 of 50. So the sign flip at medium budgets is real with matched budgets and mostly gone with uneven ones. Liu et al. (2021) did not see a sign flip in their own tests either.
 
 ## 5. Why budgets matter: the pacing equilibrium
 
@@ -121,7 +140,7 @@ Naive A/B breaks because $\mu_i$ depends on spending in both arms together. If t
 
 - The market is simulated. The numbers say nothing about how large the error is at a real company.
 - The results hold for the budget levels, competition and auction rules we ran, not for every ad platform.
-- The main table sets every budget to past spending times a level. Uneven budgets change the true lift, and have 10 markets so far.
+- The main table sets every budget to past spending times a level. Uneven budgets (50 markets) flip the average true lift at medium budgets from negative to positive, though 4 of 50 markets still lose money.
 - Advertisers do not react to the test. They keep the same budget and the same value per click.
 - Budget-Split halves every budget. A very small budget may behave differently once it is cut, which Liao et al. (2025) discuss.
 - Switchback has few days and Advertiser Cluster has few groups, so both have wide ranges and can miss a real gain.
@@ -134,6 +153,14 @@ The first command runs 1,200 simulations. The second writes the table, both char
 ```powershell
 python -m engine.runner --root data/official --seeds 50 --workers 5
 python -m analytics.report --root data/official --seeds 50 --source "Full simulator" --out report
+```
+
+The A/A check and the 50-market uneven-budget batch (write its report to a separate folder so the main table is kept):
+
+```powershell
+python -m scripts.aa_test --seeds 50 --workers 5 --root data/aa --out data/aa/numbers.json
+python -m engine.runner --root data/official_noise_0.5 --seeds 50 --budget-noise 0.5 --workers 5
+python -m analytics.report --root data/official_noise_0.5 --seeds 50 --source "Full simulator, uneven budgets" --out data/official_noise_0.5_report
 ```
 
 ## References

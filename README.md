@@ -46,9 +46,11 @@ Change in revenue when the new version replaces the old one, averaged over 50 si
 
 ![Share of wrong launch decisions for six tests at three budget levels. At medium and tight budgets, Naive A/B and Switchback are wrong 98% to 100% of the time. Budget-Split and Advertiser Cluster are never wrong there.](report/figures/decisions.png)
 
-**The loss depends on how budgets are set.** Here each budget equals what the advertiser spent under the old version, times a level. In a first run with uneven budgets (10 markets), medium budgets give a true gain of 1.60%. Naive A/B still reads +4.82%, but launching is then the right call in 8 of 10 markets. At tight budgets it is wrong 10 of 10 times either way.
+**The loss depends on how budgets are set.** Here each budget equals what the advertiser spent under the old version, times a level. We also ran 50 markets with uneven budgets and the same total money. Medium budgets then give a true gain of 1.59% on average. Naive A/B reads +5.06%, and launching is the right call in 42 of 50 markets. Budget-Split never launches a bad change there, but it misses 9 good ones. At tight budgets, Naive A/B is wrong 50 of 50 times either way.
 
-Full table with error bars: [report](report/README.md#4-results). Where each number comes from: entries R-011 and R-012 in the [results log](roadmap/results.md).
+**The tests stay quiet when nothing changes.** With two identical versions, all six tests read close to 0. Only 1 of 15,150 tests said launch.
+
+Full table with error bars: [report](report/README.md#4-results). Where each number comes from: entries R-011, R-015 and R-016 in the [results log](roadmap/results.md).
 
 ## What this does not claim
 
@@ -100,7 +102,9 @@ Full diagrams: [roadmap/system-architecture.md](roadmap/system-architecture.md).
 | Batch runner | Works, 1,200 runs for the main table |
 | [Technical report](report/README.md): method, main table, charts, limits | Has the main results |
 | Numbers by test length for the Plan page | Works, 10 markets |
-| Uneven budgets with 50 markets | **Next** |
+| Main table with uneven budgets | Works, 50 markets |
+| Test with two identical versions (A/A) | Works, 50 markets |
+| Map of wrong calls by budget and kind of change | **Next** |
 | Experiment service (FastAPI, Postgres job queue, workers) | Planned |
 
 ## Run it

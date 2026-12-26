@@ -329,6 +329,8 @@ Quan sát:
 
 ### R-012: bảng chính với ví lệch, 10 seed
 
+**Đã thay bằng R-016** (đủ 50 seed).
+
 Giống R-011, chỉ khác `budget_noise` 0,5: ví mỗi advertiser lệch ngẫu nhiên khỏi mức tiêu cũ.
 
 | Ngân sách | Lift thật | Naive đo | Budget-Split đo | Naive sai | Budget-Split sai | Cluster sai |
@@ -374,6 +376,78 @@ Giới hạn: 0 sai trên 10 vẫn có thể là khoảng 3 trên 10 về lâu d
 - **Kiểm lại:** độ lệch của cả 108 dòng tính lại bằng SQL riêng, khớp.
 - **Dùng ở:** trang Plan, README.
 
+### R-015: test A/A trên simulator đầy đủ, 50 seed
+
+Cho cả hai bên dùng cùng một phiên bản (`lift_low` và `lift_high` đều bằng 0), nên lift thật đúng bằng 0. Năm kiểu dùng chung ví chỉ chạy `global_control` một lần mỗi sàn và mỗi mức ví rồi rút 20 bộ nhãn (1.000 lượt test mỗi mức). `budget_split` cắt đôi từng ví nên phải chạy riêng mỗi sàn (50 lượt test mỗi mức).
+
+| Mức ví | Thiết kế | Sàn | Test | Lift TB (se theo sàn) | Độ lệch thật (`spread`) | Sai số báo (`rep_se`) | Tỉ lệ (`ratio`) | Giữ 0 (khoảng 95%) | Báo ship | Lệch lớn nhất |
+| :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 2,0 | `naive_user` | 50 | 1.000 | +0,010% (0,009) | 0,00306 | 0,00308 | 1,00 | 95,6% (94,5% đến 96,7%) | 0 | 0,98% |
+| 2,0 | `switchback_1h` | 50 | 1.000 | +0,000% (0,002) | 0,00061 | 0,00062 | 0,97 | 95,0% (93,8% đến 96,2%) | 0 | 0,21% |
+| 2,0 | `switchback_4h` | 50 | 1.000 | -0,001% (0,002) | 0,00062 | 0,00062 | 0,99 | 94,3% (92,8% đến 95,8%) | 0 | 0,21% |
+| 2,0 | `switchback_12h` | 50 | 1.000 | -0,001% (0,002) | 0,00062 | 0,00063 | 0,98 | 96,5% (95,3% đến 97,7%) | 0 | 0,22% |
+| 2,0 | `cluster` | 50 | 1.000 | +0,015% (0,009) | 0,00317 | 0,00299 | 1,06 | 95,8% (94,5% đến 97,1%) | 0 | 1,08% |
+| 2,0 | `budget_split` | 50 | 50 | -0,032% (0,043) | 0,00305 | 0,00312 | 0,98 | 98,0% (89,5% đến 99,6%) | 0 | 0,63% |
+| 1,0 | `naive_user` | 50 | 1.000 | +0,010% (0,009) | 0,00307 | 0,00308 | 1,00 | 95,5% (94,4% đến 96,6%) | 0 | 0,99% |
+| 1,0 | `switchback_1h` | 50 | 1.000 | -0,002% (0,002) | 0,00077 | 0,00076 | 1,01 | 93,4% (91,9% đến 94,9%) | 0 | 0,25% |
+| 1,0 | `switchback_4h` | 50 | 1.000 | -0,001% (0,002) | 0,00076 | 0,00078 | 0,97 | 95,4% (94,2% đến 96,6%) | 0 | 0,26% |
+| 1,0 | `switchback_12h` | 50 | 1.000 | +0,002% (0,003) | 0,00096 | 0,00096 | 1,01 | 95,5% (94,2% đến 96,8%) | 0 | 0,35% |
+| 1,0 | `cluster` | 50 | 1.000 | +0,004% (0,005) | 0,00165 | 0,00155 | 1,06 | 95,9% (94,6% đến 97,2%) | 0 | 0,51% |
+| 1,0 | `budget_split` | 50 | 50 | -0,019% (0,023) | 0,00165 | 0,00312 | 0,53 | 100,0% (92,9% đến 100,0%) | 0 | 0,29% |
+| 0,4 | `naive_user` | 50 | 1.000 | +0,009% (0,009) | 0,00307 | 0,00307 | 1,00 | 95,6% (94,5% đến 96,7%) | 0 | 1,00% |
+| 0,4 | `switchback_1h` | 50 | 1.000 | -0,007% (0,008) | 0,00249 | 0,00242 | 1,03 | 94,1% (92,5% đến 95,7%) | 0 | 0,81% |
+| 0,4 | `switchback_4h` | 50 | 1.000 | +0,007% (0,008) | 0,00253 | 0,00253 | 1,00 | 94,4% (92,8% đến 96,0%) | 1 | 0,96% |
+| 0,4 | `switchback_12h` | 50 | 1.000 | +0,006% (0,008) | 0,00272 | 0,00266 | 1,02 | 94,8% (93,7% đến 95,9%) | 0 | 0,79% |
+| 0,4 | `cluster` | 50 | 1.000 | +0,002% (0,002) | 0,00053 | 0,00056 | 0,96 | 96,7% (95,7% đến 97,7%) | 0 | 0,18% |
+| 0,4 | `budget_split` | 50 | 50 | -0,010% (0,014) | 0,00100 | 0,00311 | 0,32 | 100,0% (92,9% đến 100,0%) | 0 | 0,21% |
+
+Quan sát:
+
+- Cả 6 thiết kế đều có lift trung bình sát 0, độ phủ của khoảng 95% từ 93,4% đến 100,0%.
+- Trên tổng số 15.150 lượt test chỉ có đúng 1 lần báo ship nhầm: `switchback_4h` ở ví thiếu (`seed=34`, lần rút 16, lift +0,96%, khoảng 95% từ +0,60% đến +1,32%).
+- Ba dòng `naive_user` gần như giống hệt nhau (+0,009% đến +0,010%, tỉ lệ 1,00, giữ 0 từ 95,5% đến 95,6%) vì dùng cùng tập user và cùng bộ nhãn, nên không phải ba bằng chứng độc lập. Mức -0,044% ở bản thử 10 sàn đã về gần 0 khi đủ 50 sàn.
+- **Ở ví vừa (1,0), `budget_split` giữ 0 ở cả 50/50 sàn (Wilson 92,9% đến 100,0%) và có tỉ lệ 0,53.** Ở ví thiếu (0,4) tỉ lệ còn 0,32 (50/50 sàn). Sai số báo (`rep_se`) gần như đứng yên ở 0,00311 đến 0,00312 qua cả ba mức ví, trong khi độ lệch thật giảm từ 0,00305 xuống 0,00165 rồi 0,00100.
+- Giải thích cho độ phủ 70% ở R-011: thanh sai số của `budget_split` không hề quá hẹp (thực tế còn quá rộng, an toàn), nên việc chỉ chứa số thật 70% ở ví vừa là do độ lệch thật khoảng +0,51 điểm.
+- Giải thích cho tỉ lệ thấp của `budget_split` khi ít tiền (**chưa kiểm tra riêng**): khi ví cạn, hai nửa đều kiếm gần như cùng một số tiền cố định, nhưng cách tính sai số theo nhóm khách không biết điều đó.
+
+- **Loại:** chính thức.
+- **Chạy ngày, phiên bản:** 26/12/2026, simulator ở commit `8878228`, script `scripts/aa_test.py` thêm ngay sau commit này.
+- **Lệnh:** `python -m scripts.aa_test --seeds 50 --workers 5 --root data/aa --out data/aa/numbers.json`
+- **Cỡ và seed:** 50.000 user, 200 advertiser, 100.000 auction mỗi ngày, 7 ngày trước và 14 ngày test, `leak` 0,01, seed 0 đến 49, 20 bộ nhãn cho 5 kiểu dùng chung ví và 1 lần chạy cho `budget_split`.
+- **Giới hạn:** chỉ đúng cho kiểu thị trường giả lập này, và `budget_split` chỉ có 1 lần rút nhãn mỗi sàn (50 lượt test thay vì 1.000).
+- **Dùng ở:** report mục 4, README.
+
+### R-016: bảng chính với ví lệch, 50 seed
+
+Giống R-011, chỉ khác `budget_noise` 0,5: ví mỗi advertiser lệch ngẫu nhiên khỏi mức tiêu cũ (tổng tiền không đổi).
+
+| Ngân sách | Lift thật | Naive đo | Budget-Split đo | Naive sai | Budget-Split sai | Cluster sai |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| Dư (2,0) | +4,90% | +5,84% | +4,85% | 0/50 | 0/50 | 7/50 |
+| Vừa (1,0) | +1,59% | +5,06% | +1,58% | 8/50 | 9/50 | 38/50 |
+| Thiếu (0,4) | +0,02% | +4,82% | +0,02% | 50/50 | 0/50 | 0/50 |
+
+Ở ngân sách vừa (1,0): **46/50 sàn có lift thật dương** (4 sàn âm; thấp nhất `-0,65%`, cao nhất `+4,33%`), và 42/50 sàn có lift thật trên `+0,5%`.
+
+Quan sát (bảng đủ 6 kiểu test lưu trong `data/official_noise_0.5_report/README.md`):
+
+- **Ở ví vừa, kết luận về dấu vẫn đổi chiều so với R-011, nhưng không phải cả 50 sàn đều lời** (10 sàn đầu của R-012 đều dương, đủ 50 sàn thì còn 46/50 dương và 4 sàn lỗ).
+- **Loại sai của Naive và Budget-Split trái ngược nhau ở ví vừa:** Naive lệch `+3,47` điểm (se `0,11%`, độ phủ `0%`) nên luôn báo ship, dẫn đến 8/50 lần ship nhầm (16%, Wilson 8% đến 29%). Budget-Split gần như không lệch (`-0,01` điểm, se `0,04%`, độ phủ `98%`), ship nhầm 0/50 lần, nhưng bỏ lỡ 9/50 bản tốt (18%, Wilson 10% đến 31%). Tổng tỉ lệ sai của Budget-Split (18%) hơi cao hơn Naive (16%) dù không hề ship nhầm lần nào.
+- Switchback (1, 4 và 12 giờ) ở ví vừa cũng lệch `+2,61` đến `+3,33` điểm (độ phủ `0%`), ship nhầm 8/50 (16%); ở ví thiếu đều sai 50/50 (100%).
+- Cluster bỏ lỡ 38/50 (76%) ở ví vừa và 7/50 (14%) ở ví dư (độ lệch `+3,06` điểm ở ví dư).
+- Ngay cả ở ví dư (2,0), Naive lệch `+0,95` điểm (độ phủ chỉ còn `26%`) và Switchback lệch `+0,50` đến `+0,83` điểm (độ phủ `0%` đến `6%`), dù vẫn quyết định đúng 50/50 vì lift thật từ `+2,81%` đến `+7,03%`.
+- Ở ví thiếu (0,4), lift thật trung bình `+0,02%` (0/50 trên `+0,5%`, thấp nhất `-0,006%`, cao nhất `+0,140%`): Naive và cả 3 Switchback sai 50/50, Budget-Split và Cluster sai 0/50.
+
+Giải thích cho tỉ lệ bỏ lỡ 18% của Budget-Split ở ví vừa: 9 sàn bị bỏ lỡ có lift thật từ `+0,72%` đến `+1,67%`. Một test không lệch vẫn cần đầu dưới của khoảng 95% vượt `+0,5%`, nên dễ bỏ lỡ các sàn lời vừa phải. Giải thích cho việc Naive mất độ phủ ở ví dư khi ví lệch (**chưa kiểm tra riêng**): đặt ví lệch ngẫu nhiên khiến một số advertiser có ví nhỏ vẫn cạn tiền ở mức 2,0.
+
+- **Loại:** chính thức.
+- **Chạy ngày, phiên bản:** 10 seed đầu (240 run) ngày 24/12/2026 ở commit `5a7f15e`; 40 seed sau (960 run) ngày 26/12/2026 ở commit `8878228` (không có `-changed`).
+- **Lệnh:** `python -m engine.runner --root data/official_noise_0.5 --seeds 50 --budget-noise 0.5 --workers 5`, rồi `python -m analytics.report --root data/official_noise_0.5 --seeds 50 --source "Full simulator, uneven budgets" --out data/official_noise_0.5_report`
+- **Cỡ và seed:** như R-011, seed 0 đến 49, thêm `budget_noise` 0,5.
+- **Kiểm lại:** tính lại trực tiếp lift thật, Naive và Budget-Split của cả 50 sàn x 3 mức ví (450 số) bằng DuckDB riêng không import `analytics`; sai lệch lớn nhất `1,004e-13`.
+- **Giới hạn:** kiểu lệch ví là giả định (`lognormal`, độ lệch 0,5, giữ tổng tiền), chưa so với dữ liệu doanh nghiệp thật.
+- **Dùng ở:** report mục 4, README, trang Research.
+
 ### R-013: thời gian chạy
 
 - Một run trung bình 30 giây khi chạy 5 tiến trình. 1.200 run hết khoảng 2 tiếng và 11 GB.
@@ -384,6 +458,4 @@ Giới hạn: 0 sai trên 10 vẫn có thể là khoảng 3 trên 10 về lâu d
 
 | Số | Cần gì trước |
 | :--- | :--- |
-| Độ phủ CI trên test A/A | Chạy batch với lift bằng 0 |
 | Tỉ lệ quyết định sai khi treatment là model CTR, 50 seed | Runner chưa có lựa chọn này |
-| Bảng chính với ví lệch, đủ 50 seed | Chạy tiếp R-012 |

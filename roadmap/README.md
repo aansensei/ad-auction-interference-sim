@@ -161,26 +161,25 @@ Xong thì mở pull request vào `main`, người kia review, merge, xóa branch
 
 ## 6. Task
 
-**Tiến độ (25/12/2026)**
+**Tiến độ (26/12/2026)**
 
 | Trạng thái | Task |
 | :--- | :--- |
-| Xong, nằm trên `main` | C1 đến C8 (đã có ví, hai cách pacing và runner), D1 đến D9, D11 (có bảng chính), D12 (bản đầu, chưa deploy), D14 (3 seed, R-004), D15 (10 seed, R-014), D18 (thử sớm 10 seed, R-009), D19 (thử sớm 10 seed, R-010), D20 |
-| Đạt | **Mốc 2** và phần số của **Mốc 3**: bảng chính 50 seed với ví khít (R-011), đã vào README, report và web |
+| Xong, nằm trên `main` | C1 đến C8 (đã có ví, hai cách pacing và runner), D1 đến D9, D11 (có bảng chính), D12 (bản đầu, chưa deploy), D14 (3 seed, R-004), D15 (10 seed, R-014), D18 (thử sớm 10 seed, R-009), D19 (thử sớm 10 seed, R-010), D20, D21 (R-015, R-016) |
+| Đạt | **Mốc 2** và phần số của **Mốc 3**: bảng chính 50 seed với ví khít (R-011) và ví lệch (R-016). Test A/A sát 0, giữ 0 từ 93,4% đến 100% (R-015) |
 | Trên `main`, mới chạy trên dữ liệu giả | D13, D16 |
-| Chạy tiếp | 50 seed với ví lệch (R-012 mới có 10) |
-| Tiếp theo | CM: C12, C13. DS: test A/A trên simulator, D17, rồi deploy (D12) |
+| Tiếp theo | CM: C12, C13. DS: D17, rồi deploy (D12) |
 
 ### Số chính thức: chạy những gì
 
-**Vì sao phải chạy hai kiểu ví.** Ví mặc định đúng bằng mức advertiser đã tiêu dưới bản cũ. Ở ngân sách vừa, bản mới lời hay lỗ tùy vào chính giả định này: ví khít thì lift thật -1,9%, ví lệch thì +1,6% (R-011 và R-012 trong [results.md](results.md)). Chỉ chạy một kiểu thì kết luận không đứng vững.
+**Vì sao phải chạy hai kiểu ví.** Ví mặc định đúng bằng mức advertiser đã tiêu dưới bản cũ. Ở ngân sách vừa, bản mới lời hay lỗ tùy vào chính giả định này: ví khít thì lift thật -1,9%, ví lệch thì +1,6% (R-011 và R-016 trong [results.md](results.md)). Chỉ chạy một kiểu thì kết luận không đứng vững.
 
 **Phải chạy gì**
 
 | Batch | `auction.budget_noise` | Lưu ở |
 | :--- | :--- | :--- |
 | Ví khít, đã đủ 50 seed | 0 | `data/official/design=.../budget=.../seed=.../metrics.parquet` |
-| Ví lệch, mới 10 seed | 0,5 | `data/official_noise_0.5/design=.../budget=.../seed=.../metrics.parquet` |
+| Ví lệch, đã đủ 50 seed | 0,5 | `data/official_noise_0.5/design=.../budget=.../seed=.../metrics.parquet` |
 
 - Mỗi batch: ngân sách `2.0`, `1.0`, `0.4` và 8 thư mục `global_control`, `global_treatment`, `naive_user`, `budget_split`, `cluster`, `switchback_1h`, `switchback_4h`, `switchback_12h`. 50 seed là 1.200 run.
 - **Không ghi chung một thư mục.** Đường dẫn không có chỗ cho `budget_noise`, nên batch sau sẽ đè batch trước.
@@ -254,6 +253,7 @@ Xong thì mở pull request vào `main`, người kia review, merge, xóa branch
 | D12 | DS | `feat/d12-web` | Web app trong `frontend/`: Play, Check, khung Plan và Research. Bản đầu dùng số toy model, tuần 4 thay bằng số thật | Deploy được trên Cloudflare, xài được trên điện thoại, số khớp report, trang Research có danh sách nguồn |
 | D15 | DS | `feat/d15-plan` | Xuất `plan.json` từ batch đầy đủ cho trang Plan | Trang Plan hiện tỉ lệ quyết định sai kèm sai số, khớp report |
 | D20 | DS | `feat/d20-today` | Trang Today: nhập số đã tiêu tháng này, biết hôm nay nên đặt ngân sách bao nhiêu và ngày nào hết tiền. Không cần simulator | Người quay lại nhập một số cho mỗi campaign và có câu trả lời trong dưới 1 phút, số chỉ lưu trong trình duyệt |
+| D21 | DS | `feat/d21-aa-test` | Test A/A trên simulator đầy đủ, và bảng chính với ví lệch đủ 50 seed | Cả 6 kiểu test sát 0 khi hai bản giống hệt, độ phủ ghi vào report. Bảng ví lệch vào report và README |
 | D16 | DS | `feat/d16-benchmark` | Benchmark: lệnh chấm estimator, một ví dụ mẫu, hướng dẫn, xuất `benchmark.json` cho trang Research | Người ngoài làm theo README là chấm được |
 | C10 | CM | `feat/c10-reproduce` | `make reproduce`, Dockerfile, benchmark | Máy sạch chạy ra đúng số |
 | C14 | CM | `feat/c14-cache-limits` | Cache theo hash của config, giới hạn kích thước run, API key cho `POST` | Gửi trùng config không chạy lại; request quá lớn bị từ chối |
