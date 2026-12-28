@@ -1,11 +1,11 @@
 import { Link } from 'react-router';
 import { useEffect, useLayoutEffect, useRef, useState, type ChangeEvent, type CSSProperties } from 'react';
-import WalletCard from '../../components/WalletCard/WalletCard';
 import { PageMeta } from '../../components/PageMeta';
 import { pages } from '../../data/pages';
-import { check } from '../../lib/check';
+import { check, fieldNote } from '../../lib/check';
 import { dollars, percent } from '../../lib/format';
 import CheckReceipt from './CheckReceipt';
+import FillCard from './FillCard';
 import './Check.css';
 
 const example = ['50,000', '50,000', '46,000', '55,000', '0'];
@@ -28,6 +28,9 @@ const fit = (text: string) => ({ '--chars': text.length }) as CSSProperties;
 export default function Check() {
   const [values, setValues] = useState(example);
   const [isExample, setIsExample] = useState(true);
+  // a note waits until the reader leaves the field, unless the text can never become a number
+  const [left, setLeft] = useState<number[]>([]);
+  const [cleared, setCleared] = useState<{ values: string[]; isExample: boolean } | null>(null);
   const [announcement, setAnnouncement] = useState('');
   const fields = useRef<Array<HTMLInputElement | null>>([]);
   const selection = useRef<{ element: HTMLInputElement; caret: number } | null>(null);
@@ -47,6 +50,7 @@ export default function Check() {
     selection.current = { element, caret: formatted.caret };
     setValues(old => old.map((v, i) => i === index ? formatted.text : v));
     setIsExample(false);
+    setCleared(null);
   }
   useEffect(() => {
     const viewport = window.visualViewport;
@@ -58,16 +62,24 @@ export default function Check() {
     return () => viewport?.removeEventListener('resize', reveal);
   }, []);
   function field(index: number, label: string) {
-    return <label><span>{label}</span><input ref={el => { fields.current[index] = el; }} type="text" inputMode="decimal" enterKeyHint={index === 4 ? 'done' : 'next'} value={values[index]} style={fit(values[index])} maxLength={index < 4 ? 18 : 8} onChange={e => update(index, e)} onKeyDown={e => {
+    const note = fieldNote(values[index], index === 4, left.includes(index));
+    return <div className="check-field"><label><span>{label}</span><input ref={el => { fields.current[index] = el; }} type="text" inputMode="decimal" enterKeyHint={index === 4 ? 'done' : 'next'} value={values[index]} style={fit(values[index])} maxLength={index < 4 ? 18 : 8} aria-invalid={note ? true : undefined} aria-describedby={note ? 'check-note-' + index : undefined} onChange={e => update(index, e)} onBlur={() => setLeft(old => old.includes(index) ? old : [...old, index])} onKeyDown={e => {
       if (e.key !== 'Enter') return;
       e.preventDefault();
       if (index === 4) e.currentTarget.blur();
       else fields.current[index + 1]?.focus();
-    }} autoComplete="off" spellCheck={false} /></label>;
+    }} autoComplete="off" spellCheck={false} /></label>
+      {note && <p className="field-note" id={'check-note-' + index}><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="7.25" fill="none" stroke="currentColor" strokeWidth="1.5" /><path d="M8 4.2v4.6M8 11.6v.1" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" /></svg>{note}</p>}</div>;
   }
   function toggleSign() {
     setValues(old => old.map((v, i) => i !== 4 ? v : v.startsWith('-') ? v.slice(1) : '-' + v.replace(/^\+/, '')));
     setIsExample(false);
+    setCleared(null);
+  }
+  function clearOrUndo() {
+    if (cleared) { setValues(cleared.values); setIsExample(cleared.isExample); setCleared(null); }
+    else { setCleared({ values, isExample }); setValues(blank); setIsExample(false); }
+    setLeft([]);
   }
   return <section className="check-page section page">
     <PageMeta {...pages['/check']} />
@@ -80,23 +92,23 @@ export default function Check() {
           <fieldset><legend>During</legend><div className="input-group">{field(2, 'Old version')}{field(3, 'New version')}</div></fieldset>
           <fieldset><legend>Growth you expected anyway</legend><div className="input-group percent-group">{field(4, 'Percent')}<button type="button" className="sign-button" aria-label={values[4].startsWith('-') ? 'Make growth positive' : 'Make growth negative'} onPointerDown={e => { if (document.activeElement === fields.current[4]) e.preventDefault(); }} onClick={toggleSign}>±</button></div></fieldset>
           <div className="check-privacy"><span className="cap">{isExample ? 'These are example numbers. Yours never leave this browser.' : 'Your numbers never leave this browser.'}</span>
-            <button type="button" className="clear-button" onClick={() => { setValues(blank); setIsExample(false); }}>Clear</button></div>
+            <button type="button" className="clear-button" disabled={!cleared && values.every(v => v === '')} onClick={clearOrUndo}>{cleared ? 'Undo' : 'Clear'}</button></div>
         </form>
         <div className="check-result">
           <p className="sr-only" aria-live="polite" role="status">{announcement}</p>
-          {result ? <>
-            <h2 className="d3">{result.heading}</h2>
-            <p className="check-explain">{result.gain > 0 ? `The new version gained ${dollars(result.gain)}. The old version lost ${dollars(result.loss)}.` : 'There is no gain to explain.'}</p>
-            <div className="check-cards">
-              <figure><div role="img" aria-label={`Before, old version ${result.beforeSeam.toFixed(1)} percent, new version ${(100 - result.beforeSeam).toFixed(1)} percent`}><WalletCard seam={result.beforeSeam} smooth /></div><figcaption><span>Before</span><b style={fit(dollars(result.before))}>{dollars(result.before)}</b></figcaption></figure>
-              <figure><div role="img" aria-label={`During, old version ${result.duringSeam.toFixed(1)} percent, new version ${(100 - result.duringSeam).toFixed(1)} percent`}><WalletCard seam={result.duringSeam} smooth /></div><figcaption><span>During</span><b style={fit(dollars(result.during))}>{dollars(result.during)}</b></figcaption></figure>
-            </div>
+          <h2 className="d3">{result ? result.heading : 'Enter four amounts above zero.'}</h2>
+          <p className="check-explain">{!result ? 'Enter the expected growth as a number greater than −100%. Leave it at 0 if unsure.' : result.gain > 0 ? `The new version gained ${dollars(result.gain)}. The old version lost ${dollars(result.loss)}.` : 'There is no gain to explain.'}</p>
+          <div className="check-cards">
+            <FillCard label="Before" oldValue={values[0]} newValue={values[1]} />
+            <FillCard label="During" oldValue={values[2]} newValue={values[3]} />
+          </div>
+          {result && <>
             <div className="check-readouts readouts">
               <div><div className="number orange-text" style={fit(percent(result.reported * 100))} data-testid="check-reported">{percent(result.reported * 100)}</div><p className="cap">What the test reports</p></div>
               <div><div className="number" style={fit(percent(result.total * 100))} data-testid="check-total">{percent(result.total * 100)}</div><p className="cap">Both groups together</p></div>
             </div>
             <CheckReceipt values={values} result={result} isExample={isExample} />
-          </> : <div className="check-empty"><h2 className="d3">Enter four amounts above zero.</h2><p className="check-explain">Enter the expected growth as a number greater than −100%. Leave it at 0 if unsure.</p></div>}
+          </>}
           <Link className="cap calculation-link" to="/methodology#check">How this is calculated</Link>
           <p className="cap check-warning">A warning sign, not proof. Chance or a change in demand can look the same. A test with separate budgets can help tell them apart.</p>
         </div>

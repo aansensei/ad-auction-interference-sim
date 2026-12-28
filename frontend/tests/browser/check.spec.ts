@@ -81,3 +81,55 @@ for (const [width, height] of [[390, 844], [1280, 800]]) test(`the loading scree
     expect(Math.abs(after.x - planned.x), path).toBeLessThanOrEqual(4);
   }
 });
+
+test('Clear can be undone, and typing takes the offer away', async ({ page }) => {
+  await page.goto('/check');
+  const fields = page.locator('.check-page input');
+  await fields.nth(3).fill('60000');
+  await page.getByRole('button', { name: 'Clear' }).click();
+  await expect(fields.nth(3)).toHaveValue('');
+  await expect(page.locator('.field-note')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await expect(fields.nth(0)).toHaveValue('50,000');
+  await expect(fields.nth(3)).toHaveValue('60,000');
+  await expect(page.getByTestId('check-reported')).toHaveText('+30.4%');
+  await page.getByRole('button', { name: 'Clear' }).click();
+  await fields.nth(0).fill('5');
+  await expect(page.getByRole('button', { name: 'Undo' })).toHaveCount(0);
+});
+
+for (const [width, height] of [[320, 800], [1280, 800], [844, 390]]) test(`a wrong amount says why under its own field at ${width} wide`, async ({ page }) => {
+  await page.setViewportSize({ width, height });
+  await page.goto('/check');
+  const fields = page.locator('.check-page input');
+  await fields.nth(1).fill('0');
+  await expect(page.locator('.field-note')).toHaveCount(0);
+  await fields.nth(2).focus();
+  await expect(fields.nth(1)).toHaveAccessibleDescription('Must be above zero.');
+  await fields.nth(2).fill('abc');
+  await expect(fields.nth(2)).toHaveAccessibleDescription('Use digits only, like 50,000.');
+  await fields.nth(4).fill('-100');
+  await fields.nth(4).blur();
+  await expect(fields.nth(4)).toHaveAccessibleDescription('Must be greater than −100.');
+  await expect(page.locator('.field-note')).toHaveCount(3);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
+  await page.locator('.field-note').evaluateAll(all => Promise.all(all.flatMap(e => e.getAnimations()).map(a => a.finished)));
+  await noAxe(page);
+  await fields.nth(1).fill('7');
+  await expect(fields.nth(1)).not.toHaveAttribute('aria-invalid');
+});
+
+test('the wallet cards fill as the amounts arrive', async ({ page }) => {
+  await page.goto('/check');
+  const fields = page.locator('.check-page input');
+  const level = (i: number) => page.locator('.fill-card').nth(i).evaluate(e => Number(getComputedStyle(e).getPropertyValue('--fill')));
+  await page.getByRole('button', { name: 'Clear' }).click();
+  await expect.poll(() => level(0)).toBe(0);
+  await fields.nth(0).fill('100');
+  await expect.poll(() => level(0)).toBe(.5);
+  await fields.nth(1).fill('300');
+  await expect.poll(() => level(0)).toBe(1);
+  expect(await level(1)).toBe(0);
+  await expect(page.getByRole('img', { name: 'Before, old version 25.0 percent, new version 75.0 percent' })).toBeVisible();
+  await expect(page.getByRole('img', { name: 'During, waiting for two amounts' })).toBeVisible();
+});
