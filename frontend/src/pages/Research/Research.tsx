@@ -1,4 +1,8 @@
-import { lazy, type ReactNode } from 'react';
+import { lazy, useEffect, useState, type CSSProperties, type ReactNode } from 'react';
+import { useLocation } from 'react-router';
+import Contents from '../../components/Contents';
+import Stand from '../../components/Stand';
+import { useSeen } from '../../motion/useSeen';
 import { PageMeta } from '../../components/PageMeta';
 import { pages } from '../../data/pages';
 import DesignFigure from '../../components/DesignFigure';
@@ -26,6 +30,44 @@ const references: RefItem[] = [
   { short: 'Middleton et al., 2016', entry: <>Middleton, J. A., Scott, M. A., Diakow, R., &amp; Hill, J. L. (2016). Bias amplification and bias unmasking. <i>Political Analysis</i>, <i>24</i>(3), 307–323. <a target="_blank" rel="noreferrer" href="https://doi.org/10.1093/pan/mpw015">https://doi.org/10.1093/pan/mpw015</a></>, learned: 'Removing one of two opposite errors can make the answer worse. That is why splitting only some wallets can be a trap.' },
 ];
 
+const parts = [
+  ['twice', 'The same day twice'], ['designs', 'The four designs'], ['repair', 'Half a repair'], ['check', 'How Check works'],
+  ['limits', 'What this does not show'], ['estimator', 'Test your estimator'], ['cite', 'Cite this project'], ['references', 'References'],
+] as const;
+
+// which part is being read, for the contents menu, and where a menu link lands
+function useParts() {
+  const { hash, key } = useLocation();
+  const [current, setCurrent] = useState<string>(parts[0][0]);
+  const [reading, setReading] = useState(false);
+  useEffect(() => {
+    const nodes = parts.map(([id]) => document.getElementById(id)!);
+    const body = document.querySelector('.research-body')!;
+    const update = () => {
+      const area = body.getBoundingClientRect();
+      setReading(area.top < innerHeight * .2 && area.bottom > innerHeight * .5);
+      const at = Math.max(110, innerHeight * .32);
+      const active = nodes.filter(el => el.getBoundingClientRect().top <= at).at(-1) ?? nodes[0];
+      const box = active.getBoundingClientRect();
+      setCurrent(active.id);
+      body.parentElement!.style.setProperty('--read', Math.min(1, Math.max(0, (at - box.top) / box.height)).toFixed(3));
+    };
+    addEventListener('scroll', update, { passive: true }); update();
+    addEventListener('resize', update);
+    return () => { removeEventListener('scroll', update); removeEventListener('resize', update); };
+  }, []);
+  useEffect(() => {
+    const target = hash && document.getElementById(hash.slice(1));
+    if (!target) return;
+    const frame = requestAnimationFrame(() => {
+      target.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+      target.querySelector<HTMLElement>('h2')?.focus({ preventScroll: true });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [hash, key]);
+  return { current, reading };
+}
+
 const methods = {
   naive_user: 'Naive user-level randomization. Both groups share advertiser budgets.',
   budget_split: 'Budget-Split. Randomize users and split the wallet (Liu et al., 2021).',
@@ -49,55 +91,70 @@ export default function Research() {
   const source = useSource('benchmark');
   const results = useSource('results');
   const early = useSource('early');
-  return <section className="section page research-page">
+  const { current, reading } = useParts();
+  const [dealRef, dealt] = useSeen<HTMLDivElement>(0.3);
+  return <section className={'section page research-page' + (reading ? ' reading' : '')}>
     <PageMeta {...pages['/research']} />
     <div className="inner">
       <h1 className="d1" tabIndex={-1}>Live the same <br />day twice.</h1>
       <p className="lead page-lead">A real experiment never shows the true effect. A simulated market can run twice, once with each version, so the answer is known.</p>
-      {results.status === 'ready' && <TwoWorlds data={results.data} />}
-      {early.status === 'ready' ? <NearScreen placeholder="balance-space"><SplitBalance data={early.data} /></NearScreen> : early.status !== 'loading' && <p className="cap early-status" role="status">{sourceMessage(early.status)}</p>}
-
-      <div className="research-row">
-        <div><h2 className="d3">Test your estimator</h2><p>Write one function. The benchmark returns its bias, RMSE, interval coverage and share of wrong decisions.</p></div>
-        <div>
-          <CopyBlock label="benchmark commands" text={quickStart} />
-          <p className="cap">These commands run on practice data. Scores on the full simulator come later.</p>
-          {source.status === 'ready' ? <div className="benchmark-results">
-        <h3 className="d3">Estimator results</h3>
-        {source.data.rows.length ? <table><thead><tr><th>Estimator</th><th>Bias</th><th>RMSE</th><th>CI coverage</th><th>Wrong calls</th></tr></thead><tbody>{source.data.rows.map((r,i) => <tr key={i}><th scope="row">{r.estimator}</th><td>{percent(r.bias_pct,2)}</td><td>{r.rmse_pct.toFixed(2)}%</td><td>{(r.ci_coverage*100).toFixed(1)}%</td><td>{(r.wrong_decision_rate*100).toFixed(1)}%</td></tr>)}</tbody></table> : <p>Not run yet.</p>}
-        <p className="cap">{source.data.source}. {source.data.seeds} seeds.</p>
-      </div> : source.status !== 'missing' && <p className="cap benchmark-status" role="status">{sourceMessage(source.status)}</p>}
+      <Contents sections={parts} current={current} reading={reading} />
+      <div className="research-body">
+        <div className="research-part" id="twice">
+          <h2 className="sr-only" tabIndex={-1}>The same day twice</h2>
+          {results.status === 'ready' && <Stand><TwoWorlds data={results.data} /></Stand>}
+        </div>
+        <div className="research-part" id="designs">
+          <h2 tabIndex={-1} className="d3 research-title">The four designs</h2>
+          <div ref={dealRef} className={'method-grid' + (dealt ? ' dealt' : '')}>{designs.map((d, i) => <article key={d} style={{ '--i': i } as CSSProperties}><DesignFigure design={d} /><div><h3>{designNames[d]}</h3><p>{methods[d]}</p></div></article>)}</div>
+        </div>
+        <div className="research-part" id="repair">
+          {early.status === 'ready' ? <Stand><NearScreen placeholder="balance-space"><SplitBalance data={early.data} /></NearScreen></Stand> : early.status !== 'loading' && <p className="cap early-status" role="status">{sourceMessage(early.status)}</p>}
+        </div>
+        <div className="research-part" id="check">
+          <div className="research-row">
+            <div><h2 tabIndex={-1} className="d3">How Check works</h2><p>How much of the new group's gain did the old group lose?</p></div>
+            <div>
+              <CheckScale />
+              <p>We compare revenue during the test with the revenue expected from each group before the test, adjusted for the shared growth rate. The old group's loss as a share of the new group's gain is a warning sign, not proof.</p>
+              <p>If the new version did not grow, there is no win to question. These cutoffs are rules of thumb, not statistical tests. Chance or a change in demand can look the same.</p>
+            </div>
+          </div>
+        </div>
+        <div className="research-part" id="limits">
+          <div className="research-row">
+            <h2 tabIndex={-1} className="d3">What this does not show</h2>
+            <p>The market is synthetic. It explains how shared budgets mislead a test, not how large the error is at a real company. Advertisers do not change their budgets or bids because of the test. The main numbers use budgets equal to past spending times a level, and this choice matters: with uneven budgets, the new version earns 1.6% more on average at medium budgets, not less, and gains in 46 of 50 markets. The split wallet chart and the Plan call map come from smaller, earlier runs on one kind of market (2,000 users, 200 advertisers, 25,000 auctions a day, 10 seeds), so treat them as early results.</p>
+          </div>
+          <Stand><ReceiptDoor /></Stand>
+        </div>
+        <div className="research-part" id="estimator">
+          <div className="research-row">
+            <div><h2 tabIndex={-1} className="d3">Test your estimator</h2><p>Write one function. The benchmark returns its bias, RMSE, interval coverage and share of wrong decisions.</p></div>
+            <div>
+              <CopyBlock label="benchmark commands" text={quickStart} />
+              <p className="cap">These commands run on practice data. Scores on the full simulator come later.</p>
+              {source.status === 'ready' ? <div className="benchmark-results">
+            <h3 className="d3">Estimator results</h3>
+            {source.data.rows.length ? <table><thead><tr><th>Estimator</th><th>Bias</th><th>RMSE</th><th>CI coverage</th><th>Wrong calls</th></tr></thead><tbody>{source.data.rows.map((r,i) => <tr key={i}><th scope="row">{r.estimator}</th><td>{percent(r.bias_pct,2)}</td><td>{r.rmse_pct.toFixed(2)}%</td><td>{(r.ci_coverage*100).toFixed(1)}%</td><td>{(r.wrong_decision_rate*100).toFixed(1)}%</td></tr>)}</tbody></table> : <p>Not run yet.</p>}
+            <p className="cap">{source.data.source}. {source.data.seeds} seeds.</p>
+          </div> : source.status !== 'missing' && <p className="cap benchmark-status" role="status">{sourceMessage(source.status)}</p>}
+            </div>
+          </div>
+        </div>
+        <div className="research-part" id="cite">
+          <div className="research-row">
+            <div><h2 tabIndex={-1} className="d3">Cite this project</h2><p>If it helps your work, a citation helps ours.</p></div>
+            <div className="research-cite"><CopyBlock label="APA citation" text={apa} /><CopyBlock label="BibTeX citation" text={bibtex} /></div>
+          </div>
+        </div>
+        <div className="research-part" id="references">
+          <h2 tabIndex={-1} className="d3 research-title">References</h2>
+          <p>Shared budgets misleading a test is a known problem. We did not discover it. These are the papers this project learns from.</p>
+          <ul className="research-refs">{references.map(r => <li key={r.short}><p className="ref-learned">{r.learned}</p><div><p>{r.entry}</p>{r.pdf && <a target="_blank" rel="noreferrer" className="cap" href={r.pdf}>Free PDF<span className="sr-only"> of {r.short}</span></a>}</div></li>)}</ul>
+          <p className="research-code-link"><a target="_blank" rel="noreferrer" href="https://github.com/aansensei/ad-auction-interference-sim">Project code on GitHub</a></p>
         </div>
       </div>
-
-      <h2 className="d3 research-title">The four designs</h2>
-      <div className="method-grid">{designs.map(d => <article key={d}><DesignFigure design={d} /><div><h3>{designNames[d]}</h3><p>{methods[d]}</p></div></article>)}</div>
-
-      <ReceiptDoor />
-
-      <div className="research-row">
-        <div><h2 className="d3">How Check works</h2><p>How much of the new group's gain did the old group lose?</p></div>
-        <div>
-          <CheckScale />
-          <p>We compare revenue during the test with the revenue expected from each group before the test, adjusted for the shared growth rate. The old group's loss as a share of the new group's gain is a warning sign, not proof.</p>
-          <p>If the new version did not grow, there is no win to question. These cutoffs are rules of thumb, not statistical tests. Chance or a change in demand can look the same.</p>
-        </div>
-      </div>
-
-      <div className="research-row">
-        <h2 className="d3">What this does not show</h2>
-        <p>The market is synthetic. It explains how shared budgets mislead a test, not how large the error is at a real company. Advertisers do not change their budgets or bids because of the test. The main numbers use budgets equal to past spending times a level, and this choice matters: with uneven budgets, the new version earns 1.6% more on average at medium budgets, not less, and gains in 46 of 50 markets. The split wallet chart and the Plan call map come from smaller, earlier runs on one kind of market (2,000 users, 200 advertisers, 25,000 auctions a day, 10 seeds), so treat them as early results.</p>
-      </div>
-
-      <div className="research-row">
-        <div><h2 className="d3">Cite this project</h2><p>If it helps your work, a citation helps ours.</p></div>
-        <div className="research-cite"><CopyBlock label="APA citation" text={apa} /><CopyBlock label="BibTeX citation" text={bibtex} /></div>
-      </div>
-
-      <h2 className="d3 research-title">References</h2>
-      <p>Shared budgets misleading a test is a known problem. We did not discover it. These are the papers this project learns from.</p>
-      <ul className="research-refs">{references.map(r => <li key={r.short}><p className="ref-learned">{r.learned}</p><div><p>{r.entry}</p>{r.pdf && <a target="_blank" rel="noreferrer" className="cap" href={r.pdf}>Free PDF<span className="sr-only"> of {r.short}</span></a>}</div></li>)}</ul>
-      <p className="research-code-link"><a target="_blank" rel="noreferrer" href="https://github.com/aansensei/ad-auction-interference-sim">Project code on GitHub</a></p>
     </div>
   </section>;
 }

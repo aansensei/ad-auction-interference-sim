@@ -9,6 +9,14 @@ async function showMap(page: Page) {
   await page.locator('.call-map').scrollIntoViewIfNeeded();
 }
 
+// the chart loads when the reader gets near its part
+async function showChart(page: Page) {
+  await page.locator('.balance-space, .balance-chart').first().scrollIntoViewIfNeeded();
+  const chart = page.locator('.balance-chart');
+  await expect(chart).toBeVisible();
+  return chart;
+}
+
 test('call map switches designs, keeps URL state, opens trays and table, and passes axe', async ({ page }) => {
   await page.goto('/plan');
   const map = page.locator('.call-map');
@@ -80,8 +88,7 @@ test('call map preserves plan.json query parameters', async ({ page }) => {
 
 test('split balance covers all six stops across all three budgets and hides unmeasured parts', async ({ page }) => {
   await page.goto('/research');
-  const chart = page.locator('.balance-chart');
-  await chart.scrollIntoViewIfNeeded();
+  const chart = await showChart(page);
   await expect(chart.locator('.balance-answer')).toContainText('3.5 points');
   const low = chart.locator('.balance-pan').nth(0);
   const high = chart.locator('.balance-pan').nth(1);
@@ -155,8 +162,7 @@ test('reduced motion shows the final state at once', async ({ page }) => {
   expect(cardDuration).toBe('0s');
 
   await page.goto('/research');
-  const chart = page.locator('.balance-chart');
-  await chart.scrollIntoViewIfNeeded();
+  const chart = await showChart(page);
   const stemDuration = await chart.locator('.balance-stem').first().evaluate(el => getComputedStyle(el).transitionDuration);
   expect(stemDuration).toBe('0s');
   const slabDuration = await chart.locator('.balance-stack .slab').first().evaluate(el => getComputedStyle(el).transitionDuration);
@@ -172,7 +178,7 @@ for (const width of [320, 375, 768, 1280, 1920]) {
     for (const path of ['/plan', '/research']) {
       await page.goto(path);
       if (path === '/plan') await showMap(page);
-      const target = page.locator(path === '/plan' ? '.call-map' : '.balance-chart');
+      const target = path === '/plan' ? page.locator('.call-map') : await showChart(page);
       await target.scrollIntoViewIfNeeded();
       await expect(target).toBeVisible();
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
