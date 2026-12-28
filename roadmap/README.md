@@ -35,13 +35,13 @@ Ba mốc ở mục 6 là cổng kiểm tra. Mốc 2 quan trọng nhất.
 
 ### 0.1 Ai xài, xài để làm gì
 
-| Phần | Ai xài | Họ làm gì | Vì sao họ cần | Có từ khi |
+| Phần | Ai xài | Họ làm gì | Vì sao họ cần | Tình trạng |
 | :--- | :--- | :--- | :--- | :--- |
-| **Play: "Ship or not?"** | Recruiter, sinh viên ôn phỏng vấn A/B testing | Xem kết quả một A/B test, bấm Ship hoặc Không, rồi lật ra sự thật. Cuối game có điểm | Hiểu trong 2 phút, tự bị lừa một lần nên nhớ | Làm ngay, dùng số của toy check và ghi rõ nguồn |
-| **Check: "Can I trust this test?"** | Người chạy ads, marketer, PM | Nhập doanh thu hai nhóm trước và trong lúc test | Biết phần chênh lệch là tiền mới hay tiền lấy của nhóm kia | Sau Play, không cần simulator |
-| **Today** | Người chạy ads cho shop, freelancer có vài khách nhỏ | Mỗi sáng nhập số đã tiêu, xem hôm nay nên tiêu bao nhiêu | Khỏi cạn tiền giữa tháng, có lý do quay lại mỗi ngày | Làm ngay, không cần simulator |
-| **Plan** | Data scientist, PM ở marketplace | Chọn mức ngân sách, độ cạnh tranh chéo và số ngày, xem từng kiểu test quyết định sai bao nhiêu phần trăm | Chọn kiểu test trước khi chạy thật | Khung có sẵn, có số sau Mốc 3 |
-| **Research và Benchmark** | Researcher | Trang Research giải thích cách đo và hiện bảng điểm. Benchmark: viết một hàm estimator, chạy một lệnh, nhận bias, RMSE, độ phủ CI, tỉ lệ quyết định sai | Có đáp án đúng để chấm, dữ liệu thật không có | Khung có sẵn, có số sau Mốc 3 |
+| **Play: "Ship or not?"** | Recruiter, sinh viên ôn phỏng vấn A/B testing | Xem kết quả một A/B test, bấm Ship hoặc Không, rồi lật ra sự thật. Cuối game có điểm | Hiểu trong 2 phút, tự bị lừa một lần nên nhớ | Xong, dùng số 50 sàn (R-011) |
+| **Check: "Can I trust this test?"** | Người chạy ads, marketer, PM | Nhập doanh thu hai nhóm trước và trong lúc test | Biết phần chênh lệch là tiền mới hay tiền lấy của nhóm kia | Xong, không cần simulator |
+| **Today** | Người chạy ads cho shop, freelancer có vài khách nhỏ | Mỗi sáng nhập số đã tiêu, xem hôm nay nên tiêu bao nhiêu | Khỏi cạn tiền giữa tháng, có lý do quay lại mỗi ngày | Xong, không cần simulator |
+| **Plan** | Data scientist, PM ở marketplace | Chọn mức ngân sách, độ cạnh tranh chéo và số ngày, xem từng kiểu test quyết định sai bao nhiêu phần trăm | Chọn kiểu test trước khi chạy thật | Xong bản đầu: số chính 50 sàn, số ngày 10 sàn (R-014), bản đồ thử sớm (R-006) |
+| **Research và Benchmark** | Researcher | Trang Research giải thích cách đo và hiện bảng điểm. Benchmark: viết một hàm estimator, chạy một lệnh, nhận bias, RMSE, độ phủ CI, tỉ lệ quyết định sai | Có đáp án đúng để chấm, dữ liệu thật không có | Trang và lệnh benchmark xong, bảng điểm trên simulator đầy đủ chưa chạy |
 
 **Check tính gì.** Trước test hai nhóm thu 50 và 50, trong lúc test thu 55 và 45. A/B test báo hơn 22%, nhưng tổng vẫn 100, nên phần hơn là lấy của nhóm kia. Đây là dấu hiệu cảnh báo, không phải kết luận: doanh thu còn đổi theo mùa, nên trang phải nói rõ và có ô nhập xu hướng chung. Số người dùng nhập chỉ nằm trong trình duyệt của họ, không gửi đi đâu.
 
@@ -161,7 +161,7 @@ Xong thì mở pull request vào `main`, người kia review, merge, xóa branch
 
 ## 6. Task
 
-**Tiến độ (26/12/2026)**
+**Tiến độ (28/12/2026)**
 
 | Trạng thái | Task |
 | :--- | :--- |
@@ -269,7 +269,7 @@ Xong thì mở pull request vào `main`, người kia review, merge, xóa branch
 
 D18 và D19 dùng hai chế độ có sẵn trong `engine/simulator.py`: `experiment.split_advs` chọn advertiser nào có hai ví, `bid_writer` ghi mọi giá thầu trước pacing. Log giá thầu rất nặng, chỉ bật cho vài run.
 
-**Stretch:** Lab chạy simulator trong trình duyệt, CUPED (D10, branch `feat/d10-cuped`), Dual Mirror Descent (C8), GSP, debiasing theo Liao et al., chia ngân sách nhiều arm hơn để tìm chỗ budget-split hỏng.
+**Stretch:** Lab chạy simulator trong trình duyệt, CUPED (D10, branch `feat/d10-cuped`), GSP, debiasing theo Liao et al., chia ngân sách nhiều arm hơn để tìm chỗ budget-split hỏng.
 
 ## 7. Trễ thì cắt theo thứ tự
 

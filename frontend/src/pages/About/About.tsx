@@ -8,9 +8,10 @@ import MoneyMoves from './MoneyMoves';
 import './About.css';
 
 const steps = [
-  { state: 'done', title: 'Auctions and users', text: 'Built and tested.' },
-  { state: 'now', title: 'Daily budgets', text: 'Next. This is what makes the versions share a wallet.' },
-  { state: '', title: 'Every design, many seeds', text: 'Then Plan and the research benchmark open with full results.' },
+  { state: 'done', title: 'A market where budgets run out', text: 'Visitors, auctions, daily budgets and pacing.' },
+  { state: 'done', title: 'Every kind of test, 50 markets', text: 'Three budget levels, with matching and with uneven budgets.' },
+  { state: 'done', title: 'A test of the tests', text: 'With two identical versions, every kind of test reads close to zero.' },
+  { state: 'now', title: 'Map of wrong calls', text: 'Next. An early version, from 10 markets, is on the Plan page.' },
 ];
 
 function Steps() {

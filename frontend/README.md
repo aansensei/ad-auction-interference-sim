@@ -2,7 +2,7 @@
 
 A static web app that shows how an A/B test can mislead when both groups spend the same advertiser budgets.
 
-Overview (`pages/Home`), Play, Check and the first part of Plan use the main run of the full simulator, 50 seeds. The rest of Plan and the benchmark table in Research wait for their own runs.
+Overview (`pages/Home`), Play and the first part of Plan use the main run of the full simulator, 50 seeds. The other charts use the runs in the table below. Check and Today only use what the visitor types. The benchmark table in Research waits for its own run.
 
 Methodology (`/methodology`) is a lazy page opened by a shared receipt on Research. Its 23 source formulas live in `src/pages/Methodology/equations.ts`, rendered by KaTeX, with one plain line for each in `plain.ts`. The interactive example and calculation tests use `src/lib/interval.ts`; the receipt data is shared in `src/components/Receipt/Receipt.tsx`.
 
@@ -27,9 +27,10 @@ engine + algorithms  ->  data/*.parquet  ->  analytics  ->  frontend/public/data
 | File | Written by | Used by | Exists |
 | :--- | :--- | :--- | :--- |
 | `public/data/results.json` | `python -m analytics.report`, copied from `report/results.json` | Overview, Play, Plan picker, Research | Main run, 50 seeds |
+| `public/data/uneven.json` | `python -m analytics.report` on the uneven budget run, copied from its `results.json` | Overview, the first answer card | Uneven budgets, 50 seeds |
 | `public/data/markets.json` | `scripts/export_markets.py` | Overview, the wall of 50 cards | Main run, 50 seeds |
-| `public/data/early.json` | `scripts/export_early.py`, from early 10-seed simulator runs | Plan call map, Research split-wallet chart | Early version |
-| `public/data/plan.json` | `analytics/plan.py` | Plan, the cards by test length | 28-day runs, 10 seeds |
+| `public/data/early.json` | `scripts/export_early.py`, from early 10-seed simulator runs | Plan call map, Research split-wallet chart, Overview answer card | Early version |
+| `public/data/plan.json` | `analytics/plan.py` | Plan, the cards by test length, Overview answer card | 28-day runs, 10 seeds |
 | `public/data/benchmark.json` | `analytics/`, after the full batch | Research | Not yet |
 
 A missing `benchmark.json` is normal. The page then says what it is waiting for. Without `plan.json`, the Plan page leaves out the cards.
