@@ -39,8 +39,10 @@ for (const [path, link] of [['/research', '.receipt-door'], ['/plan', '.calculat
     await target.scrollIntoViewIfNeeded();
     await expect(page.locator('.balance-space, .call-map-space')).toHaveCount(0);
     await target.scrollIntoViewIfNeeded();
-    const before = await page.evaluate(() => scrollY);
+    // the click may scroll a little more, so the place to return to is read at the click itself
+    await target.evaluate(el => el.addEventListener('click', () => { document.documentElement.dataset.left = String(scrollY); }));
     await target.click();
+    const before = await page.evaluate(() => Number(document.documentElement.dataset.left));
     // the old page stays until the new one is ready
     await expect(page.getByRole('heading', { name: 'Every number has a receipt.', level: 1 })).toBeVisible();
     await page.goBack();
