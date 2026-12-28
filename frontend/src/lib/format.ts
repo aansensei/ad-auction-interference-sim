@@ -1,6 +1,8 @@
 export const percent = (value: number, digits = 1) => {
   const rounded = Math.abs(value).toFixed(digits);
-  return (Number(rounded) === 0 ? '' : value < 0 ? '−' : '+') + rounded + '%';
+  const [whole, fraction] = rounded.split('.');
+  const grouped = whole.replace(/\B(?=(\d{3})+(?!\d))/g, ',') + (fraction ? '.' + fraction : '');
+  return (Number(rounded) === 0 ? '' : value < 0 ? '−' : '+') + grouped + '%';
 };
 export const dollars = (value: number) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: 0, maximumFractionDigits: 2 }).format(value);
 export const budgetNames = { loose: 'Loose', medium: 'Medium', tight: 'Tight' } as const;
