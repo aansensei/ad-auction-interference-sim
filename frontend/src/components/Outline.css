@@ -1,0 +1,16 @@
+/* the quiet shape of a chart while it loads: a title, a line, and blocks where the marks will be */
+.outline { --tone: #1d1d1f; display: flex; flex-direction: column; padding: clamp(18px, 3.4vw, 40px); overflow: hidden; }
+.outline-light { --tone: #e8e8ed; }
+.outline b, .outline i { display: block; background: var(--tone); }
+.outline b { flex: none; width: min(300px, 62%); height: 34px; border-radius: 10px; }
+.outline b + b { width: min(440px, 84%); height: 16px; margin-top: 14px; border-radius: 8px; }
+.outline-marks { flex: 1; display: grid; grid-template-columns: repeat(var(--columns), 1fr); gap: 10px; margin-top: 32px; }
+.outline-marks i { border-radius: 12px; }
+/* a white stage above a row of six small stops */
+.outline-light .outline-marks { grid-template-rows: 3fr 1fr; }
+.outline-light .outline-marks i:first-child { grid-column: 1 / -1; background: white; }
+@media (max-width: 600px) { .outline-marks { grid-template-columns: repeat(var(--phone), 1fr); gap: 6px; } }
+/* the finished chart takes over from its outline */
+.outline-done { animation: outline-done .4s ease-out; }
+@keyframes outline-done { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .outline-done { animation: none; } }

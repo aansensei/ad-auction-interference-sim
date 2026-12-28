@@ -125,8 +125,8 @@ export function validMarkets(v: unknown): v is Markets {
   });
 }
 
-type SourceMap = { results: Results; plan: Plan; benchmark: Benchmark; early: Early; markets: Markets };
-const validators: { [K in keyof SourceMap]: (v: unknown) => v is SourceMap[K] } = { results: validResults, plan: validPlan, benchmark: validBenchmark, early: validEarly, markets: validMarkets };
+type SourceMap = { results: Results; uneven: Results; plan: Plan; benchmark: Benchmark; early: Early; markets: Markets };
+const validators: { [K in keyof SourceMap]: (v: unknown) => v is SourceMap[K] } = { results: validResults, uneven: validResults, plan: validPlan, benchmark: validBenchmark, early: validEarly, markets: validMarkets };
 
 export async function loadSource<K extends keyof SourceMap>(name: K): Promise<SourceState<SourceMap[K]>> {
   let response: Response;
