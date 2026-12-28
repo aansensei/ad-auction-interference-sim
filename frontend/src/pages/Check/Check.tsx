@@ -1,10 +1,11 @@
 import { Link } from 'react-router';
-import { useEffect, useLayoutEffect, useRef, useState, type ChangeEvent } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ChangeEvent, type CSSProperties } from 'react';
 import WalletCard from '../../components/WalletCard/WalletCard';
 import { PageMeta } from '../../components/PageMeta';
 import { pages } from '../../data/pages';
 import { check } from '../../lib/check';
 import { dollars, percent } from '../../lib/format';
+import CheckReceipt from './CheckReceipt';
 import './Check.css';
 
 const example = ['50,000', '50,000', '46,000', '55,000', '0'];
@@ -20,6 +21,9 @@ function formatRevenue(value: string, caret: number) {
   while (next < text.length && count < logical) { if (text[next] !== ',') count++; next++; }
   return { text, caret: next };
 }
+
+// the style sheet shrinks a long value until it fits its box
+const fit = (text: string) => ({ '--chars': text.length }) as CSSProperties;
 
 export default function Check() {
   const [values, setValues] = useState(example);
@@ -54,7 +58,7 @@ export default function Check() {
     return () => viewport?.removeEventListener('resize', reveal);
   }, []);
   function field(index: number, label: string) {
-    return <label><span>{label}</span><input ref={el => { fields.current[index] = el; }} type="text" inputMode="decimal" enterKeyHint={index === 4 ? 'done' : 'next'} value={values[index]} onChange={e => update(index, e)} onKeyDown={e => {
+    return <label><span>{label}</span><input ref={el => { fields.current[index] = el; }} type="text" inputMode="decimal" enterKeyHint={index === 4 ? 'done' : 'next'} value={values[index]} style={fit(values[index])} maxLength={index < 4 ? 18 : 8} onChange={e => update(index, e)} onKeyDown={e => {
       if (e.key !== 'Enter') return;
       e.preventDefault();
       if (index === 4) e.currentTarget.blur();
@@ -84,13 +88,14 @@ export default function Check() {
             <h2 className="d3">{result.heading}</h2>
             <p className="check-explain">{result.gain > 0 ? `The new version gained ${dollars(result.gain)}. The old version lost ${dollars(result.loss)}.` : 'There is no gain to explain.'}</p>
             <div className="check-cards">
-              <figure><div role="img" aria-label={`Before, old version ${result.beforeSeam.toFixed(1)} percent, new version ${(100 - result.beforeSeam).toFixed(1)} percent`}><WalletCard seam={result.beforeSeam} smooth /></div><figcaption><span>Before</span><b>{dollars(result.before)}</b></figcaption></figure>
-              <figure><div role="img" aria-label={`During, old version ${result.duringSeam.toFixed(1)} percent, new version ${(100 - result.duringSeam).toFixed(1)} percent`}><WalletCard seam={result.duringSeam} smooth /></div><figcaption><span>During</span><b>{dollars(result.during)}</b></figcaption></figure>
+              <figure><div role="img" aria-label={`Before, old version ${result.beforeSeam.toFixed(1)} percent, new version ${(100 - result.beforeSeam).toFixed(1)} percent`}><WalletCard seam={result.beforeSeam} smooth /></div><figcaption><span>Before</span><b style={fit(dollars(result.before))}>{dollars(result.before)}</b></figcaption></figure>
+              <figure><div role="img" aria-label={`During, old version ${result.duringSeam.toFixed(1)} percent, new version ${(100 - result.duringSeam).toFixed(1)} percent`}><WalletCard seam={result.duringSeam} smooth /></div><figcaption><span>During</span><b style={fit(dollars(result.during))}>{dollars(result.during)}</b></figcaption></figure>
             </div>
             <div className="check-readouts readouts">
-              <div><div className="number orange-text" data-testid="check-reported">{percent(result.reported * 100)}</div><p className="cap">What the test reports</p></div>
-              <div><div className="number" data-testid="check-total">{percent(result.total * 100)}</div><p className="cap">Both groups together</p></div>
+              <div><div className="number orange-text" style={fit(percent(result.reported * 100))} data-testid="check-reported">{percent(result.reported * 100)}</div><p className="cap">What the test reports</p></div>
+              <div><div className="number" style={fit(percent(result.total * 100))} data-testid="check-total">{percent(result.total * 100)}</div><p className="cap">Both groups together</p></div>
             </div>
+            <CheckReceipt values={values} result={result} isExample={isExample} />
           </> : <div className="check-empty"><h2 className="d3">Enter four amounts above zero.</h2><p className="check-explain">Enter the expected growth as a number greater than −100%. Leave it at 0 if unsure.</p></div>}
           <Link className="cap calculation-link" to="/methodology#check">How this is calculated</Link>
           <p className="cap check-warning">A warning sign, not proof. Chance or a change in demand can look the same. A test with separate budgets can help tell them apart.</p>
