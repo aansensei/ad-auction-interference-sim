@@ -46,7 +46,12 @@ describe('the loading screen', () => {
     for (const path of Object.keys(pages) as Path[]) expect(firstPaint(path), path).not.toContain('<h1');
   });
 
-  it('stays out of pages whose heading is not known in advance', () => {
-    for (const path of ['/today', '/play', '/methodology'] as Path[]) expect(firstPaint(path), path).toBe('');
+  it('gives the logo a size before any styles arrive', () => { expect(firstPaint('/')).toMatch(/brand-mark" width="30"/); });
+
+  it('shows only the wallet on pages whose heading is not known in advance', () => {
+    for (const path of ['/today', '/play', '/methodology'] as Path[]) {
+      expect(firstPaint(path), path).toContain('loading-card');
+      expect(firstPaint(path), path).not.toMatch(/class="d[12]"/);
+    }
   });
 });

@@ -3,6 +3,8 @@ export const tagline = 'Ad auction A/B test simulator';
 // first is the page heading, shown while the app is still loading
 export type Page = { title: string; description: string; image: string; imageAlt: string; first?: string };
 
+export const firstSize = (path: string) => path === '/check' || path === '/plan' ? 'd2' : 'd1';
+
 // one entry per page: used by the browser tab, search results and shared links
 export const pages = {
   '/': {
