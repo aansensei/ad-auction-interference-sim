@@ -7,7 +7,7 @@ import DesignFigure from '../../components/DesignFigure';
 import { designs, sourceMessage, useSource } from '../../data/source';
 import { designNames } from '../../lib/format';
 import CheckScale from '../Research/CheckScale';
-import Contents from './Contents';
+import Contents from '../../components/Contents';
 import Equation from './Equation';
 import { BudgetFigure, CoverageFigure, Notation, TasteFigure, WorldsFigure } from './Figures';
 import RangeFigure from './RangeFigure';

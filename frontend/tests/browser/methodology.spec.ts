@@ -31,6 +31,11 @@ for (const [path, link] of [['/research', '.receipt-door'], ['/plan', '.calculat
     const moved = (from: number) => page.evaluate(y => Math.abs(scrollY - y), from);
     await page.goto(path);
     const target = page.locator(link);
+    if (path === '/research') {
+      // the chart loads when the reader gets near it
+      await page.locator('.balance-space, .balance-chart').first().scrollIntoViewIfNeeded();
+      await expect(page.locator('.balance-chart')).toBeVisible();
+    }
     await target.scrollIntoViewIfNeeded();
     await expect(page.locator('.balance-space, .call-map-space')).toHaveCount(0);
     await target.scrollIntoViewIfNeeded();

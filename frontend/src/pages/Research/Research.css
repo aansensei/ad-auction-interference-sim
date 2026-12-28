@@ -51,3 +51,23 @@
 .benchmark-results th, .benchmark-results td { text-align: left; padding: 12px 5px; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
 .benchmark-results .cap { margin-top: 12px; }
 @media (max-width: 620px) { .benchmark-results table { font-size: 12px; } }
+.research-part { scroll-margin-top: 16px; }
+.research-part h2:focus:not(:focus-visible) { outline: none; }
+/* the ball floats in the left margin, so the page keeps its full width and stays centred */
+.research-page .method-rail { position: fixed; z-index: 5; top: 50%; left: max(0px, calc((100% - var(--content)) / 2 - 62px)); translate: 0 -50%; transition: opacity .25s, visibility .25s; }
+.research-page:not(.reading) .method-rail { opacity: 0; visibility: hidden; }
+.research-page .method-rail a { position: relative; justify-content: center; width: 44px; min-height: 40px; }
+.research-page .method-rail .metal-ball { margin: 0; }
+/* only the ball you point at says its name */
+.research-page .rail-label { position: absolute; left: 44px; padding: 7px 14px; border-radius: 999px; background: white; box-shadow: 0 4px 16px #0000001f, 0 0 0 1px #0000000d; pointer-events: none; }
+.research-page .method-rail a:not(:hover, :focus-visible) .rail-label { opacity: 0; translate: -4px 0; }
+.research-page .method-rail a:is(:hover, :focus-visible) .rail-label { color: var(--ink); font-weight: 500; }
+/* the second day folds out of the first one */
+.world + .world { transform-origin: 50% 0; transform: perspective(900px) rotateX(-75deg); opacity: 0; transition: transform .8s cubic-bezier(.22,1,.36,1) .25s, opacity .3s .25s; }
+.worlds.on .world + .world { transform: none; opacity: 1; }
+/* the four designs are dealt onto the table */
+.method-grid { grid-auto-rows: 1fr; }
+.method-grid article { transform: perspective(900px) translateY(22px) rotateY(20deg); transform-origin: 0 50%; transition: transform .7s cubic-bezier(.22,1,.36,1) calc(var(--i) * 90ms); }
+.method-grid.dealt article { transform: none; }
+@media (max-width: 820px) { .method-grid { grid-auto-rows: auto; } }
+@media (prefers-reduced-motion: reduce) { .world + .world, .method-grid article { transform: none; opacity: 1; transition: none; } }
