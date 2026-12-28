@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import katex from 'katex';
 import 'katex/dist/katex.min.css';
+import TabPill from '../../components/TabPill';
 import { useSeen } from '../../motion/useSeen';
 import { equations, type EquationKey } from './equations';
 import { plain } from './plain';
@@ -94,7 +95,7 @@ export default function Equation({ name, note }: { name: EquationKey; note?: str
   function toggle(i: number) { setPinned(p => p === i ? null : i); }
   return <div ref={ref} className={'method-equation' + (lab || numbers[name] ? ' equation-lab' : '') + (seen ? ' equation-seen' : '')} data-equation={name}>
     <div className="equation-top"><span className="cap">({index + 1})</span>
-      {numbers[name] && <div className="equation-switch" role="group" aria-label="Equation display"><button type="button" aria-pressed={!numeric} onClick={() => { setNumeric(false); setPinned(null); }}>Letters</button><button type="button" aria-pressed={numeric} onClick={() => { setNumeric(true); setPinned(null); }}>Numbers</button></div>}
+      {numbers[name] && <div className="equation-switch" role="group" aria-label="Equation display"><TabPill at={numeric ? 1 : 0} columns={2} /><button type="button" aria-pressed={!numeric} onClick={() => { setNumeric(false); setPinned(null); }}>Letters</button><button type="button" aria-pressed={numeric} onClick={() => { setNumeric(true); setPinned(null); }}>Numbers</button></div>}
       <button type="button" className="equation-copy" onClick={copy} aria-label={'Copy LaTeX, equation ' + (index + 1)}>{copied || 'Copy LaTeX'}</button>
     </div>
     {numeric && <p className="cap equation-example">Made up numbers</p>}

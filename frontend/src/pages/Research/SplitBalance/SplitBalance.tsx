@@ -23,6 +23,7 @@ import {
   togetherSentence,
   type PanLoad,
 } from './splitBalanceModel';
+import TabPill from '../../../components/TabPill';
 import './SplitBalance.css';
 
 const slabSlots = Array.from({ length: 22 }, (_, index) => index);
@@ -204,7 +205,7 @@ export default function SplitBalance({ data }: { data: Early }) {
       </div>
 
       <div className="balance-budget-tabs" role="group" aria-label="Budget level">
-        <i aria-hidden="true" style={{ transform: `translateX(${ratioOrder.indexOf(ratio) * 100}%)` }} />
+        <TabPill at={ratioOrder.indexOf(ratio)} columns={ratioOrder.length} />
         {ratioOrder.map(item => (
           <button
             key={item}

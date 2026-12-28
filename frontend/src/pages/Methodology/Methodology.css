@@ -35,8 +35,10 @@
 .equation-copy { color:var(--soft); }
 .method-range .equation-copy { color:#c5c5c8; }
 .equation-copy:hover, .equation-copy:focus-visible { text-decoration:underline; text-underline-offset:3px; }
-.equation-switch { display:flex; flex-wrap:wrap; background:#e5e5e8; border-radius:999px; padding:2px; }
-.equation-switch button[aria-pressed=true] { background:var(--ink); color:white; }
+.equation-switch { position:relative; display:grid; grid-template-columns:1fr 1fr; background:#e5e5e8; border-radius:999px; padding:2px; }
+.equation-switch .tab-pill { --edge:2px; --pill:var(--ink); }
+.equation-switch button { position:relative; transition:color .2s; }
+.equation-switch button[aria-pressed=true] { color:white; }
 .equation-box { overflow-x:auto; min-width:0; padding:12px 1px; }
 .equation-parts { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:0 16px; }
 .equation-part { max-width:100%; flex-shrink:0; font-size:1.3rem; }
@@ -64,7 +66,8 @@
 .method-range .lead, .method-range .cap { color:#c5c5c8; }
 .method-range .equation-lab { background:#242426; }
 .method-range .equation-switch { background:#444; }
-.method-range .equation-switch button[aria-pressed=true] { background:white;color:var(--ink); }
+.method-range .equation-switch .tab-pill { --pill:white; }
+.method-range .equation-switch button[aria-pressed=true] { color:var(--ink); }
 .method-range .lab-bottom { border-color:#575759; }
 .method-range .lab-code { background:#111; }
 .method-details summary { cursor:pointer; min-height:44px; padding:10px 0; }

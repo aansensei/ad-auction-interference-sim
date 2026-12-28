@@ -345,17 +345,6 @@
   background: #2c2c2e;
 }
 
-.cm-tabs i {
-  position: absolute;
-  top: 4px;
-  bottom: 4px;
-  left: 4px;
-  width: calc((100% - 8px) / 4);
-  border-radius: 999px;
-  background: var(--white);
-  box-shadow: 0 2px 8px #00000033;
-  transition: transform 0.42s cubic-bezier(0.3, 1.25, 0.5, 1);
-}
 
 .cm-tabs button {
   position: relative;
@@ -510,11 +499,8 @@
     border-radius: 16px;
   }
 
-  .cm-tabs i {
-    width: calc((100% - 8px) / 2);
-    height: calc((100% - 8px) / 2);
-    bottom: auto;
-    border-radius: 12px;
+  .cm-tabs .tab-pill {
+    --pill-round: 12px;
   }
 
   .cm-tabs button {
@@ -551,8 +537,7 @@
 @media (prefers-reduced-motion: reduce) {
   .cm-card,
   .cm-hole,
-  .cm-tray,
-  .cm-tabs i {
+  .cm-tray {
     transition: none !important;
   }
 }

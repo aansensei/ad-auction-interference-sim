@@ -22,6 +22,7 @@ import {
   walletRules,
   waveDelayMs,
 } from './callMapModel';
+import TabPill from '../../../components/TabPill';
 import './CallMap.css';
 
 function useIsPhone() {
@@ -92,9 +93,6 @@ export default function CallMap({ data }: { data: Early }) {
     return () => window.removeEventListener('keydown', onKeyDown);
   });
 
-  const pillTransform = phone
-    ? `translate(${(activeIndex % 2) * 100}%, ${Math.floor(activeIndex / 2) * 100}%)`
-    : `translateX(${activeIndex * 100}%)`;
 
   function renderTray(wallets: WalletRule, ratio: MapRatio, rowIdx: number, colIdx: number) {
     const row = findMapRow(data.decision_map, wallets, ratio);
@@ -238,7 +236,7 @@ export default function CallMap({ data }: { data: Early }) {
 
       <div className="cm-controls">
         <div className="cm-tabs" role="group" aria-label="Test design">
-          <i aria-hidden="true" style={{ transform: pillTransform }} />
+          <TabPill at={activeIndex} columns={phone ? 2 : 4} rows={phone ? 2 : 1} />
           {designs.map(item => (
             <button
               key={item}

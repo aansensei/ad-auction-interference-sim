@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties, type MouseEvent, type 
 import { useReducedMotion } from 'motion/react';
 import { budgets, type Budget, type Markets, type Results, type TestedDesign } from '../../../data/source';
 import { budgetNames, designNames, percent } from '../../../lib/format';
+import TabPill from '../../../components/TabPill';
 import CountUp from '../../../motion/CountUp';
 import { useSeen } from '../../../motion/useSeen';
 import { face, launches, wrongCalls, type View } from './marketWallModel';
@@ -90,7 +91,7 @@ export default function MarketWall({ data, results }: { data: Markets; results: 
 
 function Tabs({ label, names, at, pick }: { label: string; names: string[]; at: number; pick: (i: number, from: Point) => void }) {
   return <div className="wall-tabs" role="group" aria-label={label} style={{ '--n': names.length } as CSSProperties}>
-    <i aria-hidden="true" style={{ transform: `translateX(${at * 100}%)` }} />
+    <TabPill at={at} columns={names.length} />
     {names.map((name, i) => <button type="button" key={name} aria-pressed={i === at} onClick={() => { if (i !== at) pick(i, { x: label === 'Budgets' ? 0.1 : 0.45, y: 1 }); }}>{name}</button>)}
   </div>;
 }
