@@ -335,17 +335,6 @@
   background: #e3e3e8;
 }
 
-.balance-budget-tabs i {
-  position: absolute;
-  top: 4px;
-  bottom: 4px;
-  left: 4px;
-  width: calc((100% - 8px) / 3);
-  border-radius: 999px;
-  background: var(--white);
-  box-shadow: 0 2px 8px #0000001f;
-  transition: transform 0.42s cubic-bezier(0.3, 1.25, 0.5, 1);
-}
 
 .balance-budget-tabs button {
   position: relative;
@@ -563,8 +552,7 @@
 @media (prefers-reduced-motion: reduce) {
   .slab,
   .balance-stop,
-  .balance-stem,
-  .balance-budget-tabs i {
+  .balance-stem {
     transition: none !important;
   }
 }

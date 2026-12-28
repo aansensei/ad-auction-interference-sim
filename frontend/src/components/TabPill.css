@@ -1,0 +1,19 @@
+@property --pill-l { syntax: "<percentage>"; inherits: false; initial-value: 0%; }
+@property --pill-r { syntax: "<percentage>"; inherits: false; initial-value: 0%; }
+@property --pill-t { syntax: "<percentage>"; inherits: false; initial-value: 0%; }
+@property --pill-b { syntax: "<percentage>"; inherits: false; initial-value: 0%; }
+.tab-pill {
+  --lead: .26s cubic-bezier(.22,1,.36,1); --trail: .52s cubic-bezier(.6,0,.2,1);
+  --edge: 4px; --pill: var(--white);
+  position: absolute; pointer-events: none;
+  width: calc((100% - 2 * var(--edge)) / var(--columns)); height: calc((100% - 2 * var(--edge)) / var(--rows));
+  left: var(--edge); top: var(--edge); transform: translate(calc(var(--x) * 100%), calc(var(--y) * 100%));
+  /* the box jumps to the new tab, the shadow paints beyond it, and the edges cut the shape that is seen */
+  background: var(--pill); box-shadow: 0 0 0 100vmax var(--pill);
+  clip-path: inset(calc(var(--pill-t) - var(--y) * 100%) calc((var(--x) + 1) * 100% - var(--pill-r)) calc((var(--y) + 1) * 100% - var(--pill-b)) calc(var(--pill-l) - var(--x) * 100%) round var(--pill-round, 999px));
+  transition: --pill-l var(--lead), --pill-r var(--trail), --pill-t var(--lead), --pill-b var(--trail);
+}
+.tab-pill.to-right { transition: --pill-l var(--trail), --pill-r var(--lead), --pill-t var(--lead), --pill-b var(--trail); }
+.tab-pill.to-below { transition: --pill-l var(--lead), --pill-r var(--trail), --pill-t var(--trail), --pill-b var(--lead); }
+.tab-pill.to-right.to-below { transition: --pill-l var(--trail), --pill-r var(--lead), --pill-t var(--trail), --pill-b var(--lead); }
+@media (prefers-reduced-motion: reduce) { .tab-pill, .tab-pill.to-right, .tab-pill.to-below, .tab-pill.to-right.to-below { transition: none; } }
