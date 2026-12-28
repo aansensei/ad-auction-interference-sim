@@ -72,6 +72,8 @@ test('call map switches designs, keeps URL state, opens trays and table, and pas
   await expect(map.locator('.cm-table tbody tr')).toHaveCount(12);
   await map.locator('.cm-table').scrollIntoViewIfNeeded();
   // only the map, the see-through header loses contrast while it sits over a black panel
+  // a card halfway through its fade has less contrast than the finished one
+  await map.evaluate(el => Promise.all(el.getAnimations({ subtree: true }).map(a => a.finished.catch(() => {}))));
   const { violations } = await new AxeBuilder({ page }).include('.call-map').analyze();
   expect(violations.map(v => ({ id: v.id, nodes: v.nodes.map(n => n.target) }))).toEqual([]);
 });
