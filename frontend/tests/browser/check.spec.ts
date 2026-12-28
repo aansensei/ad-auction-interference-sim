@@ -142,3 +142,29 @@ test('the receipt button keeps the size of every other button', async ({ page })
     expect(box!.height, String(width)).toBeLessThanOrEqual(56);
   }
 });
+
+test('the cards fill, then the money moves and leaves a mark where it was', async ({ page }) => {
+  await page.goto('/check');
+  const during = page.locator('.fill-card').nth(1), mark = during.locator('.fill-mark');
+  await expect(mark).toHaveClass(/on/);
+  expect(await during.evaluate(el => getComputedStyle(el).getPropertyValue('--from'))).toBe('50%');
+  await expect(page.getByTestId('check-reported')).toHaveText('+19.6%');
+  await expect(page.locator('.check-cards figcaption b')).toHaveText(['$100,000', '$101,000']);
+  // the half being typed stays bright, the other steps back
+  await page.locator('.check-page input').nth(3).focus();
+  await expect(during).toHaveClass(/lit-new/);
+  await expect(page.locator('.fill-card').first()).not.toHaveClass(/lit/);
+  await page.locator('.check-page input').nth(3).blur();
+  await expect(during).not.toHaveClass(/lit/);
+  // no change in the split, so nothing to mark
+  await page.locator('.check-page input').nth(2).fill('55000');
+  await expect(mark).not.toHaveClass(/on/);
+});
+
+test('with reduced motion the check shows its end state at once', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/check');
+  await expect(page.getByTestId('check-reported')).toHaveText('+19.6%');
+  expect(await page.locator('.fill-card').first().evaluate(el => getComputedStyle(el).transitionDuration)).toBe('0s');
+  expect(await page.locator('.check-verdict').evaluate(el => getComputedStyle(el).animationName)).toBe('none');
+});

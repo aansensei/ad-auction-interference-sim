@@ -5,7 +5,9 @@ import { pages } from '../../data/pages';
 import { check, fieldNote } from '../../lib/check';
 import { dollars, percent } from '../../lib/format';
 import CheckReceipt from './CheckReceipt';
-import FillCard from './FillCard';
+import CountUp from '../../motion/CountUp';
+import { useSeen } from '../../motion/useSeen';
+import FillCard, { oldShare } from './FillCard';
 import './Check.css';
 
 const example = ['50,000', '50,000', '46,000', '55,000', '0'];
@@ -32,6 +34,16 @@ export default function Check() {
   const [left, setLeft] = useState<number[]>([]);
   const [cleared, setCleared] = useState<{ values: string[]; isExample: boolean } | null>(null);
   const [announcement, setAnnouncement] = useState('');
+  const [active, setActive] = useState<number | null>(null);
+  // the cards fill first, then the money moves
+  const [cards, shown] = useSeen<HTMLDivElement>(0.4);
+  const [moved, setMoved] = useState(false);
+  useEffect(() => {
+    if (!shown) return;
+    const timer = setTimeout(() => setMoved(true), 1000);
+    return () => clearTimeout(timer);
+  }, [shown]);
+  const lit = (card: number) => active === null || Math.floor(active / 2) !== card ? null : active % 2 ? 'new' as const : 'old' as const;
   const fields = useRef<Array<HTMLInputElement | null>>([]);
   const selection = useRef<{ element: HTMLInputElement; caret: number } | null>(null);
   const result = check(values[0], values[1], values[2], values[3], values[4]);
@@ -63,7 +75,7 @@ export default function Check() {
   }, []);
   function field(index: number, label: string) {
     const note = fieldNote(values[index], index === 4, left.includes(index));
-    return <div className="check-field"><label><span>{label}</span><input ref={el => { fields.current[index] = el; }} type="text" inputMode="decimal" enterKeyHint={index === 4 ? 'done' : 'next'} value={values[index]} style={fit(values[index])} maxLength={index < 4 ? 18 : 8} aria-invalid={note ? true : undefined} aria-describedby={note ? 'check-note-' + index : undefined} onChange={e => update(index, e)} onBlur={() => setLeft(old => old.includes(index) ? old : [...old, index])} onKeyDown={e => {
+    return <div className="check-field"><label><span>{label}</span><input ref={el => { fields.current[index] = el; }} type="text" inputMode="decimal" enterKeyHint={index === 4 ? 'done' : 'next'} value={values[index]} style={fit(values[index])} maxLength={index < 4 ? 18 : 8} aria-invalid={note ? true : undefined} aria-describedby={note ? 'check-note-' + index : undefined} onChange={e => update(index, e)} onFocus={() => setActive(index)} onBlur={() => { setActive(null); setLeft(old => old.includes(index) ? old : [...old, index]); }} onKeyDown={e => {
       if (e.key !== 'Enter') return;
       e.preventDefault();
       if (index === 4) e.currentTarget.blur();
@@ -96,16 +108,16 @@ export default function Check() {
         </form>
         <div className="check-result">
           <p className="sr-only" aria-live="polite" role="status">{announcement}</p>
-          <h2 className="d3">{result ? result.heading : 'Enter four amounts above zero.'}</h2>
+          <h2 className="d3 check-verdict" key={result ? result.heading : ''}>{result ? result.heading : 'Enter four amounts above zero.'}</h2>
           <p className="check-explain">{!result ? 'Enter the expected growth as a number greater than −100%. Leave it at 0 if unsure.' : result.gain > 0 ? `The new version gained ${dollars(result.gain)}. The old version lost ${dollars(result.loss)}.` : 'There is no gain to explain.'}</p>
-          <div className="check-cards">
-            <FillCard label="Before" oldValue={values[0]} newValue={values[1]} />
-            <FillCard label="During" oldValue={values[2]} newValue={values[3]} />
+          <div className="check-cards" ref={cards}>
+            <FillCard label="Before" oldValue={values[0]} newValue={values[1]} shown={shown} lit={lit(0)} />
+            <FillCard label="During" oldValue={values[2]} newValue={values[3]} shown={shown} from={oldShare(values[0], values[1])} moved={moved} lit={lit(1)} />
           </div>
           {result && <>
             <div className="check-readouts readouts">
-              <div><div className="number orange-text" style={fit(percent(result.reported * 100))} data-testid="check-reported">{percent(result.reported * 100)}</div><p className="cap">What the test reports</p></div>
-              <div><div className="number" style={fit(percent(result.total * 100))} data-testid="check-total">{percent(result.total * 100)}</div><p className="cap">Both groups together</p></div>
+              <div><div className="number orange-text" style={fit(percent(result.reported * 100))} data-testid="check-reported"><CountUp value={result.reported * 100} format={percent} run={shown} /></div><p className="cap">What the test reports</p></div>
+              <div><div className="number" style={fit(percent(result.total * 100))} data-testid="check-total"><CountUp value={result.total * 100} format={percent} run={shown} /></div><p className="cap">Both groups together</p></div>
             </div>
             <CheckReceipt values={values} result={result} isExample={isExample} />
           </>}
