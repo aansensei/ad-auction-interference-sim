@@ -5,7 +5,9 @@ body { margin: 0; background: var(--white); color: var(--ink); font: 400 17px/1.
 main { flex: 1; min-width: 0; }
 /* while the loading screen is up, an app without a page stays out of its way */
 #root:has(+ #boot):not(:has(main > *)) { display: none; }
-.boot-paper { background: var(--paper); min-height: calc(100svh - var(--nav-height)); }
+.boot-page { min-height: calc(100svh - var(--header-height)); }
+.boot-paper { background: var(--paper); }
+.boot-page.dark { background: var(--black); }
 h1, h2, h3, p, figure { margin: 0; }
 a { color: inherit; text-underline-offset: 3px; }
 button, input, select { font: inherit; letter-spacing: inherit; color: inherit; }
