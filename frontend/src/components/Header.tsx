@@ -1,4 +1,5 @@
 import { useRef } from 'react';
+import NavLine from './NavLine';
 import { Link, NavLink, useLocation } from 'react-router';
 import './Header.css';
 
@@ -14,7 +15,7 @@ export function Brand() {
   </Link>;
 }
 
-export default function Header({ dark }: { dark: boolean }) {
+export default function Header({ dark, going }: { dark: boolean; going: string }) {
   const { pathname } = useLocation();
   const nav = (path: string, name: string, onClick?: () => void) => pathname === '/methodology' && path === '/research' ? <Link key={path} to={path} aria-current="page" onClick={onClick} viewTransition>{name}</Link> : <NavLink key={path} to={path} onClick={onClick} viewTransition>{name}</NavLink>;
   const menu = useRef<HTMLDialogElement>(null);
@@ -24,6 +25,7 @@ export default function Header({ dark }: { dark: boolean }) {
       <Brand />
       <nav className="navigation-links" aria-label="Main">
         {routes.map(([path, name]) => nav(path, name))}
+        <NavLine at={routes.findIndex(([path]) => path === (going === '/methodology' ? '/research' : going))} />
       </nav>
       <button type="button" className="menu-button" aria-label="Open menu" aria-haspopup="dialog" onClick={() => menu.current?.showModal()}>
         <svg viewBox="0 0 20 20" width="20" height="20" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true"><path d="M2 7h16M2 13h16" /></svg>

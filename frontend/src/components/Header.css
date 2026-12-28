@@ -8,11 +8,18 @@
 .navigation-dark .brand-silver, .footer-dark .brand-silver { fill: #d5d7da; }
 
 /* dark enough to read while a black panel passes under the header */
-.navigation-links { display: flex; gap: 32px; font-size: 14px; }
+.navigation-links { position: relative; display: flex; gap: 32px; font-size: 14px; }
 .navigation-links a { position: relative; display: inline-flex; align-items: center; min-height: var(--nav-height); color: #636366; text-decoration: none; transition: color .2s; }
 .navigation-links a[aria-current] { color: inherit; }
-.navigation-links a::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--orange); transform: scaleX(0); transform-origin: left; transition: transform .35s cubic-bezier(.22,1,.36,1); }
-.navigation-links a[aria-current]::after { transform: none; }
+/* one line under the menu: the edge facing the new tab goes first, the other edge catches up */
+@property --line-l { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --line-r { syntax: "<length>"; inherits: false; initial-value: 0px; }
+.nav-line { position: absolute; inset: auto 0 0; height: 2px; background: var(--orange); pointer-events: none; view-transition-name: nav-line; clip-path: inset(0 calc(100% - var(--line-r)) 0 var(--line-l)); }
+/* the page fades between tabs, but only the running line is shown, not a fading copy of the old one */
+::view-transition-old(nav-line) { animation: none; opacity: 0; }
+::view-transition-new(nav-line) { animation: none; }
+.nav-line.run { --lead: .34s cubic-bezier(.22,1,.36,1); --trail: .62s cubic-bezier(.6,0,.2,1); transition: --line-l var(--lead), --line-r var(--trail); }
+.nav-line.run.to-right { transition: --line-l var(--trail), --line-r var(--lead); }
 .navigation-links a:focus-visible { outline-offset: -4px; }
 .navigation-dark .navigation-links a:not([aria-current]) { color: #a1a1a6; }
 .navigation-dark :focus-visible { outline-color: var(--orange); }
@@ -42,11 +49,10 @@ html:has(.menu[open]) { overflow: hidden; }
   .navigation-inner > .menu-button { display: grid; }
 }
 @media (prefers-reduced-transparency: reduce) { .navigation { background: var(--paper); backdrop-filter: none; } .navigation-dark { background: var(--black); } }
-@media (prefers-reduced-motion: reduce) { .menu nav a { transition-delay: 0s !important; } }
+@media (prefers-reduced-motion: reduce) { .menu nav a { transition-delay: 0s !important; } .nav-line.run, .nav-line.run.to-right { transition: none; } }
 
 @media (hover: hover) {
   .navigation-links a:hover { color: inherit; }
-  .navigation-links a:hover::after { transform: none; }
 }
 @media (pointer: coarse) {
   .navigation-links a { min-width: 44px; min-height: 44px; justify-content: center; }
