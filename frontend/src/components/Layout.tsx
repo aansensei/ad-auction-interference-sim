@@ -25,7 +25,7 @@ export default function Layout() {
   const dark = slow ? slow === '/play' : pathname === '/play' || overBlack;
   return <>
     <a className="skip-link" href="#main">Skip to content</a>
-    <Header dark={dark} />
+    <Header dark={dark} going={slow || pathname} />
     <main id="main" tabIndex={-1} aria-busy={slow ? true : undefined}><Outlet /></main>
     {slow && <Loading path={slow} />}
     <Footer dark={pathname === '/play'} />
