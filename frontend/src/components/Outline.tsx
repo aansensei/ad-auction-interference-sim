@@ -10,7 +10,7 @@ export type Space = keyof typeof shapes;
 
 export default function Outline({ space }: { space: Space }) {
   const { marks, columns, phone, light } = shapes[space];
-  return <div className={`${space} outline${light ? ' outline-light' : ''}`} aria-hidden="true"><b /><b />
-    <div className="outline-marks" style={{ '--columns': columns, '--phone': phone } as CSSProperties}>{Array.from({ length: marks }, (_, i) => <i key={i} />)}</div>
+  return <div className={`${space} chart-outline${light ? ' chart-outline-light' : ''}`} aria-hidden="true"><b /><b />
+    <div className="chart-outline-marks" style={{ '--columns': columns, '--phone': phone } as CSSProperties}>{Array.from({ length: marks }, (_, i) => <i key={i} />)}</div>
   </div>;
 }

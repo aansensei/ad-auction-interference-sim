@@ -14,5 +14,5 @@ export default function NearScreen({ placeholder, children }: { placeholder: Spa
     return () => observer.disconnect();
   }, [near]);
   const space = <Outline space={placeholder} />;
-  return <div ref={ref}>{near ? <Suspense fallback={space}><div className="outline-done">{children}</div></Suspense> : space}</div>;
+  return <div ref={ref}>{near ? <Suspense fallback={space}><div className="chart-outline-done">{children}</div></Suspense> : space}</div>;
 }

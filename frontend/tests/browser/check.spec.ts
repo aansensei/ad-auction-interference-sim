@@ -133,3 +133,12 @@ test('the wallet cards fill as the amounts arrive', async ({ page }) => {
   await expect(page.getByRole('img', { name: 'Before, old version 25.0 percent, new version 75.0 percent' })).toBeVisible();
   await expect(page.getByRole('img', { name: 'During, waiting for two amounts' })).toBeVisible();
 });
+
+test('the receipt button keeps the size of every other button', async ({ page }) => {
+  for (const [width, height] of [[1600, 900], [390, 844], [844, 390]]) {
+    await page.setViewportSize({ width, height });
+    await page.goto('/check');
+    const box = await page.getByRole('button', { name: 'Print a receipt' }).boundingBox();
+    expect(box!.height, String(width)).toBeLessThanOrEqual(56);
+  }
+});
