@@ -1,0 +1,22 @@
+.answers { list-style: none; padding: 0; margin: 24px 0 0; display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); grid-template-rows: repeat(5,auto); column-gap: 20px; }
+/* the three cards share their rows, so every part lines up across them */
+.answers li { grid-row: span 5; display: grid; grid-template-rows: subgrid; min-height: 380px; padding: 28px 28px 16px; border-radius: 28px; background: var(--paper); }
+.answer-question { color: var(--soft); font-weight: 500; text-wrap: pretty; }
+.answer-line { margin-top: 8px; font-size: clamp(1.375rem, 2vw, 1.75rem); font-weight: 600; line-height: 1.15; letter-spacing: -.024em; text-wrap: balance; }
+.answer-bars { margin: 28px 0 24px; display: grid; align-content: start; gap: 14px; }
+.answer-bars > div { display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; font-size: .9375rem; }
+.answer-bars dd { display: contents; }
+.answer-bars dd span { font-weight: 600; font-variant-numeric: tabular-nums; }
+.answer-bars i { position: relative; grid-column: 1 / -1; height: 10px; border-radius: 5px; background: #e8e8ed; }
+.answer-bars i::after { content: ""; position: absolute; top: -3px; bottom: -3px; left: var(--zero); width: 1.5px; background: var(--ink); }
+.answer-bars.wrong i::after { display: none; }
+.answer-bars b { position: absolute; inset-block: 0; border-radius: 0 5px 5px 0; background: var(--orange); transform: scaleX(0); transform-origin: 0 50%; transition: transform .8s cubic-bezier(.22,1,.36,1) calc(var(--i) * 120ms); }
+.answer-bars b.below { border-radius: 5px 0 0 5px; background: var(--ink); transform-origin: 100% 50%; }
+.answer-bars.wrong b { border-radius: 5px; background: var(--ink); }
+.answers.on .answer-bars b { transform: none; }
+.answers .calculation-link { justify-self: start; }
+@media (max-width: 1000px) {
+  .answers { grid-template-columns: minmax(0,1fr); grid-template-rows: none; gap: 12px; }
+  .answers li { grid-row: auto; grid-template-rows: none; align-content: start; min-height: 0; padding: 24px 24px 12px; }
+}
+@media (prefers-reduced-motion: reduce) { .answer-bars b { transform: none; transition: none; } }

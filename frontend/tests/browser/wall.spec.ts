@@ -59,7 +59,8 @@ test('a missing markets file leaves the rest of the page working', async ({ page
   await page.route('**/data/markets.json', route => route.fulfill({ status: 404 }));
   await page.goto('/');
   await expect(page.locator('.home-findings')).toContainText('Not run yet.');
-  await expect(page.locator('.finding-next li')).toHaveCount(3);
+  await expect(page.locator('.answers li')).toHaveCount(3);
+  await expect(page.locator('.answer-line')).toHaveCount(3);
 });
 
 test('the wall and the example line fit every screen', async ({ page }) => {

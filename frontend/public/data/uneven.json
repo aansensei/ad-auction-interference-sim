@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "source": "Full simulator, uneven budgets, 50 seeds",
+  "ship_threshold_pct": 0.5,
+  "results": {
+    "loose": {
+      "truth": 4.9,
+      "naive_user": 5.84,
+      "budget_split": 4.85
+    },
+    "medium": {
+      "truth": 1.59,
+      "naive_user": 5.06,
+      "budget_split": 1.58
+    },
+    "tight": {
+      "truth": 0.02,
+      "naive_user": 4.82,
+      "budget_split": 0.02
+    }
+  }
+}

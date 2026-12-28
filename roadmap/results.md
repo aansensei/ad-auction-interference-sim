@@ -170,7 +170,7 @@ Quan sát:
 - **Cỡ và seed:** 2.000 user, 25.000 auction mỗi ngày, 7 ngày trước và 14 ngày thí nghiệm, 10 seed, 720 run.
 - **Đã kiểm:** tính lại lift thật, Naive và Budget-Split từ file metrics bằng truy vấn riêng, khớp cả 120 thị trường.
 - **Giới hạn:** một loại thị trường, một cặp model, bản cũ rất yếu. Cách chia ví là giả định. Chưa phải D17 chính thức.
-- **Dùng ở:** chưa dùng ở đâu ngoài repo.
+- **Dùng ở:** bản đồ ở trang Plan và một thẻ ở trang chủ.
 
 ### R-007: chỉ chia ví của một số advertiser
 
@@ -374,7 +374,7 @@ Giới hạn: 0 sai trên 10 vẫn có thể là khoảng 3 trên 10 về lâu d
 - **Chạy ngày, phiên bản:** 24/12/2026, commit `5a7f15e`.
 - **Lệnh:** `python -m engine.runner --root data/official_plan --seeds 10 --plan --workers 5`, rồi `python -m analytics.plan --root data/official_plan --seeds 10 --source "Full simulator, separate 28-day runs" --out frontend/public/data/plan.json`
 - **Kiểm lại:** độ lệch của cả 108 dòng tính lại bằng SQL riêng, khớp.
-- **Dùng ở:** trang Plan, README.
+- **Dùng ở:** trang Plan, README, một thẻ ở trang chủ.
 
 ### R-015: test A/A trên simulator đầy đủ, 50 seed
 
@@ -446,7 +446,7 @@ Giải thích cho tỉ lệ bỏ lỡ 18% của Budget-Split ở ví vừa: 9 s�
 - **Cỡ và seed:** như R-011, seed 0 đến 49, thêm `budget_noise` 0,5.
 - **Kiểm lại:** tính lại trực tiếp lift thật, Naive và Budget-Split của cả 50 sàn x 3 mức ví (450 số) bằng DuckDB riêng không import `analytics`; sai lệch lớn nhất `1,004e-13`.
 - **Giới hạn:** kiểu lệch ví là giả định (`lognormal`, độ lệch 0,5, giữ tổng tiền), chưa so với dữ liệu doanh nghiệp thật.
-- **Dùng ở:** report mục 4, README, trang Research.
+- **Dùng ở:** report mục 4, README, trang Research, một thẻ ở trang chủ (`uneven.json`).
 
 ### R-013: thời gian chạy
 
