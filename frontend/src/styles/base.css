@@ -3,6 +3,9 @@ html { scroll-padding-top: calc(var(--header-height) + 12px); }
 body { margin: 0; background: var(--white); color: var(--ink); font: 400 17px/1.47 -apple-system, BlinkMacSystemFont, "Inter Variable", system-ui, sans-serif; letter-spacing: -.022em; font-optical-sizing: auto; -webkit-font-smoothing: antialiased; }
 #root { min-height: 100svh; display: flex; flex-direction: column; }
 main { flex: 1; min-width: 0; }
+/* while the loading screen is up, an app without a page stays out of its way */
+#root:has(+ #boot):not(:has(main > *)) { display: none; }
+.boot-paper { background: var(--paper); min-height: calc(100svh - var(--nav-height)); }
 h1, h2, h3, p, figure { margin: 0; }
 a { color: inherit; text-underline-offset: 3px; }
 button, input, select { font: inherit; letter-spacing: inherit; color: inherit; }

@@ -47,6 +47,28 @@ export function plainText(path: Path) {
   return `<noscript><h1>${escape(pages[path].title)}</h1><p>${escape(pages[path].description)}</p><p>The interactive parts need JavaScript.</p><ul>${links.join('')}</ul></noscript>`;
 }
 
+const mark = '<svg class="brand-mark" viewBox="0 0 102 72"><path class="brand-silver" d="M0 0h21l15 30v42ZM51 0l15 30v42L51 42Z"/><path class="brand-orange" d="M36 30 51 0v42L36 72ZM66 30 81 0h21L66 72Z"/></svg>';
+
+// the home card before anyone touches it, so it is on screen before the app is
+const money = (side: string, label: string) => `<span class="wallet-engraved wallet-bottom-${side}"><small>${label}</small><strong>$50</strong></span>`;
+const readout = (value: string, label: string) => `<div><div class="number">${value}</div><div class="cap">${label}</div></div>`;
+const homeCard = '<p class="lead">Drag the line. Both versions share one $100 budget.</p>'
+  + '<div class="wallet-rig"><div class="wallet-tilt"><div class="wallet-card wallet-shadow"><div class="wallet-silver"></div><div class="wallet-orange" style="clip-path:inset(0 0 0 50%)"></div><div class="wallet-grain"></div>'
+  + '<div class="wallet-seam" style="transform:translateX(50%)"><span></span></div><span class="wallet-engraved wallet-top-left" style="max-width:35%">Same Wallet</span><span class="wallet-engraved wallet-top-right">$100 a day</span>'
+  + money('left', 'Old version') + money('right', 'New version') + '</div></div></div>'
+  + `<div class="readouts">${readout('0.0%', 'What your A/B test reports')}${readout('$0', 'What you gained')}<p class="cap hero-example">An example. Drag the line to change it.</p></div>`;
+
+// header and heading drawn by HTML and CSS alone, so a slow network does not leave a blank page
+export function firstPaint(path: Path) {
+  const page: Page = pages[path];
+  if (!page.first) return '';
+  const heading = page.first.split('\n').map(escape).join('<br />');
+  const body = path === '/'
+    ? `<div class="hero center"><div class="inner"><div class="hero-title"><p class="hero-name">${tagline}</p><p class="d1">${heading}</p></div>${homeCard}</div></div>`
+    : `<div class="section page${path === '/check' ? ' boot-paper' : ''}"><div class="inner"><p class="${path === '/check' || path === '/plan' ? 'd2' : 'd1'}">${heading}</p></div></div>`;
+  return `<div id="boot" aria-hidden="true"><div class="navigation"><div class="navigation-inner"><span class="brand">${mark}Same Wallet</span></div></div>${body}</div>`;
+}
+
 export const robots = (site: string) => 'User-agent: *\nAllow: /\n' + (site && `\nSitemap: ${site}/sitemap.xml\n`);
 
 export const sitemap = (site: string) => `<?xml version="1.0" encoding="UTF-8"?>
@@ -57,19 +79,19 @@ ${Object.keys(pages).map(path => `  <url><loc>${site}${path}</loc></url>`).join(
 
 // link previews never run JavaScript, so every page gets its own HTML file with its own tags
 export function seo(env: Record<string, string | undefined>): Plugin {
-  const site = siteUrl(env), home = head('/', site, env.GOOGLE_SITE_VERIFICATION), homeText = plainText('/');
+  const site = siteUrl(env), home = head('/', site, env.GOOGLE_SITE_VERIFICATION), homeText = plainText('/'), homeBoot = firstPaint('/');
   return {
     name: 'seo',
     enforce: 'post',
-    transformIndexHtml: { order: 'pre', handler: html => html.replace('<!-- page tags -->', () => home).replace('<!-- page text -->', () => homeText) },
+    transformIndexHtml: { order: 'pre', handler: html => html.replace('<!-- page tags -->', () => home).replace('<!-- page text -->', () => homeText).replace('<!-- first paint -->', () => homeBoot) },
     generateBundle(_, bundle) {
       const index = bundle['index.html'];
       if (index?.type !== 'asset') this.error('index.html is missing');
       const html = String(index.source);
-      if (!html.includes(home) || !html.includes(homeText)) this.error('the page tags or text are missing from index.html');
+      if (![home, homeText, homeBoot].every(part => html.includes(part))) this.error('the page tags, text or first paint are missing from index.html');
       const file = (fileName: string, source: string) => this.emitFile({ type: 'asset', fileName, source });
-      for (const path of Object.keys(pages) as Path[]) if (path !== '/') file(path.slice(1) + '.html', html.replace(home, () => head(path, site)).replace(homeText, () => plainText(path)));
-      file('404.html', html.replace(home, () => '<title>Page not found | Same Wallet</title>\n    <meta name="robots" content="noindex" />'));
+      for (const path of Object.keys(pages) as Path[]) if (path !== '/') file(path.slice(1) + '.html', html.replace(home, () => head(path, site)).replace(homeText, () => plainText(path)).replace(homeBoot, () => firstPaint(path)));
+      file('404.html', html.replace(home, () => '<title>Page not found | Same Wallet</title>\n    <meta name="robots" content="noindex" />').replace(homeBoot, () => ''));
       file('robots.txt', robots(site));
       if (site) file('sitemap.xml', sitemap(site));
     },
