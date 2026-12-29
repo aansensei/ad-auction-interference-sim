@@ -95,7 +95,7 @@ Model không trả lời câu hỏi thay cho thiết kế thí nghiệm. Nó là
 | Power | Xác suất phát hiện được một hiệu ứng có thật |
 | Cluster-robust SE | SE tính đúng khi dữ liệu trong cùng đơn vị randomize giống nhau |
 | Block bootstrap | Lấy mẫu lại theo khối (ví dụ khung giờ) để ra CI |
-| CUPED | Dùng dữ liệu trước thí nghiệm để giảm variance. Stretch |
+| CUPED | Dùng dữ liệu trước thí nghiệm để giảm variance. Giảm nhiễu chứ không giảm bias (R-017) |
 | SRM | Tỉ lệ chia nhóm lệch bất thường, dấu hiệu router có bug |
 | A/A test | Hai nhóm giống hệt nhau. Kết quả phải quanh 0 |
 | Launch decision error | Thí nghiệm bảo ship mà thật ra không nên, hoặc ngược lại. Ship khi cận dưới của CI trên 0,5%, và nên ship khi lift thật trên 0,5% |
