@@ -96,7 +96,7 @@ Full diagrams: [roadmap/system-architecture.md](roadmap/system-architecture.md).
 | Market, traffic, treatment assignment, first-price auction | Works |
 | Advertiser budgets, pacing, and split wallets for Budget-Split | Works |
 | Estimators for the four designs, confidence intervals, sample ratio check | Works, used in the main run |
-| Click model (matrix factorization) as the new version, in place of a made up lift | Works, early numbers from 10 markets |
+| Click model (matrix factorization) as the new version, in place of a made up lift | Works, 50 smaller markets |
 | [Benchmark](benchmark/README.md) that scores your own estimator against a known truth | Works, with scores from 50 markets |
 | Web app: a launch game, a check for your own test, a daily budget page, a planner and the research | Runs locally. Each chart names the run behind it |
 | Batch runner | Works, 1,200 runs for the main table |
@@ -104,7 +104,7 @@ Full diagrams: [roadmap/system-architecture.md](roadmap/system-architecture.md).
 | Numbers by test length for the Plan page | Works, 10 markets |
 | Main table with uneven budgets | Works, 50 markets |
 | Test with two identical versions (A/A) | Works, 50 markets |
-| Map of wrong calls by budget and kind of change | Early version, 10 markets. The full one is **next** |
+| Map of wrong calls by budget and kind of change | Works, 50 markets |
 | Experiment service (FastAPI, Postgres job queue, workers) | Planned |
 
 ## Run it

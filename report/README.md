@@ -117,6 +117,38 @@ At medium budgets, Budget-Split actually has a slightly higher total wrong-decis
 
 At tight budgets, Naive A/B and Switchback are wrong in 50 of 50 markets either way, while Budget-Split and Advertiser Cluster are wrong in 0 of 50. So the sign flip at medium budgets is real with matched budgets and mostly gone with uneven ones. Liu et al. (2021) did not see a sign flip in their own tests either.
 
+### When does each test make the wrong call?
+
+The main table uses one kind of change: some advertisers gain, some lose, at random. We ran two more on the same 50 markets. In one, every advertiser's click rate rises 5%. In the other, the same mixed changes are handed out by size, so the smallest advertisers gain and the biggest lose.
+
+![Wrong calls with matched budgets](figures/map_matched.png)
+
+![Wrong calls with uneven budgets](figures/map_uneven.png)
+
+- **Tight budgets fool Naive A/B and Switchback, if the change looks good.** With an even or mixed change they launch in 50 of 50 markets, though the true lift is about 0.
+- **Medium budgets depend on the change.** With matched budgets, Naive A/B is wrong in all 50 markets when the change is mixed and in none when it is even, because the even change really earns +1.3%. It still reports +5.1%, so the size is wrong even when the decision is right.
+- **When the biggest advertisers lose, no test launches.** The true lift is below +0.5% in every one of these markets. With tight budgets Naive A/B now errs the other way and reports -3.2% when almost nothing changed.
+- **Budget-Split never launches a bad version** in 900 tests. It misses 9 good ones, all with uneven, medium budgets and a mixed change.
+
+Of 900 tests each, Naive A/B and Switchback (4 hours) both make 258 wrong launches. Advertiser Cluster makes none and misses 50 good ones. In the 342 markets with a good change, the naive number is never more than 0.6 points too low. So these runs cannot show when Naive A/B would miss a good launch.
+
+### Does it hold for a learned click model?
+
+So far the new version was a change we chose. Here it is a click model trained on past clicks (matrix factorization, a standard method), against a simple average. These markets are smaller: 2,000 users and 25,000 auctions a day. We ran 50 of them with four budget levels and three ways to set budgets, so 600 tests per design.
+
+| Design | Wrong launches | Missed launches |
+| :--- | ---: | ---: |
+| Naive A/B | 86 | 4 |
+| Budget-Split | 0 | 84 |
+| Switchback, 4 hours | 155 | 0 |
+| Advertiser Cluster | 0 | 384 |
+
+The pattern is the same. Budget-Split is safe but careful: when the true lift is small or noisy, it often finds too little proof to launch.
+
+**Splitting only some wallets can be worse than splitting none.** At medium budgets, giving two wallets to only the 10, 25 or 50 biggest advertisers raises the average error from 3.6 points to between 9.7 and 13.1, in all 50 markets. Splitting all 200 brings it down to 0.5. With no split, two large errors of opposite sign hide each other, and fixing one of them exposes the other. Middleton et al. (2016) call this bias unmasking.
+
+**A finished naive test can be repaired in part from its bid log.** Replay gives each version its own market, using only the bids logged in its arm, and solves the pacing again. Over 300 tests the average error falls from 5.9 points to 0.9, with 0 wrong launches instead of 45. Two warnings: its 95% range is too narrow (it holds the truth in 191 of 300 tests), and it needs every bid, not only the top few.
+
 ### Can data from before the test help?
 
 CUPED (Deng et al., 2013) subtracts the gap the two groups already had before the test. Nobody had the new version then, so that gap is luck. We scored it on the same 50 markets, with both ways to set budgets, using the 7 days before each test.
@@ -159,6 +191,7 @@ Naive A/B breaks because $\mu_i$ depends on spending in both arms together. If t
 - The market is simulated. The numbers say nothing about how large the error is at a real company.
 - The results hold for the budget levels, competition and auction rules we ran, not for every ad platform.
 - The main table sets every budget to past spending times a level. Uneven budgets (50 markets) flip the average true lift at medium budgets from negative to positive, though 4 of 50 markets still lose money.
+- The map covers three kinds of change that we chose. The click model tests use one model and smaller markets.
 - Advertisers do not react to the test. They keep the same budget and the same value per click.
 - Budget-Split halves every budget. A very small budget may behave differently once it is cut, which Liao et al. (2025) discuss.
 - Switchback has few days and Advertiser Cluster has few groups, so both have wide ranges and can miss a real gain.
@@ -181,6 +214,12 @@ python -m engine.runner --root data/official_noise_0.5 --seeds 50 --budget-noise
 python -m analytics.report --root data/official_noise_0.5 --seeds 50 --source "Full simulator, uneven budgets" --out data/official_noise_0.5_report
 ```
 
+The map of wrong calls needs both batches above. One market takes about 15 minutes, and a stopped run continues where it was:
+
+```powershell
+python -m scripts.decision_map --seeds 50 --workers 5 --root data/decision_map --exact data/official --uneven data/official_noise_0.5 --figures data/decision_map
+```
+
 ## References
 
 - Basse, G. W., Soufiani, H. A., & Lambert, D. (2016). Randomization and the pernicious effects of limited budgets on auction experiments. In *Proceedings of the 19th International Conference on Artificial Intelligence and Statistics* (Vol. 51, pp. 1412–1420). PMLR. https://proceedings.mlr.press/v51/basse16b.html ([free preprint](https://arxiv.org/abs/1605.09171))
@@ -190,3 +229,4 @@ python -m analytics.report --root data/official_noise_0.5 --seeds 50 --source "F
 - Johari, R., Li, H., Murthy, A., & Weintraub, G. Y. (2024). *When does interference matter? Decision-making in platform experiments* (arXiv:2410.06580). arXiv. https://doi.org/10.48550/arXiv.2410.06580
 - Liao, L., Kroer, C., Leonenkov, S., Schrijvers, O., Shi, L., Stier-Moses, N., & Zhang, C. (2025). Interference among first-price pacing equilibria: A bias and variance analysis. In *The Thirteenth International Conference on Learning Representations*. https://openreview.net/forum?id=6bDJ3CIm5w ([free preprint](https://arxiv.org/abs/2402.07322))
 - Liu, M., Mao, J., & Kang, K. (2021). Trustworthy and powerful online marketplace experimentation with budget-split design. In *Proceedings of the 27th ACM SIGKDD Conference on Knowledge Discovery & Data Mining* (pp. 3319–3329). Association for Computing Machinery. https://doi.org/10.1145/3447548.3467193 ([free preprint](https://arxiv.org/abs/2012.08724))
+- Middleton, J. A., Scott, M. A., Diakow, R., & Hill, J. L. (2016). Bias amplification and bias unmasking. *Political Analysis*, *24*(3), 307–323. https://doi.org/10.1093/pan/mpw015
