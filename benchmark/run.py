@@ -36,11 +36,11 @@ def to_row(name, result):
 
 def main(argv=None):
     p = argparse.ArgumentParser()
-    p.add_argument("--estimator", default="ours")
+    p.add_argument("--estimator", nargs="+", default=["ours"], help="ours, or files")
     p.add_argument("--root", default="data/benchmark_sample")
     p.add_argument("--budget", default="1.0")
     p.add_argument("--seeds", type=int, default=10)
-    p.add_argument("--design", default=None)
+    p.add_argument("--design", nargs="+", default=None)
     p.add_argument("--out", default=None)
     p.add_argument("--source", default=None)
     a = p.parse_args(argv)
@@ -50,7 +50,9 @@ def main(argv=None):
     if a.seeds < 1:
         raise SystemExit("need at least 1 seed")
 
-    estimator = load_estimator(a.estimator)
+    estimators = {
+        "ours" if name == "ours" else Path(name).stem: load_estimator(name) for name in a.estimator
+    }
     found = find_designs(a.root, a.budget)
     if not found:
         raise SystemExit(
@@ -58,26 +60,27 @@ def main(argv=None):
             "run python -m benchmark.make_sample to create practice data"
         )
     if a.design:
-        if a.design not in found:
+        missing = [d for d in a.design if d not in found]
+        if missing:
             raise SystemExit(
-                f"design {a.design} not found in {a.root} for budget={a.budget} "
+                f"design {', '.join(missing)} not found in {a.root} for budget={a.budget} "
                 f"(found: {', '.join(found)})"
             )
-        designs = [a.design]
+        designs = a.design
     else:
         designs = found
 
-    label = "ours" if a.estimator == "ours" else Path(a.estimator).stem
     rows = []
     for design in designs:
-        r = score(estimator, a.root, design, a.budget, range(a.seeds))
-        print(
-            f"{r['design']:15s} seeds={r['seeds']} truth={r['mean_truth']:+.4f} "
-            f"lift={r['mean_lift']:+.4f} bias={r['bias']:+.4f} (se {r['bias_se']:.4f}) "
-            f"rmse={r['rmse']:.4f} cov={r['coverage']:.3f} (se {r['coverage_se']:.3f}) "
-            f"wrong={r['wrong_rate']:.3f} (se {r['wrong_rate_se']:.3f})"
-        )
-        rows.append(to_row(f"{label} on {design}", r))
+        for label, estimator in estimators.items():
+            r = score(estimator, a.root, design, a.budget, range(a.seeds))
+            print(
+                f"{label:10s} {r['design']:15s} seeds={r['seeds']} truth={r['mean_truth']:+.4f} "
+                f"lift={r['mean_lift']:+.4f} bias={r['bias']:+.4f} (se {r['bias_se']:.4f}) "
+                f"rmse={r['rmse']:.4f} cov={r['coverage']:.3f} (se {r['coverage_se']:.3f}) "
+                f"wrong={r['wrong_rate']:.3f} (se {r['wrong_rate_se']:.3f})"
+            )
+            rows.append(to_row(f"{label} on {design}", r))
 
     if a.out:
         out_path = Path(a.out)
