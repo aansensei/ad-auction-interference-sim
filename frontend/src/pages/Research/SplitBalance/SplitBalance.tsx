@@ -272,7 +272,7 @@ export default function SplitBalance({ data }: { data: Early }) {
 
       <div className="balance-notes">
         <p>The distance is measured in each market first, then averaged. So it can be larger than the gap between the two averages above.</p>
-        <p>The size is wrong here, not the decision. The new version really was better in all 30 markets, so every test that shipped it was right to.</p>
+        <p>The size is wrong here, not the decision. The new version really was better in all {data.seeds * ratioOrder.length} runs, so every test that shipped it was right to.</p>
         <p>Two errors that hide each other are a known problem in statistics, called bias unmasking (<a target="_blank" rel="noreferrer" href="https://doi.org/10.1093/pan/mpw015">Middleton et al., 2016</a>). This is what it looks like when only some ad budgets are split.</p>
       </div>
       <span className="sr-only" role="status" aria-live="polite">{announcement}</span>

@@ -29,6 +29,6 @@ export function clickModel(early: Early): Answer {
   return {
     answer: loose > 0 && medium < 0 ? 'Only while budgets last.' : 'It depends on the budgets.',
     rows: [gain('Loose', loose), gain('Medium', medium), gain('Tight', tight)],
-    note: `Average real change in revenue, budgets based on past spending. Early results, ${early.seeds} simulated markets.`,
+    note: `Average real change in revenue, budgets based on past spending. ${early.seeds} smaller simulated markets.`,
   };
 }

@@ -44,7 +44,7 @@ export default function Plan() {
   return <section className="section page plan-page">
     <PageMeta {...pages['/plan']} />
     <div className="inner"><h1 className="d2" tabIndex={-1}>Four ways to split a wallet.</h1>
-      <p className="lead page-lead">Pick your budgets and see which test you can trust. The picker shows averages over 50 simulated markets. The map at the end shows single tests from smaller, earlier runs.</p>
+      <p className="lead page-lead">Pick your budgets and see which test you can trust. The picker shows averages over 50 simulated markets. The map at the end shows single tests from smaller runs with a trained click model.</p>
       {results.status === 'ready' && <BudgetPicker data={results.data} budget={budget} onBudget={b => update('budget', b)} />}
       {source.status === 'ready' ? <TestLength plan={source.data} budget={budget} leak={leak} days={days} onChange={update} />
         : source.status !== 'missing' && <p className="cap market-source" role="status">{sourceMessage(source.status)}</p>}

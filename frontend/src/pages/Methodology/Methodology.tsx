@@ -125,7 +125,7 @@ export default function Methodology() {
             </div>
           </Section>
           <Section id="early"><p className="lead">The main numbers on Overview, Play and the Plan picker use the main simulator: 50,000 visitors, 200 advertisers and 100,000 auctions a day, with 7 days before the test and 14 test days. Each number is an average over 50 simulated markets.</p>
-            <p>The map of wrong calls on Plan, the split wallet chart on Research and the click model answer on Overview come from smaller, earlier runs of it: 2,000 users, 200 advertisers, 25,000 auctions and 14 test days in each of 10 markets. The new version is a model that learned from past clicks. It is one kind of market, so read them as early results.</p>
+            <p>The map of wrong calls on Plan, the split wallet chart on Research and the click model answer on Overview come from smaller runs of it: 2,000 users, 200 advertisers, 25,000 auctions and 14 test days in each of 50 markets. The new version is a model that learned from past clicks. It is one kind of market, so the sizes will not match the main numbers.</p>
             <p>Two answers on Overview use other runs of the main simulator: uneven budgets in 50 markets, and 28 test days in 10 markets. The cards by test length on Plan use the same 28-day runs.</p>
             <p>Each advertiser gets a loose, medium or tight budget.</p>
             <BudgetFigure />

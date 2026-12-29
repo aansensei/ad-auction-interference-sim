@@ -136,7 +136,7 @@ def export_early(map_dir, partial_path, out_path):
     auctions = partial_data["config"]["traffic"]["auctions_per_day"]
     output = {
         "version": 1,
-        "source": f"Early simulator results, {seed_count} markets, {auctions:,} auctions a day",
+        "source": f"Smaller simulator runs, {seed_count} markets, {auctions:,} auctions a day",
         "seeds": seed_count,
         "ship_threshold_pct": round_pct(SHIP_THRESHOLD),
         "decision_map": decision_map,

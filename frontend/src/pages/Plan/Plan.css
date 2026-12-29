@@ -24,5 +24,5 @@
   .picker-numbers p { font-size: .875rem; }
   .design-title { margin-top: 48px; }
 }
-.call-map-space { min-height: 770px; margin-top: 32px; border-radius: 28px; background: var(--black); }
-@media (max-width: 680px) { .call-map-space { min-height: 870px; } }
+.call-map-space { min-height: 852px; margin-top: 32px; border-radius: 28px; background: var(--black); }
+@media (max-width: 680px) { .call-map-space { min-height: 910px; } }
