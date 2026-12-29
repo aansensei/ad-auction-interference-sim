@@ -1,5 +1,5 @@
 .length { margin-top: 20px; padding: 44px; border-radius: 28px; background: var(--paper); }
-.length-answer { max-width: 24ch; margin-top: 8px; font-size: clamp(1.75rem, 3.6vw, 2.75rem); line-height: 1.08; font-weight: 600; letter-spacing: -.035em; color: var(--ink); text-wrap: balance; }
+.length-answer { max-width: 24ch; margin-top: 8px; font-size: clamp(1.75rem, 3.6vw, 2.75rem); line-height: 1.08; font-weight: 600; letter-spacing: -.04em; color: var(--ink); text-wrap: balance; }
 .length-lead { max-width: 58ch; margin-top: 16px; text-wrap: pretty; }
 .length-controls { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 20px; margin-top: 28px; }
 .length-controls > div { display: flex; flex-direction: column; justify-content: flex-end; gap: 10px; }

@@ -6,7 +6,7 @@
 .today-notice p { flex: 1 1 280px; }
 .today-notice b { font-weight: 600; }
 .today-notice .button.today-same { flex: none; min-height: 44px; padding: 6px 18px; background: var(--white); }
-.today-title { font-size: clamp(44px, 6.8vw, 80px); line-height: 1.02; letter-spacing: -.05em; font-weight: 600; font-variant-numeric: tabular-nums; }
+.today-title { font-size: clamp(44px, 6.8vw, 80px); line-height: 1.02; letter-spacing: -.04em; font-weight: 600; font-variant-numeric: tabular-nums; }
 .today-lead { margin-top: 16px; max-width: 34em; }
 .today-lead b { color: var(--ink); font-weight: 600; }
 
