@@ -52,6 +52,9 @@
 .balance-space { min-height: 1160px; margin-top: 32px; border-radius: 28px; background: var(--paper); }
 .benchmark-results table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 14px; table-layout: auto; }
 .benchmark-results th, .benchmark-results td { text-align: left; padding: 12px 5px; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+.benchmark-results td, .benchmark-results thead th { white-space: nowrap; }
+.benchmark-results .score-test th { padding-top: 22px; color: var(--soft); font-weight: 500; }
+.benchmark-results > p { margin-top: 18px; }
 .benchmark-results .cap { margin-top: 12px; }
 @media (max-width: 620px) { .benchmark-results table { font-size: 12px; } }
 .research-part { scroll-margin-top: 16px; }

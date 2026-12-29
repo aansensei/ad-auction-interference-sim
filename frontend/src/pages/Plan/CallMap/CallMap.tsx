@@ -15,7 +15,9 @@ import {
   mapRatios,
   parseMapDesign,
   shortDesignNames,
+  slotGrid,
   totalCounts,
+  trayCalls,
   trayKey,
   traySummary,
   walletLabels,
@@ -100,6 +102,8 @@ export default function CallMap({ data }: { data: Early }) {
     const entry = row.designs[design];
     const counts = countCalls(entry.calls);
     const expanded = openKey === key;
+    const { card, lift, height, place } = slotGrid(entry.calls.length);
+    const wave = Math.round(waveDelayMs(rowIdx, colIdx, originIndex) * 0.65);
     return (
       <button
         key={key}
@@ -110,27 +114,27 @@ export default function CallMap({ data }: { data: Early }) {
         onClick={() => setOpenKey(expanded ? null : key)}
       >
         <span className="sr-only">{walletLabels[wallets]}, {budgetLabels[ratio]}: </span>
-        <svg className="cm-slots" viewBox="0 0 130 32" aria-hidden="true">
-          {entry.calls.map((call, seed) => {
+        <svg className={lift ? 'cm-slots' : 'cm-slots is-block'} viewBox={`0 0 130 ${height}`} style={{ '--lift': `${lift}px` } as CSSProperties} aria-hidden="true">
+          {trayCalls(entry.calls).map((call, slot) => {
             const cls = call === 'shipped_bad' ? 'is-bad' : call === 'missed_good' ? 'is-missed' : 'is-right';
-            const delay = Math.round(waveDelayMs(rowIdx, colIdx, originIndex) * 0.65) + seed * 8;
-            const x = seed * 13 + 0.5;
+            const box = { ...place(slot), width: card.width, height: card.height, rx: card.round };
+            const delay = wave + (slot % 10) * 8;
             return (
               <g
-                key={seed}
+                key={slot}
                 className={`cm-slot ${seen ? cls : 'is-right'}`}
                 style={{ '--d': `${delay}ms` } as CSSProperties}
               >
-                <rect className="cm-hole" x={x} y="10" width="11" height="20" rx="2.4" />
-                <rect className="cm-card cm-old" x={x} y="10" width="11" height="20" rx="2.4" fill="url(#cm-grad-silver)" />
-                <rect className="cm-card cm-new" x={x} y="10" width="11" height="20" rx="2.4" fill="url(#cm-grad-orange)" />
+                <rect className="cm-hole" {...box} />
+                <rect className="cm-card cm-old" {...box} fill="url(#cm-grad-silver)" />
+                <rect className="cm-card cm-new" {...box} fill="url(#cm-grad-orange)" />
               </g>
             );
           })}
         </svg>
         <span className="cm-tray-meta">
           {counts.shippedBad === 0 && counts.missedGood === 0 ? (
-            <span className="cm-ok-text">10 right</span>
+            <span className="cm-ok-text">{counts.right} right</span>
           ) : (
             <>
               {counts.shippedBad > 0 && <span className="cm-bad-text">{counts.shippedBad} bad<i> {counts.shippedBad === 1 ? 'launch' : 'launches'}</i></span>}
@@ -219,7 +223,7 @@ export default function CallMap({ data }: { data: Early }) {
               <dd>{openDetail.measured}</dd>
             </div>
           </dl>
-          <ol className="cm-detail-cards">
+          <ol className={openDetail.calls.length > 10 ? 'cm-detail-cards is-many' : 'cm-detail-cards'}>
             {openDetail.calls.map((call, seed) => {
               const cls = call === 'shipped_bad' ? 'is-bad' : call === 'missed_good' ? 'is-missed' : 'is-right';
               return (
@@ -252,7 +256,7 @@ export default function CallMap({ data }: { data: Early }) {
 
       <div className="cm-foot">
         <figcaption className="cap">
-          {data.source}. Tap a tray to see its ten markets. <Link to="/methodology#early">How these runs work</Link>
+          {data.source}. Tap a tray to see its {data.seeds} markets. <Link to="/methodology#early">How these runs work</Link>
         </figcaption>
         <button
           type="button"

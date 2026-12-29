@@ -1,12 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import early from '../public/data/early.json' with { type: 'json' };
-import { validEarly, type Early } from '../src/data/source';
+import { validEarly, type CallKind, type Early } from '../src/data/source';
 import {
   budgetLabels,
   findMapRow,
   mapAnswerSentence,
   mapReasonSentence,
+  slotGrid,
   totalCounts,
+  trayCalls,
   traySummary,
 } from '../src/pages/Plan/CallMap/callMapModel';
 import {
@@ -98,6 +100,25 @@ describe('callMapModel', () => {
       'right',
       'shipped_bad',
     ]);
+  });
+});
+
+describe('tray layout', () => {
+  it('keeps ten markets in one row, in their own order', () => {
+    const { height, place } = slotGrid(10);
+    expect(height).toBe(32);
+    expect(place(9)).toEqual({ x: 117.5, y: 10 });
+    expect(trayCalls(['right', 'shipped_bad'])).toEqual(['right', 'shipped_bad']);
+  });
+
+  it('puts fifty markets in five rows with the wrong calls first', () => {
+    const { card, height, place } = slotGrid(50);
+    const spots = Array.from({ length: 50 }, (_, i) => place(i));
+    expect(new Set(spots.map(s => `${s.x} ${s.y}`)).size).toBe(50);
+    expect(Math.max(...spots.map(s => s.y)) + card.height).toBeLessThanOrEqual(height);
+    const calls: CallKind[] = Array.from({ length: 50 }, (_, i) => (i === 49 ? 'shipped_bad' : i === 48 ? 'missed_good' : 'right'));
+    expect(trayCalls(calls).slice(0, 3)).toEqual(['shipped_bad', 'missed_good', 'right']);
+    expect(calls[0]).toBe('right');
   });
 });
 

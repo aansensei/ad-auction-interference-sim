@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "source": "Full simulator, uneven budgets, medium level",
+  "seeds": 50,
+  "rows": [
+    {
+      "estimator": "ours on naive_user",
+      "bias_pct": 3.4661319021719548,
+      "rmse_pct": 3.557318701623845,
+      "ci_coverage": 0.0,
+      "wrong_decision_rate": 0.16
+    },
+    {
+      "estimator": "cuped on naive_user",
+      "bias_pct": 3.3808860786866313,
+      "rmse_pct": 3.462814193769975,
+      "ci_coverage": 0.0,
+      "wrong_decision_rate": 0.16
+    },
+    {
+      "estimator": "example_estimator on naive_user",
+      "bias_pct": 3.4661079751554276,
+      "rmse_pct": 3.557297456230672,
+      "ci_coverage": 0.0,
+      "wrong_decision_rate": 0.16
+    },
+    {
+      "estimator": "ours on budget_split",
+      "bias_pct": -0.01009100745355429,
+      "rmse_pct": 0.30413667085382007,
+      "ci_coverage": 0.98,
+      "wrong_decision_rate": 0.18
+    },
+    {
+      "estimator": "cuped on budget_split",
+      "bias_pct": 0.019050449123622304,
+      "rmse_pct": 0.20359509875443874,
+      "ci_coverage": 0.72,
+      "wrong_decision_rate": 0.04
+    },
+    {
+      "estimator": "example_estimator on budget_split",
+      "bias_pct": -0.010126990076121833,
+      "rmse_pct": 0.30411114343025397,
+      "ci_coverage": 0.48,
+      "wrong_decision_rate": 0.02
+    }
+  ]
+}

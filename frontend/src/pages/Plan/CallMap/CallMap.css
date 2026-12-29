@@ -184,6 +184,11 @@
   opacity: 1;
 }
 
+/* a card in a block does not lift, so nothing shows behind it */
+.cm-slots.is-block .cm-slot.is-bad .cm-hole {
+  opacity: 0;
+}
+
 /* a card turns on its long axis: one face closes, then the other opens */
 .cm-card {
   transform-box: fill-box;
@@ -203,7 +208,7 @@
 }
 
 .cm-slot.is-bad .cm-new {
-  transform: translateY(-9px);
+  transform: translateY(var(--lift, 0px));
   transition: transform 0.42s cubic-bezier(0.3, 1.25, 0.5, 1) calc(var(--d, 0ms) + 0.16s);
 }
 
@@ -297,6 +302,12 @@
   display: grid;
   grid-template-columns: repeat(10, minmax(0, 1fr));
   gap: 8px;
+}
+
+.cm-detail-cards.is-many .cm-detail-chip {
+  height: 14px;
+  border-radius: 4px;
+  transform: none;
 }
 
 .cm-detail-card {
@@ -487,6 +498,11 @@
 
   .cm-detail-cards {
     grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  .cm-detail-cards.is-many {
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+    gap: 8px 4px;
   }
 
   .cm-controls {
