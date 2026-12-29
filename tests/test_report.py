@@ -78,8 +78,13 @@ def test_build_writes_report_charts_and_play_numbers(tmp_path):
     assert "Source: Test run, 2 seeds." in text
     assert "No results yet" not in text
     assert "## 6. Limits" in text
-    for link in re.findall(r"!\[.*?\]\((.*?)\)", text):
-        assert (out / link).stat().st_size > 10_000
+    links = re.findall(r"!\[.*?\]\((.*?)\)", text)
+    for name in ("figures/decisions.png", "figures/bias.png"):
+        assert name in links
+        assert (out / name).stat().st_size > 10_000
+    # the map charts come from scripts/decision_map.py and are saved in the repo
+    for link in links:
+        assert (Path("report") / link).stat().st_size > 10_000
 
     play = json.loads((out / "results.json").read_text(encoding="utf-8"))
     assert play["ship_threshold_pct"] == 0.5
