@@ -14,9 +14,9 @@ button, input, select { font: inherit; letter-spacing: inherit; color: inherit; 
 button { cursor: pointer; touch-action: manipulation; }
 :focus-visible { outline: 3px solid var(--orange-text); outline-offset: 4px; }
 h1:focus, h2:focus, main:focus { outline: none; }
-.d1 { font-size: clamp(40px, min(6.6vw, 9.4vh), 84px); line-height: 1.04; font-weight: 600; letter-spacing: -.042em; text-wrap: balance; }
-.d2 { font-size: clamp(32px, 4.4vw, 56px); line-height: 1.07; font-weight: 600; letter-spacing: -.036em; text-wrap: balance; }
-.d3 { font-size: clamp(24px, 2.4vw, 32px); line-height: 1.13; font-weight: 600; letter-spacing: -.028em; text-wrap: balance; }
+.d1 { font-size: clamp(40px, min(6.6vw, 9.4vh), 84px); line-height: 1.04; font-weight: 600; letter-spacing: -.04em; text-wrap: balance; }
+.d2 { font-size: clamp(32px, 4.4vw, 56px); line-height: 1.07; font-weight: 600; letter-spacing: -.04em; text-wrap: balance; }
+.d3 { font-size: clamp(24px, 2.4vw, 32px); line-height: 1.13; font-weight: 600; letter-spacing: -.04em; text-wrap: balance; }
 .lead { font-size: clamp(19px, 1.8vw, 24px); line-height: 1.38; color: var(--soft); letter-spacing: -.02em; text-wrap: pretty; }
 .cap { font-size: 14px; line-height: 1.43; color: var(--soft); letter-spacing: -.012em; }
 .orange-text { color: var(--orange-text); }
