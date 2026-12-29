@@ -448,6 +448,60 @@ Giải thích cho tỉ lệ bỏ lỡ 18% của Budget-Split ở ví vừa: 9 s�
 - **Giới hạn:** kiểu lệch ví là giả định (`lognormal`, độ lệch 0,5, giữ tổng tiền), chưa so với dữ liệu doanh nghiệp thật.
 - **Dùng ở:** report mục 4, README, trang Research, một thẻ ở trang chủ (`uneven.json`).
 
+### R-017: CUPED trên bảng chính, 50 seed
+
+CUPED lấy 7 ngày trước test để trừ bớt phần may rủi. Chấm trên đúng các run của R-011 và R-016, không chạy lại simulator.
+
+**Budget-Split:**
+
+| Ví | Ngân sách | RMSE thường | RMSE CUPED | Độ phủ thường | Độ phủ CUPED | Sai thường | Sai CUPED |
+| :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Khít | Dư (2,0) | 0,33% | 0,12% | 98% | 96% | 0/50 | 0/50 |
+| Khít | Vừa (1,0) | 0,54% | 0,55% | 70% | **4%** | 0/50 | 0/50 |
+| Khít | Thiếu (0,4) | 0,10% | **0,26%** | 100% | 56% | 0/50 | 0/50 |
+| Lệch | Dư (2,0) | 0,33% | 0,13% | 96% | 94% | 0/50 | 0/50 |
+| Lệch | Vừa (1,0) | 0,30% | 0,20% | 98% | 72% | **9/50** | **2/50** |
+| Lệch | Thiếu (0,4) | 0,10% | **0,26%** | 100% | 66% | 0/50 | 0/50 |
+
+**Naive** (ví khít): độ lệch gần như giữ nguyên. Vừa +6,86 thành +6,78 điểm, thiếu +4,74 thành +4,68 điểm, vẫn sai 50/50 ở cả hai mức.
+
+Quan sát:
+
+- **CUPED bớt nhiễu, không bớt lệch.** Naive lệch vì chung ví, và 7 ngày trước test không biết gì về chuyện đó.
+- **Ví dư thì CUPED đáng dùng:** sai số còn hơn một phần ba, độ phủ vẫn 94% đến 96%.
+- **Ví vừa, ví lệch:** quyết định sai giảm từ 9 xuống 2, nhưng độ phủ chỉ còn 72%. Khoảng quá hẹp nên phải nói kèm.
+- **Ví vừa, ví khít:** độ lệch +0,51 điểm của Budget-Split còn nguyên, khoảng hẹp lại nên gần như không còn chứa số thật.
+- **Ví thiếu thì đừng dùng:** sai số to gấp 2,6 lần. Đã kiểm lý do: ví chia theo tỉ lệ khách nên tiền mỗi nửa cố định, chênh lệch mỗi lượt trước và trong test ngược chiều nhau (tương quan -0,92), trong khi CUPED tính theo nhóm khách lại tưởng là cùng chiều (theta khoảng +0,86).
+
+- **Loại:** chính thức.
+- **Chạy ngày, phiên bản:** 28/12/2026, dữ liệu của R-011 và R-016, `analytics/cuped.py` thêm ngay sau commit `728484e`.
+- **Lệnh:** `python -m benchmark.run --estimator ours analytics/cuped.py --design budget_split naive_user --root data/official --budget 1.0 --seeds 50`, đổi `--budget` và `--root data/official_noise_0.5` cho các dòng khác.
+- **Cỡ và seed:** như R-011 và R-016.
+- **Giới hạn:** chỉ làm cho Naive và Budget-Split (chia theo khách). Mới dùng 7 ngày trước test.
+- **Dùng ở:** report, trang Research (dòng "With CUPED").
+
+### R-018: benchmark trên simulator đầy đủ, 50 seed
+
+Ba cách tính, hai kiểu test, ví lệch, ngân sách vừa (dữ liệu của R-016).
+
+| Kiểu test | Cách tính | Lệch | RMSE | Độ phủ | Quyết định sai |
+| :--- | :--- | ---: | ---: | ---: | ---: |
+| Naive | của mình | +3,47% | 3,56% | 0% | 16% |
+| Naive | CUPED | +3,38% | 3,46% | 0% | 16% |
+| Naive | ví dụ mẫu, so theo ngày | +3,47% | 3,56% | 0% | 16% |
+| Budget-Split | của mình | -0,01% | 0,30% | 98% | 18% |
+| Budget-Split | CUPED | +0,02% | 0,20% | 72% | 4% |
+| Budget-Split | ví dụ mẫu, so theo ngày | -0,01% | 0,30% | 48% | 2% |
+
+- **Đừng chỉ nhìn cột cuối.** Ví dụ mẫu sai ít nhất vì khoảng của nó quá hẹp (độ phủ 48%), nên nó dễ bảo ship, mà ở đây 42/50 sàn đáng ship thật.
+- **Không cách tính nào cứu được Naive.**
+
+- **Loại:** chính thức.
+- **Chạy ngày, phiên bản:** 28/12/2026, dữ liệu của R-016, code thêm ngay sau commit `728484e`.
+- **Lệnh:** `python -m benchmark.run --estimator ours analytics/cuped.py benchmark/example_estimator.py --design naive_user budget_split --root data/official_noise_0.5 --budget 1.0 --seeds 50 --out frontend/public/data/benchmark.json --source "Full simulator, uneven budgets, medium level"`
+- **Giới hạn:** một kiểu thị trường, một mức ngân sách.
+- **Dùng ở:** trang Research (`benchmark.json`), `benchmark/README.md`.
+
 ### R-013: thời gian chạy
 
 - Một run trung bình 30 giây khi chạy 5 tiến trình. 1.200 run hết khoảng 2 tiếng và 11 GB.

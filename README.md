@@ -97,7 +97,7 @@ Full diagrams: [roadmap/system-architecture.md](roadmap/system-architecture.md).
 | Advertiser budgets, pacing, and split wallets for Budget-Split | Works |
 | Estimators for the four designs, confidence intervals, sample ratio check | Works, used in the main run |
 | Click model (matrix factorization) as the new version, in place of a made up lift | Works, early numbers from 10 markets |
-| [Benchmark](benchmark/README.md) that scores your own estimator against a known truth | Works on practice data |
+| [Benchmark](benchmark/README.md) that scores your own estimator against a known truth | Works, with scores from 50 markets |
 | Web app: a launch game, a check for your own test, a daily budget page, a planner and the research | Runs locally. Each chart names the run behind it |
 | Batch runner | Works, 1,200 runs for the main table |
 | [Technical report](report/README.md): method, main table, charts, limits | Has the main results |

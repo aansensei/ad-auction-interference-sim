@@ -14,6 +14,31 @@ python -m benchmark.run --estimator benchmark/example_estimator.py
 
 The second command writes practice data to `data/benchmark_sample` (about 20 seconds). Pass `--estimator ours` (the default) to score the repository's own estimators through the same scoring loop. Use `--out path.json --source "description"` to export results in the web app format.
 
+## Score on the full simulator
+
+The practice data has no budgets, so every design looks fine on it. The full simulator has budgets, and that is where designs start to disagree. Make its runs first (50 markets take several hours, 10 are enough to try):
+
+```powershell
+python -m engine.runner --root data/full --seeds 10 --budgets 1.0 --budget-noise 0.5
+python -m benchmark.run --estimator ours analytics/cuped.py benchmark/example_estimator.py --design naive_user budget_split --root data/full --seeds 10
+```
+
+`--estimator` and `--design` take several values, so one command compares methods side by side. On 50 markets with uneven budgets at the medium level:
+
+| Test | Method | Bias | RMSE | Coverage | Wrong |
+| :--- | :--- | ---: | ---: | ---: | ---: |
+| Naive | ours | +3.47% | 3.56% | 0% | 16% |
+| Naive | `cuped.py` | +3.38% | 3.46% | 0% | 16% |
+| Naive | `example_estimator.py` | +3.47% | 3.56% | 0% | 16% |
+| Budget-Split | ours | -0.01% | 0.30% | 98% | 18% |
+| Budget-Split | `cuped.py` | +0.02% | 0.20% | 72% | 4% |
+| Budget-Split | `example_estimator.py` | -0.01% | 0.30% | 48% | 2% |
+
+Two things to take from it:
+
+- **No method repairs the Naive test.** Its bias comes from the shared budget, and a better formula on the same data cannot see that.
+- **Fewest wrong calls is not the same as best.** The daily pairs method is wrong least often here, but its 95% range holds the truth in only 48% of markets. It launches easily, and on these markets most launches are right.
+
 ## Write your own estimator
 
 Create a `.py` file with one function named `estimate`. It does not need to import anything from this repository. See [example_estimator.py](example_estimator.py) for a working template.
@@ -60,5 +85,5 @@ In printed output these numbers are fractions (`0.0500` means 5%). In JSON writt
 
 ## Limits
 
-- The practice data has a fixed 5% effect, **no auction, and no shared budgets**, so it only checks that an estimator works. It cannot show which design is best. Real benchmark data comes when the simulator with budgets is ready.
+- The practice data has a fixed 5% effect, **no auction, and no shared budgets**, so it only checks that an estimator works. It cannot show which design is best. Use the full simulator for that.
 - With 10 seeds a rate is rough. For example, 2 wrong decisions out of 10 is 20% with a standard error of about 13%.

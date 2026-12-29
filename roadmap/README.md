@@ -165,9 +165,9 @@ Xong thì mở pull request vào `main`, người kia review, merge, xóa branch
 
 | Trạng thái | Task |
 | :--- | :--- |
-| Xong, nằm trên `main` | C1 đến C8 (đã có ví, hai cách pacing và runner), D1 đến D9, D11 (có bảng chính), D12 (bản đầu, chưa deploy), D14 (3 seed, R-004), D15 (10 seed, R-014), D18 (thử sớm 10 seed, R-009), D19 (thử sớm 10 seed, R-010), D20, D21 (R-015, R-016) |
+| Xong, nằm trên `main` | C1 đến C8 (đã có ví, hai cách pacing và runner), D1 đến D9, D11 (có bảng chính), D12 (bản đầu, chưa deploy), D14 (3 seed, R-004), D15 (10 seed, R-014), D16 (R-018), D10 (R-017), D18 (thử sớm 10 seed, R-009), D19 (thử sớm 10 seed, R-010), D20, D21 (R-015, R-016) |
 | Đạt | **Mốc 2** và phần số của **Mốc 3**: bảng chính 50 seed với ví khít (R-011) và ví lệch (R-016). Test A/A sát 0, giữ 0 từ 93,4% đến 100% (R-015) |
-| Trên `main`, mới chạy trên dữ liệu giả | D13, D16 |
+| Trên `main`, mới chạy trên dữ liệu giả | D13 |
 | Tiếp theo | CM: C12, C13. DS: D17, rồi deploy (D12) |
 
 ### Số chính thức: chạy những gì
@@ -269,7 +269,7 @@ Xong thì mở pull request vào `main`, người kia review, merge, xóa branch
 
 D18 và D19 dùng hai chế độ có sẵn trong `engine/simulator.py`: `experiment.split_advs` chọn advertiser nào có hai ví, `bid_writer` ghi mọi giá thầu trước pacing. Log giá thầu rất nặng, chỉ bật cho vài run.
 
-**Stretch:** Lab chạy simulator trong trình duyệt, CUPED (D10, branch `feat/d10-cuped`), GSP, debiasing theo Liao et al., chia ngân sách nhiều arm hơn để tìm chỗ budget-split hỏng.
+**Stretch:** Lab chạy simulator trong trình duyệt, CUPED (D10, đã xong, R-017), GSP, debiasing theo Liao et al., chia ngân sách nhiều arm hơn để tìm chỗ budget-split hỏng.
 
 ## 7. Trễ thì cắt theo thứ tự
 

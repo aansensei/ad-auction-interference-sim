@@ -117,6 +117,24 @@ At medium budgets, Budget-Split actually has a slightly higher total wrong-decis
 
 At tight budgets, Naive A/B and Switchback are wrong in 50 of 50 markets either way, while Budget-Split and Advertiser Cluster are wrong in 0 of 50. So the sign flip at medium budgets is real with matched budgets and mostly gone with uneven ones. Liu et al. (2021) did not see a sign flip in their own tests either.
 
+### Can data from before the test help?
+
+CUPED (Deng et al., 2013) subtracts the gap the two groups already had before the test. Nobody had the new version then, so that gap is luck. We scored it on the same 50 markets, with both ways to set budgets, using the 7 days before each test.
+
+| Budget-Split | RMSE | RMSE with CUPED | 95% range holds the truth | With CUPED | Wrong | With CUPED |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Matched, loose | 0.33% | 0.12% | 98% | 96% | 0 of 50 | 0 of 50 |
+| Matched, medium | 0.54% | 0.55% | 70% | 4% | 0 of 50 | 0 of 50 |
+| Matched, tight | 0.10% | 0.26% | 100% | 56% | 0 of 50 | 0 of 50 |
+| Uneven, loose | 0.33% | 0.13% | 96% | 94% | 0 of 50 | 0 of 50 |
+| Uneven, medium | 0.30% | 0.20% | 98% | 72% | 9 of 50 | 2 of 50 |
+| Uneven, tight | 0.10% | 0.26% | 100% | 66% | 0 of 50 | 0 of 50 |
+
+- **It removes noise, not bias.** Naive A/B stays wrong in 50 of 50 markets at medium and tight matched budgets, and its bias barely moves (+6.86 to +6.78 points at medium).
+- **With loose budgets it is worth using.** The error falls by about 60% and the range stays honest.
+- **At medium budgets the range becomes too narrow.** With uneven budgets it finds more of the good launches, but the range holds the truth in 72% of markets, not 95%.
+- **With tight budgets it makes Budget-Split worse.** Each half has a fixed amount of money, so a group of users that got more per auction before the test gets less during it. CUPED assumes the opposite.
+
 ## 5. Why budgets matter: the pacing equilibrium
 
 An advertiser $i$ values a click at $v_i$ and has a daily budget $B_i$. With predicted click probability $p_{ij}$ in auction $j$, it bids
@@ -168,6 +186,7 @@ python -m analytics.report --root data/official_noise_0.5 --seeds 50 --source "F
 - Basse, G. W., Soufiani, H. A., & Lambert, D. (2016). Randomization and the pernicious effects of limited budgets on auction experiments. In *Proceedings of the 19th International Conference on Artificial Intelligence and Statistics* (Vol. 51, pp. 1412–1420). PMLR. https://proceedings.mlr.press/v51/basse16b.html ([free preprint](https://arxiv.org/abs/1605.09171))
 - Bojinov, I., Simchi-Levi, D., & Zhao, J. (2023). Design and analysis of switchback experiments. *Management Science*, *69*(7), 3759–3777. https://doi.org/10.1287/mnsc.2022.4583 ([free preprint](https://arxiv.org/abs/2009.00148))
 - Conitzer, V., Kroer, C., Panigrahi, D., Schrijvers, O., Stier-Moses, N. E., Sodomka, E., & Wilkens, C. A. (2022). Pacing equilibrium in first price auction markets. *Management Science*, *68*(12), 8515–8535. https://doi.org/10.1287/mnsc.2022.4310 ([free preprint](https://arxiv.org/abs/1811.07166))
+- Deng, A., Xu, Y., Kohavi, R., & Walker, T. (2013). Improving the sensitivity of online controlled experiments by utilizing pre-experiment data. In *Proceedings of the Sixth ACM International Conference on Web Search and Data Mining* (pp. 123–132). Association for Computing Machinery. https://doi.org/10.1145/2433396.2433413
 - Johari, R., Li, H., Murthy, A., & Weintraub, G. Y. (2024). *When does interference matter? Decision-making in platform experiments* (arXiv:2410.06580). arXiv. https://doi.org/10.48550/arXiv.2410.06580
 - Liao, L., Kroer, C., Leonenkov, S., Schrijvers, O., Shi, L., Stier-Moses, N., & Zhang, C. (2025). Interference among first-price pacing equilibria: A bias and variance analysis. In *The Thirteenth International Conference on Learning Representations*. https://openreview.net/forum?id=6bDJ3CIm5w ([free preprint](https://arxiv.org/abs/2402.07322))
 - Liu, M., Mao, J., & Kang, K. (2021). Trustworthy and powerful online marketplace experimentation with budget-split design. In *Proceedings of the 27th ACM SIGKDD Conference on Knowledge Discovery & Data Mining* (pp. 3319–3329). Association for Computing Machinery. https://doi.org/10.1145/3447548.3467193 ([free preprint](https://arxiv.org/abs/2012.08724))
