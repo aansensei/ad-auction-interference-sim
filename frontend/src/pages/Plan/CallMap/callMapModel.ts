@@ -114,6 +114,33 @@ export function traySummary(row: DecisionMapRow, design: Design) {
   };
 }
 
+const slotColumns = 10;
+
+// few markets stand in one row, many markets make a block with ten in a row
+export function slotGrid(count: number) {
+  const single = count <= slotColumns;
+  const card = { width: 11, height: single ? 20 : 8, round: single ? 2.4 : 2 };
+  const step = card.height + 2;
+  const top = single ? 10 : 2;
+  const lines = Math.max(1, Math.ceil(count / slotColumns));
+  return {
+    card,
+    lift: single ? -9 : 0,
+    height: top + lines * step,
+    place: (index: number) => ({
+      x: (index % slotColumns) * 13 + 0.5,
+      y: top + Math.floor(index / slotColumns) * step,
+    }),
+  };
+}
+
+const callOrder: Record<CallKind, number> = { shipped_bad: 0, missed_good: 1, right: 2 };
+
+// in a block the wrong calls come first, so two trays compare at a glance
+export function trayCalls(calls: CallKind[]) {
+  return calls.length <= slotColumns ? calls : [...calls].sort((a, b) => callOrder[a] - callOrder[b]);
+}
+
 export function waveDelayMs(rowIndex: number, colIndex: number, originIndex: number) {
   // radiate the flip from the pressed design tab along the rack
   const originCol = Math.min(mapRatios.length - 1, originIndex);
