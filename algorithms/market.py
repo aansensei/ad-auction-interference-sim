@@ -32,6 +32,13 @@ def generate_market(cfg, rng):
     # lift fixed per adv, mean = (low + high) / 2 = +5%
     lift = rng.uniform(m["lift_low"], m["lift_high"], n_advs).astype(np.float32)
 
+    # same lifts handed out by size: the smallest adv gets the best one, the biggest the worst
+    order = m.get("lift_order", "random")
+    if order not in ("random", "small_up"):
+        raise ValueError(f"unknown lift_order: {order}")
+    if order == "small_up":
+        lift[np.argsort(value)] = np.sort(lift)[::-1]
+
     return Market(U, V, user_segment, adv_segment, value, lift)
 
 
