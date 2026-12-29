@@ -140,6 +140,8 @@ Quan sát:
 
 ### R-006: bản đồ thử sớm, 3 cách chia ví x 4 mức ví, bản mới là model CTR
 
+**Đã thay bằng R-019**, vì có đủ 50 seed.
+
 `budget_mix` là phần tiền chia đều cho mọi advertiser: 0 là theo mức tiêu cũ, 1 là chia đều. Tổng tiền như nhau. Trung bình 10 seed. "Sai" gồm ship nhầm và bỏ lỡ, theo mốc 0,5%.
 
 | `budget_mix` | Mức ví | Lift thật (thấp nhất đến cao nhất) | Naive, sai | Budget-Split, sai | Cluster, sai | Switchback 4h, sai |
@@ -222,6 +224,8 @@ Lấy mức tiêu mỗi ngày của từng advertiser trong một nhóm, chia ch
 
 ### R-009: chia ví một phần và ví tràn, 10 seed
 
+**Đã thay bằng R-020**, vì có đủ 50 seed.
+
 `budget_mix` 0,5. Sai số là trung bình của |đo được trừ lift thật|, tính bằng điểm phần trăm. "Tệ hơn" là số sàn có sai số lớn hơn khi không chia ai.
 
 | Ai có hai ví | 0,4: sai số | Tệ hơn | 1,0: sai số | Tệ hơn | 2,0: sai số | Tệ hơn |
@@ -255,6 +259,8 @@ Quan sát:
 - **Dùng ở:** chưa dùng ở đâu ngoài repo.
 
 ### R-010: sửa test Naive bằng log giá thầu (Replay), 10 seed
+
+**Đã thay bằng R-021**, vì có đủ 50 seed.
 
 Lấy log giá thầu trước pacing của test Naive đã chạy xong. Mỗi bản được một sàn riêng: chỉ giữ lượt của nhóm đó, chia ví theo tỉ lệ lượt, rồi giải lại hệ số pacing từng ngày. "Sai số" là trung bình của |đo được trừ lift thật|, tính bằng điểm phần trăm. "Phủ" là số lần CI 95% chứa lift thật.
 
@@ -502,6 +508,152 @@ Ba cách tính, hai kiểu test, ví lệch, ngân sách vừa (dữ liệu củ
 - **Giới hạn:** một kiểu thị trường, một mức ngân sách.
 - **Dùng ở:** trang Research (`benchmark.json`), `benchmark/README.md`.
 
+### R-019: bản đồ với model CTR, 3 cách chia ví x 4 mức ví, 50 seed
+
+Thay R-006. `budget_mix` là phần tiền chia đều: 0 là theo mức tiêu cũ, 1 là chia đều. Mỗi ô ghi lift trung bình, rồi số sàn quyết định sai trên 50 theo mốc 0,5%.
+
+| `budget_mix` | Mức ví | Lift thật (thấp nhất đến cao nhất) | Naive, sai | Budget-Split, sai | Cluster, sai | Switchback 4h, sai |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| 0 | 0,4 | 0,0% (-0,1 đến 0,0) | +3,8%, 21 | -0,1%, 0 | 0,0%, 0 | +3,7%, 43 |
+|  | 0,7 | 0,0% (-0,2 đến 0,0) | +3,8%, 21 | -0,1%, 0 | 0,0%, 0 | +3,7%, 43 |
+|  | 1,0 | -2,0% (-4,0 đến -0,3) | +4,1%, 24 | -1,5%, 0 | -3,5%, 0 | +3,8%, 49 |
+|  | 2,0 | +4,3% (+1,8 đến +8,3) | +7,2%, 3 | +4,4%, 22 | -4,1%, 50 | +6,6%, 0 |
+| 0,5 | 0,4 | +2,4% (+1,1 đến +4,0) | +17,9%, 0 | +2,2%, 34 | -0,3%, 50 | +15,1%, 0 |
+|  | 0,7 | +7,7% (+5,4 đến +9,9) | +17,5%, 0 | +7,5%, 0 | +1,7%, 47 | +15,8%, 0 |
+|  | 1,0 | +12,4% (+10,0 đến +15,8) | +15,5%, 0 | +12,0%, 0 | +4,0%, 38 | +14,6%, 0 |
+|  | 2,0 | +8,1% (+5,2 đến +12,7) | +11,5%, 1 | +8,7%, 1 | +1,3%, 47 | +10,7%, 0 |
+| 1 | 0,4 | +0,6% (-0,6 đến +2,1) | +9,9%, 20 | +0,6%, 25 | -0,6%, 30 | +8,1%, 20 |
+|  | 0,7 | +2,9% (+1,2 đến +5,5) | +12,9%, 0 | +2,8%, 2 | +0,4%, 49 | +11,2%, 0 |
+|  | 1,0 | +5,1% (+3,2 đến +7,4) | +15,7%, 0 | +5,0%, 0 | +2,7%, 43 | +13,5%, 0 |
+|  | 2,0 | +11,4% (+8,2 đến +14,3) | +20,7%, 0 | +11,0%, 0 | +11,6%, 30 | +17,8%, 0 |
+
+Cả 600 lượt mỗi cách test, có 430 lượt nên ship:
+
+| Cách test | Ship nhầm | Bỏ lỡ bản tốt |
+| :--- | ---: | ---: |
+| Naive | 86 | 4 |
+| Budget-Split | 0 | 84 |
+| Cluster | 0 | 384 |
+| Switchback 4h | 155 | 0 |
+
+Quan sát:
+
+- Khớp hướng với 10 seed cũ. Budget-Split không ship nhầm lần nào, đổi lại hay bỏ lỡ khi lift thật nhỏ hoặc dao động lớn.
+- Naive ship nhầm nhiều nhất khi ví theo mức tiêu cũ. Khi ví chia đều và chật, lift thật nằm quanh mốc 0,5% nên cũng sai 20 trên 50.
+- Cluster không ship nhầm nhưng bỏ lỡ gần hết bản tốt, nên không dùng được ở đây.
+- Ở `budget_mix` 0, mức 0,4 và 0,7 cho gần như cùng một kết quả, nên đừng coi là hai bằng chứng riêng.
+
+- **Loại:** chính thức về số seed, nhưng cỡ sàn nhỏ hơn bảng chính (2.000 user, 25.000 auction mỗi ngày).
+- **Lệnh:** như R-006 với seed 0 đến 49, chạy từng nhóm 10 seed rồi gộp `results` theo seed.
+- **Chạy ngày, phiên bản:** 28/12/2026, code trên `main` tại 50c87bc.
+- **Kiểm lại:** seed 0 đến 9 chạy lại giống hệt R-006.
+- **Giới hạn:** một loại thị trường, một cặp model, bản cũ rất yếu.
+- **Dùng ở:** bản đồ ở trang Plan, một câu trả lời ở trang chủ, report.
+
+### R-020: chia ví một phần, 50 seed
+
+Thay R-009. `budget_mix` 0,5. Sai số là trung bình của |đo được trừ lift thật|, tính bằng điểm phần trăm. "Tệ hơn" là số sàn có sai số lớn hơn khi không chia ai.
+
+| Ai có hai ví | 0,4: sai số | Tệ hơn | 1,0: sai số | Tệ hơn | 2,0: sai số | Tệ hơn |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| Không ai | 15,7 |  | 3,6 |  | 3,7 |  |
+| 10 ví lớn nhất | 18,5 | 50/50 | 12,8 | 50/50 | 4,2 | 49/50 |
+| 25 ví lớn nhất | 16,5 | 38/50 | 13,1 | 50/50 | 3,2 | 11/50 |
+| 50 ví lớn nhất | 15,0 | 10/50 | 9,7 | 50/50 | 1,4 | 1/50 |
+| 100 ví lớn nhất | 13,8 | 2/50 | 4,3 | 26/50 | 1,0 | 1/50 |
+| 25 ví ngẫu nhiên | 15,7 | 17/50 | 4,4 | 35/50 | 3,5 | 9/50 |
+| 100 ví ngẫu nhiên | 15,1 | 14/50 | 5,7 | 40/50 | 2,4 | 1/50 |
+| Hay hết tiền trước test | 2,3 | 0/50 | 4,4 | 32/50 | 4,2 | 49/50 |
+| Tất cả | 0,2 | 0/50 | 0,5 | 2/50 | 1,0 | 2/50 |
+
+Lift thật trung bình là +2,4%, +12,4% và +8,1%.
+
+Quan sát:
+
+- Ở mức ví 1,0, chia 10, 25 hay 50 ví lớn nhất tệ hơn không chia ai ở **cả 50 sàn**. Chia hết thì sai số chỉ còn 0,5 điểm.
+- Ở mức ví 2,0, chia 50 ví lớn nhất (62% số tiền) còn 1,4 điểm, gần bằng chia hết (1,0).
+- Chia đúng nhóm hay hết tiền giúp rõ khi ví chật (15,7 còn 2,3), nhưng tệ hơn không chia ở 32/50 sàn mức 1,0 và 49/50 sàn mức 2,0.
+- Sai độ lớn, không sai quyết định: cả 150 lượt đều nên ship. Không chia ai bỏ lỡ 1, chia hết bỏ lỡ 35.
+
+- **Loại:** chính thức về số seed, cỡ sàn như R-019.
+- **Lệnh:** `python -m scripts.partial_split --seeds 0 1 ... 49 --budgets 0.4 1.0 2.0 --root data/partial --out data/partial50/numbers.json --workers 3`, chạy 5 nhóm 10 seed trên máy Linux của GitHub rồi gộp.
+- **Chạy ngày, phiên bản:** 28/12/2026, code trên `main` tại 50c87bc.
+- **Kiểm lại:** 3 sàn đầu chạy lại trên Windows giống hệt R-009. So Linux với Windows thì từng sàn lệch tối đa 0,23 điểm, trung bình lệch tối đa 0,01 điểm. Nhiều khả năng vì model học bằng số thực 32 bit, chữ số cuối khác nhau nên vài auction gần hòa đổi người thắng.
+- **Giới hạn:** như R-009.
+- **Dùng ở:** cái cân ở trang Research, report.
+
+### R-021: sửa test Naive bằng log giá thầu (Replay), 50 seed
+
+Thay R-010. "Phủ" là số lần CI 95% chứa lift thật.
+
+| `budget_mix` | Mức ví | Lift thật | Naive: sai số, phủ | Replay: sai số, phủ | Budget-Split: sai số, phủ |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| 0 | 0,4 | 0,0% | 4,0, 24/50 | 0,06, 10/50 | 0,2, 50/50 |
+|  | 1,0 | -2,0% | 6,1, 3/50 | 1,2, 50/50 | 1,2, 49/50 |
+|  | 2,0 | +4,3% | 3,1, 28/50 | 1,0, 49/50 | 1,1, 49/50 |
+| 0,5 | 0,4 | +2,4% | 15,6, 0/50 | 0,7, 3/50 | 0,2, 50/50 |
+|  | 1,0 | +12,4% | 3,3, 20/50 | 1,3, 29/50 | 0,5, 50/50 |
+|  | 2,0 | +8,1% | 3,4, 22/50 | 0,9, 50/50 | 1,0, 49/50 |
+| **Cả 300** | | | **5,9, 97/300** | **0,9, 191/300** | **0,7, 297/300** |
+
+| Quyết định, trên 300 | Ship nhầm | Bỏ lỡ bản tốt |
+| :--- | :--- | :--- |
+| Naive | 45 | 4 |
+| Replay | 0 | 28 |
+| Budget-Split | 0 | 57 |
+
+Quan sát:
+
+- Replay gần lift thật hơn Naive ở 278 trên 300 lần, và không ship nhầm lần nào.
+- **CI của Replay vẫn chưa tin được khi ví chật:** phủ 191/300. Ở `budget_mix` 0,5 và mức 0,4, Replay cao hơn thật ở cả 50 sàn (0,2 đến 0,9 điểm), chỉ phủ 3/50.
+- Chỉ giữ 3 giá cao nhất thì lệch 2,9 đến 5,4 điểm ở 4 trên 6 ô. Cần log đầy đủ.
+
+- **Loại:** chính thức về số seed, cỡ sàn như R-019.
+- **Lệnh:** như R-010 với seed 0 đến 49, 5 nhóm 10 seed trên máy Linux của GitHub rồi gộp.
+- **Chạy ngày, phiên bản:** 28/12/2026, code trên `main` tại 50c87bc.
+- **Kiểm lại:** 10 sàn đầu lệch tối đa 0,06 điểm so với R-010, không đổi quyết định nào.
+- **Giới hạn:** như R-010. Cùng 50 seed cho mọi ô nên 300 lần không độc lập.
+- **Dùng ở:** report.
+
+### R-022: bản đồ quyết định sai, 50 seed
+
+Ba kiểu thay đổi x ba mức ví x hai cách đặt ví, trên simulator đầy đủ. Đều: mọi advertiser +5%. Lẫn lộn: từ -10% đến +20%, chia ngẫu nhiên. Nhỏ tăng: cùng các mức đó, advertiser nhỏ nhất nhận mức tốt nhất. Mỗi ô ghi độ lệch (điểm phần trăm), rồi số lần ship nhầm và bỏ lỡ trên 50.
+
+| Ví | Thay đổi | Mức ví | Lift thật | Naive | Budget-Split | Cluster | Switchback 4h |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| Khớp mức cũ | Đều | 2,0 | +5,0% | +0,1, 0, 0 | 0,0, 0, 0 | +3,7, 0, 0 | 0,0, 0, 0 |
+| Khớp mức cũ | Đều | 1,0 | +1,3% | +3,8, 0, 0 | +0,5, 0, 0 | +0,1, 0, 0 | +3,4, 0, 0 |
+| Khớp mức cũ | Đều | 0,4 | 0,0% | +5,0, 50, 0 | 0,0, 0, 0 | 0,0, 0, 0 | +4,5, 50, 0 |
+| Khớp mức cũ | Lẫn lộn | 2,0 | +5,9% | +0,1, 0, 0 | -0,1, 0, 0 | +4,2, 0, 1 | 0,0, 0, 0 |
+| Khớp mức cũ | Lẫn lộn | 1,0 | -1,9% | +6,9, 50, 0 | +0,5, 0, 0 | -0,6, 0, 0 | +6,2, 50, 0 |
+| Khớp mức cũ | Lẫn lộn | 0,4 | 0,0% | +4,7, 50, 0 | 0,0, 0, 0 | 0,0, 0, 0 | +4,3, 50, 0 |
+| Khớp mức cũ | Nhỏ tăng | 2,0 | -2,6% | +0,2, 0, 0 | -0,1, 0, 0 | -0,8, 0, 0 | +0,1, 0, 0 |
+| Khớp mức cũ | Nhỏ tăng | 1,0 | -4,7% | +1,7, 0, 0 | +0,5, 0, 0 | -1,4, 0, 0 | +1,4, 0, 0 |
+| Khớp mức cũ | Nhỏ tăng | 0,4 | -0,1% | -3,1, 0, 0 | 0,0, 0, 0 | 0,0, 0, 0 | -3,0, 0, 0 |
+| Lệch | Đều | 2,0 | +4,8% | +0,3, 0, 0 | 0,0, 0, 0 | +3,3, 0, 0 | +0,2, 0, 0 |
+| Lệch | Đều | 1,0 | +2,6% | +2,5, 0, 0 | 0,0, 0, 0 | +0,6, 0, 4 | +2,1, 0, 0 |
+| Lệch | Đều | 0,4 | 0,0% | +5,1, 50, 0 | 0,0, 0, 0 | 0,0, 0, 0 | +4,5, 50, 0 |
+| Lệch | Lẫn lộn | 2,0 | +4,9% | +0,9, 0, 0 | 0,0, 0, 0 | +3,1, 0, 7 | +0,7, 0, 0 |
+| Lệch | Lẫn lộn | 1,0 | +1,6% | +3,5, 8, 0 | 0,0, 0, 9 | +0,2, 0, 38 | +3,1, 8, 0 |
+| Lệch | Lẫn lộn | 0,4 | 0,0% | +4,8, 50, 0 | 0,0, 0, 0 | 0,0, 0, 0 | +4,3, 50, 0 |
+| Lệch | Nhỏ tăng | 2,0 | -2,8% | +0,3, 0, 0 | 0,0, 0, 0 | -1,0, 0, 0 | +0,2, 0, 0 |
+| Lệch | Nhỏ tăng | 1,0 | -2,5% | -0,4, 0, 0 | 0,0, 0, 0 | -0,6, 0, 0 | -0,5, 0, 0 |
+| Lệch | Nhỏ tăng | 0,4 | -0,1% | -3,1, 0, 0 | 0,0, 0, 0 | 0,0, 0, 0 | -3,0, 0, 0 |
+
+Quan sát:
+
+- Cả 900 lượt mỗi cách: Naive và Switchback 4h ship nhầm 258, Budget-Split ship nhầm 0 và bỏ lỡ 9, Cluster ship nhầm 0 và bỏ lỡ 50.
+- Ví chật mà thay đổi trông có vẻ tốt thì Naive và Switchback sai cả 50 sàn.
+- Advertiser lớn bị thiệt thì không cách nào ship nhầm. Ví chật, Naive còn báo lỗ khoảng 3 điểm trong khi gần như không đổi gì.
+- Trong 342 sàn đáng ship, Naive thấp hơn thật nhiều nhất 0,54 điểm. Nên bảng này chưa nói được khi nào Naive bỏ lỡ bản tốt.
+
+- **Loại:** chính thức.
+- **Lệnh:** `python -m scripts.decision_map --seeds 50 --workers 5 --root data/decision_map --exact data/official --uneven data/official_noise_0.5 --figures data/decision_map`. Dòng "Lẫn lộn" đọc từ R-011 và R-016.
+- **Chạy ngày, phiên bản:** 28 và 29/12/2026, nhánh `feat/d17-decision-map`. Sàn 35 đến 49 trừ 39 chạy trên máy Linux của GitHub, còn lại trên Windows.
+- **Kiểm lại:** sàn 0 chạy trên cả hai máy khớp tới 15 chữ số. Đếm lại ship nhầm và bỏ lỡ từ khoảng tin cậy bằng code riêng, khớp cả 72 ô.
+- **Giới hạn:** ba kiểu thay đổi do mình đặt ra, không phải mọi kiểu. Dữ liệu mô phỏng.
+- **Dùng ở:** report, README.
+
 ### R-013: thời gian chạy
 
 - Một run trung bình 30 giây khi chạy 5 tiến trình. 1.200 run hết khoảng 2 tiếng và 11 GB.
@@ -510,6 +662,4 @@ Ba cách tính, hai kiểu test, ví lệch, ngân sách vừa (dữ liệu củ
 
 ## Đang chờ số
 
-| Số | Cần gì trước |
-| :--- | :--- |
-| Tỉ lệ quyết định sai khi treatment là model CTR, 50 seed | Runner chưa có lựa chọn này |
+Không còn số nào của DS đang chờ.

@@ -161,14 +161,14 @@ Xong thì mở pull request vào `main`, người kia review, merge, xóa branch
 
 ## 6. Task
 
-**Tiến độ (28/12/2026)**
+**Tiến độ (29/12/2026)**
 
 | Trạng thái | Task |
 | :--- | :--- |
-| Xong, nằm trên `main` | C1 đến C8 (đã có ví, hai cách pacing và runner), D1 đến D9, D11 (có bảng chính), D12 (bản đầu, chưa deploy), D14 (3 seed, R-004), D15 (10 seed, R-014), D16 (R-018), D10 (R-017), D18 (thử sớm 10 seed, R-009), D19 (thử sớm 10 seed, R-010), D20, D21 (R-015, R-016) |
+| Xong, nằm trên `main` | C1 đến C8 (đã có ví, hai cách pacing và runner), D1 đến D9, D11 (có bảng chính), D12 (bản đầu, chưa deploy), D14 (50 seed, R-019), D15 (10 seed, R-014), D16 (R-018), D10 (R-017), D17 (50 seed, R-022), D18 (50 seed, R-020), D19 (50 seed, R-021), D20, D21 (R-015, R-016) |
 | Đạt | **Mốc 2** và phần số của **Mốc 3**: bảng chính 50 seed với ví khít (R-011) và ví lệch (R-016). Test A/A sát 0, giữ 0 từ 93,4% đến 100% (R-015) |
 | Trên `main`, mới chạy trên dữ liệu giả | D13 |
-| Tiếp theo | CM: C12, C13. DS: D17, rồi deploy (D12) |
+| Tiếp theo | CM: C12, C13. DS: deploy (D12) |
 
 ### Số chính thức: chạy những gì
 
@@ -263,9 +263,9 @@ Xong thì mở pull request vào `main`, người kia review, merge, xóa branch
 
 | ID | Ai | Branch | Task | Xong khi |
 | :--- | :--- | :--- | :--- | :--- |
-| D17 | DS | `feat/d17-decision-map` | Bản đồ quyết định sai: mức ngân sách x kiểu thay đổi (đều, lẫn lộn, advertiser nhỏ tăng và lớn giảm). Tách khen nhầm với chê nhầm | Có hình kèm sai số cho report và trang Plan. Bản thử sớm với model CTR: R-006, đã có hình trên trang Plan |
-| D18 | DS | `feat/d18-partial-split` | Chỉ chia ví của advertiser hay hết tiền, chọn bằng dữ liệu pre-period. So với Naive, Budget-Split đủ, và chia ngẫu nhiên cùng số ví | Biết cần chia bao nhiêu ví, và khi nào chia thiếu tệ hơn không chia. Code đã xong, số thử sớm 10 seed ở R-009 |
-| D19 | DS | `feat/d19-replay` | Sửa kết quả test Naive bằng log giá thầu | So với Naive (cũng là cách giữ nguyên hệ số pacing) và với Budget-Split. Có trường hợp hỏng. Code đã xong, số thử sớm 10 seed ở R-010 |
+| D17 | DS | `feat/d17-decision-map` | Bản đồ quyết định sai: mức ngân sách x kiểu thay đổi (đều, lẫn lộn, advertiser nhỏ tăng và lớn giảm). Tách khen nhầm với chê nhầm | Có hình kèm sai số cho report và trang Plan. Số chính thức ở R-022. Bản với model CTR ở R-019, có hình trên trang Plan |
+| D18 | DS | `feat/d18-partial-split` | Chỉ chia ví của advertiser hay hết tiền, chọn bằng dữ liệu pre-period. So với Naive, Budget-Split đủ, và chia ngẫu nhiên cùng số ví | Biết cần chia bao nhiêu ví, và khi nào chia thiếu tệ hơn không chia. Đã xong, 50 seed ở R-020 |
+| D19 | DS | `feat/d19-replay` | Sửa kết quả test Naive bằng log giá thầu | So với Naive (cũng là cách giữ nguyên hệ số pacing) và với Budget-Split. Có trường hợp hỏng. Đã xong, 50 seed ở R-021 |
 
 D18 và D19 dùng hai chế độ có sẵn trong `engine/simulator.py`: `experiment.split_advs` chọn advertiser nào có hai ví, `bid_writer` ghi mọi giá thầu trước pacing. Log giá thầu rất nặng, chỉ bật cho vài run.
 
