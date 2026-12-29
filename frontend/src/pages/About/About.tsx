@@ -11,7 +11,8 @@ const steps = [
   { state: 'done', title: 'A market where budgets run out', text: 'Visitors, auctions, daily budgets and pacing.' },
   { state: 'done', title: 'Every kind of test, 50 markets', text: 'Three budget levels, with matching and with uneven budgets.' },
   { state: 'done', title: 'A test of the tests', text: 'With two identical versions, every kind of test reads close to zero.' },
-  { state: 'now', title: 'Map of wrong calls', text: 'Next. An early version, from 10 markets, is on the Plan page.' },
+  { state: 'done', title: 'Map of wrong calls', text: 'Four budget levels and three ways to set budgets. It is on the Plan page.' },
+  { state: 'now', title: 'Run it from a web service', text: 'Next. Send a setup, get the results back.' },
 ];
 
 function Steps() {

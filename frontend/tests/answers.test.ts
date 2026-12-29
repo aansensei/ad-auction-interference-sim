@@ -13,7 +13,7 @@ test('the home page answers follow the data files', () => {
   expect(budgets.rows.map(r => r.text)).toEqual(['−1.9%', '+1.6%']);
   expect(budgets.note).toContain('+5.1%');
   expect(longerTest(plan as Plan).rows.map(r => r.text)).toEqual(['10 of 10', '10 of 10', '10 of 10']);
-  expect(clickModel(early as Early).rows.map(r => r.text)).toEqual(['+5.0%', '−1.6%', '0.0%']);
+  expect(clickModel(early as Early).rows.map(r => r.text)).toEqual(['+4.3%', '−2.0%', '0.0%']);
 });
 
 test('the words change when the numbers do', () => {
