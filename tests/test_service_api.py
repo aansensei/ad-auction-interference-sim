@@ -146,7 +146,7 @@ def test_results_wait_until_the_run_is_done(client, store):
             assert r.status_code == 409
             assert status in r.json()["detail"]
         if status == "queued":
-            store.start(1)
+            store.claim()
 
 
 def test_failed_run_says_why(client, store, monkeypatch):
@@ -155,7 +155,7 @@ def test_failed_run_says_why(client, store, monkeypatch):
 
     monkeypatch.setattr(jobs, "run_experiment", crash)
     client.post("/runs", json=SMALLEST)
-    jobs.execute(store, 1)
+    jobs.execute(store, store.claim())
     run = client.get("/runs/1").json()
     assert (run["status"], run["error"]) == ("failed", "ValueError: out of cookies")
     r = client.get("/runs/1/results")
@@ -165,9 +165,8 @@ def test_failed_run_says_why(client, store, monkeypatch):
 
 def test_a_run_is_not_done_twice(client, store):
     client.post("/runs", json=SMALLEST)
-    store.start(1)
-    with pytest.raises(ValueError, match="running"):
-        jobs.execute(store, 1)
+    assert store.claim().id == 1
+    assert store.claim() is None
 
 
 @pytest.mark.parametrize(
@@ -183,7 +182,7 @@ def test_a_run_is_not_done_twice(client, store):
 def test_real_run_matches_the_batch_files(client, store, small, design, window, folder, tmp_path):
     small["experiment"].update(design=design, switchback_window_sec=window)
     assert client.post("/runs", json=small).status_code == 202
-    jobs.execute(store, 1)
+    jobs.execute(store, store.claim())
     assert client.get("/runs/1").json()["status"] == "done"
     results = client.get("/runs/1/results").json()
 
@@ -228,7 +227,7 @@ def test_run_without_a_lift_says_why(client, store, small, design, days, pre_day
     small["experiment"]["design"] = design
     small["traffic"].update(experiment_days=days, pre_days=pre_days)
     client.post("/runs", json=small)
-    jobs.execute(store, 1)
+    jobs.execute(store, store.claim())
     results = client.get("/runs/1/results").json()
     assert results["estimate"] is None
     assert reason in results["no_estimate_reason"]
