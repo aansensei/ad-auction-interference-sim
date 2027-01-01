@@ -40,6 +40,14 @@ def create_app(store=None):
             raise HTTPException(404, f"no run with id {run_id}")
         return run
 
+    def find_done(run_id):
+        run = find(run_id)
+        if run.status == "failed":
+            raise HTTPException(409, f"run {run_id} failed: {run.error}")
+        if run.status != "done":
+            raise HTTPException(409, f"run {run_id} is {run.status}, no results yet")
+        return run
+
     @app.post("/runs", status_code=202)
     def create_run(config: RunConfig, response: Response):
         run = store.create(config.model_dump())
@@ -53,12 +61,16 @@ def create_app(store=None):
 
     @app.get("/runs/{run_id}/results")
     def get_results(run_id: int):
-        run = find(run_id)
-        if run.status == "failed":
-            raise HTTPException(409, f"run {run_id} failed: {run.error}")
-        if run.status != "done":
-            raise HTTPException(409, f"run {run_id} is {run.status}, no results yet")
-        return {"run_id": run.id, "rows": run.results}
+        return {"run_id": run_id, **find_done(run_id).results}
+
+    @app.get("/runs/{run_id}/metrics.parquet", response_class=Response)
+    def get_metrics(run_id: int):
+        # the whole table, for an estimator of your own
+        return Response(
+            find_done(run_id).metrics,
+            media_type="application/vnd.apache.parquet",
+            headers={"Content-Disposition": f'attachment; filename="run-{run_id}-metrics.parquet"'},
+        )
 
     return app
 

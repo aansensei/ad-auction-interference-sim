@@ -12,7 +12,8 @@ class Run:
     id: int
     config: dict
     status: str = "queued"  # queued -> running -> done or failed
-    results: list | None = None
+    results: dict | None = None
+    metrics: bytes | None = None  # the metrics.parquet file
     error: str | None = None
 
 
@@ -34,8 +35,8 @@ class MemoryStore:
     def start(self, run_id):
         self._move(run_id, "queued", status="running")
 
-    def finish(self, run_id, results):
-        self._move(run_id, "running", status="done", results=results)
+    def finish(self, run_id, results, metrics):
+        self._move(run_id, "running", status="done", results=results, metrics=metrics)
 
     def fail(self, run_id, error):
         self._move(run_id, "running", status="failed", error=error)

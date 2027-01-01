@@ -1,10 +1,13 @@
 import copy
+import io
 
 import pyarrow.compute as pc
 import pyarrow.parquet as pq
 import pytest
 from fastapi.testclient import TestClient
 
+from analytics.estimators import Estimate, estimate
+from analytics.inference import interval
 from engine.runner import DEFAULT_CFG
 from engine.simulator import run_experiment
 from engine.writer import MetricsWriter
@@ -128,7 +131,7 @@ def test_not_a_real_number(client, number):
 
 
 def test_unknown_run(client):
-    for path in ("/runs/99", "/runs/99/results"):
+    for path in ("/runs/99", "/runs/99/results", "/runs/99/metrics.parquet"):
         r = client.get(path)
         assert r.status_code == 404
         assert "99" in r.json()["detail"]
@@ -138,9 +141,10 @@ def test_unknown_run(client):
 def test_results_wait_until_the_run_is_done(client, store):
     client.post("/runs", json=SMALLEST)
     for status in ("queued", "running"):
-        r = client.get("/runs/1/results")
-        assert r.status_code == 409
-        assert status in r.json()["detail"]
+        for name in ("results", "metrics.parquet"):
+            r = client.get(f"/runs/1/{name}")
+            assert r.status_code == 409
+            assert status in r.json()["detail"]
         if status == "queued":
             store.start(1)
 
@@ -166,19 +170,41 @@ def test_a_run_is_not_done_twice(client, store):
         jobs.execute(store, 1)
 
 
-@pytest.mark.parametrize("design", ["naive_user", "cluster", "switchback", "budget_split"])
-def test_real_run_matches_the_metrics_file(client, store, small, design, tmp_path):
-    small["experiment"]["design"] = design
+@pytest.mark.parametrize(
+    "design, window, folder",
+    [
+        ("naive_user", 14400, "naive_user"),
+        ("budget_split", 14400, "budget_split"),
+        ("cluster", 14400, "cluster"),
+        ("switchback", 14400, "switchback_4h"),
+        ("switchback", 7200, "switchback_4h"),  # 2 hours has no folder name of its own
+    ],
+)
+def test_real_run_matches_the_batch_files(client, store, small, design, window, folder, tmp_path):
+    small["experiment"].update(design=design, switchback_window_sec=window)
     assert client.post("/runs", json=small).status_code == 202
     jobs.execute(store, 1)
     assert client.get("/runs/1").json()["status"] == "done"
-    rows = client.get("/runs/1/results").json()["rows"]
+    results = client.get("/runs/1/results").json()
 
-    # same config without the service, through An's writer
-    writer = MetricsWriter(tmp_path / "metrics.parquet")
+    # same config without the service
+    path = tmp_path / "metrics.parquet"
+    writer = MetricsWriter(path)
     writer.add(run_experiment(RunConfig(**small).model_dump()))
     writer.close()
-    table = pq.ParquetFile(tmp_path / "metrics.parquet").read()
+    table = pq.ParquetFile(path).read()
+
+    r = client.get("/runs/1/metrics.parquet")
+    assert r.status_code == 200
+    assert pq.ParquetFile(io.BytesIO(r.content)).read().equals(table)
+
+    est = estimate(path, folder)
+    low, high = interval(est)
+    assert results["estimate"] == {"lift": est.lift, "low": low, "high": high}
+    assert low < est.lift < high
+    assert results["no_estimate_reason"] is None
+
+    rows = results["rows"]
     assert {row["day"] for row in rows} == {-1, 0, 1}
     assert sum(row["auctions"] for row in rows) == pc.sum(table["auctions"]).as_py()
     for row in rows:
@@ -187,3 +213,32 @@ def test_real_run_matches_the_metrics_file(client, store, small, design, tmp_pat
         assert row["auctions"] == pc.sum(part["auctions"]).as_py()
         assert row["clicks"] == pc.sum(part["clicks"]).as_py()
         assert row["revenue"] == pytest.approx(pc.sum(part["revenue"]).as_py())
+
+
+@pytest.mark.parametrize(
+    "design, days, pre_days, reason",
+    [
+        ("global_control", 2, 1, "same arm"),
+        ("global_treatment", 2, 1, "same arm"),
+        ("switchback", 1, 1, "at least 2 units"),
+        ("cluster", 2, 0, "positive experiment and pre totals"),
+    ],
+)
+def test_run_without_a_lift_says_why(client, store, small, design, days, pre_days, reason):
+    small["experiment"]["design"] = design
+    small["traffic"].update(experiment_days=days, pre_days=pre_days)
+    client.post("/runs", json=small)
+    jobs.execute(store, 1)
+    results = client.get("/runs/1/results").json()
+    assert results["estimate"] is None
+    assert reason in results["no_estimate_reason"]
+    assert results["rows"]
+    assert client.get("/runs/1/metrics.parquet").status_code == 200
+
+
+def test_interval_too_wide_for_json(monkeypatch):
+    monkeypatch.setattr(jobs, "estimate", lambda path, design: Estimate(0.1, 1e4, 1))
+    with pytest.warns(RuntimeWarning):
+        result = jobs.measure("unused", "naive_user")
+    assert result["estimate"] is None
+    assert "too little data" in result["no_estimate_reason"]
