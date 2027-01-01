@@ -1,6 +1,7 @@
-"""Where runs are kept. In memory for now: a restart forgets them, and only 1 process sees them.
+"""What a run is, and a store that keeps runs in memory.
 
-C13 replaces this class with one on Postgres that has the same methods.
+In memory: a restart forgets them, and only 1 process sees them. Good for tests and for trying
+the API. PostgresStore in service/postgres.py has the same methods and is the real one.
 """
 
 import threading
@@ -12,15 +13,19 @@ class Run:
     id: int
     config: dict
     status: str = "queued"  # queued -> running -> done or failed
+    tries: int = 0  # how many times a worker took this run
     results: dict | None = None
-    metrics: bytes | None = None  # the metrics.parquet file
     error: str | None = None
 
 
 class MemoryStore:
     def __init__(self):
         self._runs = {}
+        self._metrics = {}
         self._lock = threading.Lock()  # FastAPI answers requests from several threads
+
+    def setup(self):
+        pass
 
     def create(self, config):
         with self._lock:
@@ -32,18 +37,42 @@ class MemoryStore:
         """The run, or None if there is no such id."""
         return self._runs.get(run_id)
 
-    def start(self, run_id):
-        self._move(run_id, "queued", status="running")
+    def metrics(self, run_id):
+        """The metrics.parquet file as bytes. Not part of Run: it is big, and rarely needed."""
+        return self._metrics.get(run_id)
 
-    def finish(self, run_id, results, metrics):
-        self._move(run_id, "running", status="done", results=results, metrics=metrics)
-
-    def fail(self, run_id, error):
-        self._move(run_id, "running", status="failed", error=error)
-
-    def _move(self, run_id, expected, **changes):
+    def claim(self):
+        """Take the oldest queued run, or None if there is nothing to do."""
         with self._lock:
-            run = self._runs[run_id]
-            if run.status != expected:
-                raise ValueError(f"run {run_id} is {run.status}, expected {expected}")
-            self._runs[run_id] = replace(run, **changes)
+            for run in self._runs.values():
+                if run.status == "queued":
+                    return self._save(run, status="running", tries=run.tries + 1)
+        return None
+
+    # the 3 below return False if the run is no longer ours, and then change nothing
+
+    def heartbeat(self, run):
+        return self._is_ours(run)
+
+    def finish(self, run, results, metrics):
+        with self._lock:
+            if not self._is_ours(run):
+                return False
+            self._metrics[run.id] = metrics
+            self._save(run, status="done", results=results)
+        return True
+
+    def fail(self, run, error):
+        with self._lock:
+            if not self._is_ours(run):
+                return False
+            self._save(run, status="failed", error=error)
+        return True
+
+    def _is_ours(self, run):
+        now = self._runs[run.id]
+        return now.status == "running" and now.tries == run.tries
+
+    def _save(self, run, **changes):
+        self._runs[run.id] = replace(run, **changes)
+        return self._runs[run.id]

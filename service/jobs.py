@@ -1,4 +1,4 @@
-"""Do 1 queued run. The API never calls this: the worker (C13) will."""
+"""Do 1 run that a worker has claimed. The API never calls this."""
 
 import logging
 import tempfile
@@ -54,21 +54,20 @@ def measure(path, design):
     return {"estimate": {"lift": est.lift, "low": low, "high": high}, "no_estimate_reason": None}
 
 
-def execute(store, run_id):
-    store.start(run_id)
+def execute(store, run):
+    """Returns False if the run was given to another worker in the meantime."""
     try:
-        config = store.get(run_id).config
-        columns = run_experiment(config)
+        columns = run_experiment(run.config)
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "metrics.parquet"
             writer = MetricsWriter(path)
             writer.add(columns)
             writer.close()
-            results = measure(path, config["experiment"]["design"])
+            results = measure(path, run.config["experiment"]["design"])
             metrics = path.read_bytes()
         results["rows"] = daily_totals(columns)
     except Exception as e:
-        log.exception("run %s failed", run_id)
-        store.fail(run_id, f"{type(e).__name__}: {e}")
-        return
-    store.finish(run_id, results, metrics)
+        # no second try: the same seed gives the same error
+        log.exception("run %s failed", run.id)
+        return store.fail(run, f"{type(e).__name__}: {e}")
+    return store.finish(run, results, metrics)
