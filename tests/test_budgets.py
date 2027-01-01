@@ -203,3 +203,10 @@ def test_split_none_shares_every_wallet_like_the_naive_test(budget_cfg):
     assert np.all(spend <= budgets + 1e-9)
     one_bucket = spend_per_day(out, len(budgets), assignment.wallet == 0)
     assert np.any(one_bucket > 0.55 * budgets)
+
+
+def test_budget_noise_w_no_past_spend_gives_0_not_nan(budget_cfg):
+    # a reserve nobody can pay: no adv spends anything before the experiment
+    budget_cfg["auction"].update(reserve_price=1e6, budget_noise=0.5)
+    _, budgets, _ = run_parts(budget_cfg, "global_control")
+    np.testing.assert_array_equal(budgets, 0.0)

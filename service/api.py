@@ -61,6 +61,7 @@ def create_app(store=None):
 
     @app.get("/runs/{run_id}/results")
     def get_results(run_id: int):
+        """Cluster counts auctions nobody won as arm 0, so do not compare its auctions by arm."""
         return {"run_id": run_id, **find_done(run_id).results}
 
     @app.get("/runs/{run_id}/metrics.parquet", response_class=Response)

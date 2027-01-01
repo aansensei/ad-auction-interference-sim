@@ -241,7 +241,7 @@ def calibrate_budgets(cfg, market, arrivals, rng, models=None):
         budgets = (1 - mix) * budgets + mix * budgets.mean()
 
     noise = cfg["auction"].get("budget_noise", 0.0)
-    if noise:
+    if noise and budgets.any():  # nobody spent anything: nothing to move, and 0 / 0 is nan
         # some advs get more, some less, but the total money stays the same
         uneven = budgets * np.exp(rng.normal(0.0, noise, len(budgets)))
         budgets = uneven * budgets.sum() / uneven.sum()
