@@ -22,3 +22,14 @@ def true_lift(treatment_path, control_path, metric="revenue"):
         raise ValueError("control total is zero")
 
     return (y_t / n_t) / (y_c / n_c) - 1.0
+
+
+def revenue_gap(test_path, control_path):
+    """Money a test run made over the test days next to the same market with no test at all."""
+    _, y_test, n_test = unit_totals(test_path, "day", period="experiment")
+    _, y_old, n_old = unit_totals(control_path, "day", period="experiment")
+    if n_test.sum() != n_old.sum():
+        raise ValueError(f"auction count mismatch: test={n_test.sum()}, control={n_old.sum()}")
+    if y_old.sum() == 0:
+        raise ValueError("control total is zero")
+    return float(y_test.sum() / y_old.sum()) - 1.0

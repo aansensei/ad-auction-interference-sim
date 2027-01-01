@@ -46,6 +46,7 @@ def test_seed_is_saved_and_reused(tmp_path, monkeypatch):
     rows = dm.run_seed(cfg, 0, tmp_path)
     assert len(rows) == len(dm.WALLETS) * len(dm.BUDGETS) * len(dm.CHANGES)
     assert {r["change"] for r in rows} == set(dm.CHANGES)
+    assert all(np.isfinite(r[design]["gap"]) for r in rows for design in dm.TESTS)
 
     monkeypatch.setattr(dm, "run_case", lambda *a: pytest.fail("ran again"))
     assert dm.run_seed(cfg, 0, tmp_path) == json.loads(json.dumps(rows))

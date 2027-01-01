@@ -167,6 +167,70 @@ CUPED (Deng et al., 2013) subtracts the gap the two groups already had before th
 - **At medium budgets the range becomes too narrow.** With uneven budgets it finds more of the good launches, but the range holds the truth in 72% of markets, not 95%.
 - **With tight budgets it makes Budget-Split worse.** Each half has a fixed amount of money, so a group of users that got more per auction before the test gets less during it. CUPED assumes the opposite.
 
+### What does a split wallet cost?
+
+Budget-Split gives each version half of every budget. To see what that costs by itself, we ran tests where both versions are the same, and compared the platform's revenue with a run where nothing is split. The market has 100,000 auctions a day, and each cell is the mean of 50 markets.
+
+| Budget level | 0.4 | 0.7 | 0.9 | 1.0 | 1.1 | 1.3 | 2.0 |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Revenue lost | 0.12% | 0.12% | 0.15% | 0.89% | 0.34% | 0.07% | 0.01% |
+
+At level 1.0 we also ran smaller and larger markets, 10 of each:
+
+| Auctions a day | 25,000 | 100,000 | 400,000 |
+| :--- | ---: | ---: | ---: |
+| Revenue lost | 1.72% | 0.89% | 0.46% |
+
+- **The price peaks at medium budgets**, where a budget is about what the advertiser spends anyway.
+- **A market four times larger pays about half as much.** Three sizes are too few to state a rule.
+- One likely reason is that money left in one half cannot be used by the other. We have not tested this.
+
+### When is testing worth its cost?
+
+A test has a price and a use. We count both as money: the average change in revenue over a period, compared with never changing anything. For the 14 test days the platform earns what the test run earned. After that it earns the true lift if the test said launch, and nothing more if not. We compare this with launching every change untested.
+
+There are 900 tests of each design: three kinds of change, matched and uneven budgets, three budget levels, 50 markets. 342 changes are good (true lift above +0.5%) and 252 are bad (below -0.5%). This part is exploratory. Counting experiments in money is not new (Azevedo et al., 2020; Chou et al., 2025; Sudijono et al., 2025).
+
+| Average revenue change over | 28 days | 90 days | 180 days | 365 days |
+| :--- | ---: | ---: | ---: | ---: |
+| Naive A/B | +0.91% | +1.21% | +1.28% | +1.32% |
+| Budget-Split | +0.78% | +1.24% | +1.34% | +1.39% |
+| Advertiser Cluster | +0.82% | +1.17% | +1.25% | +1.29% |
+| Switchback, 4 hours | +0.85% | +1.19% | +1.27% | +1.31% |
+| Launch everything untested | +0.64% | +0.64% | +0.64% | +0.64% |
+
+![When testing pays for itself](figures/money.png)
+
+The more changes lose money, the more a test is worth. Counting only good and bad changes, testing earns more than launching untested once the share of bad changes is above:
+
+| Counted over | 28 days | 90 days | 180 days | 365 days |
+| :--- | ---: | ---: | ---: | ---: |
+| Naive A/B | 29% | 10% | 5% | 3% |
+| Budget-Split | 34% | 12% | 6% | 4% |
+| Advertiser Cluster | 34% | 18% | 14% | 12% |
+| Switchback, 4 hours | 31% | 11% | 6% | 3% |
+
+These shares are pooled over all our cases. Inside one kind of case they can be very different.
+
+**No design earns the most in every case.** Budget-Split minus Naive A/B, in percentage points of revenue:
+
+| Cases | 28 days | 365 days |
+| :--- | ---: | ---: |
+| Loose budgets | -0.060 | -0.005 |
+| Medium budgets | -0.240 | +0.248 |
+| Tight budgets | -0.072 | -0.022 |
+| Matched budgets | -0.109 | +0.182 |
+| Uneven budgets | -0.139 | -0.034 |
+| Mixed change | -0.060 | +0.254 |
+| Every click rate up 5% | -0.138 | -0.020 |
+| Smallest gain, biggest lose | -0.174 | -0.013 |
+
+- **Over 28 days Budget-Split earns less in every row.** Its split costs money while it runs, and there is little time to win it back.
+- **Over a year it earns more with medium budgets, matched budgets and the mixed change.** In the other rows Naive A/B earns a little more. It pays no split cost, and there its mistakes are rare or cheap.
+- **So the pooled table depends on how common each case is.** Our mix is a choice we made, not a fact about real platforms.
+
+Picking the design that earns most on markets 0 to 24, then scoring it on markets 25 to 49, gives the same winner at every length (Naive A/B at 28 days, Budget-Split from 90 days). This guards against luck between markets, not against a different mix of cases.
+
 ## 5. Why budgets matter: the pacing equilibrium
 
 An advertiser $i$ values a click at $v_i$ and has a daily budget $B_i$. With predicted click probability $p_{ij}$ in auction $j$, it bids
@@ -195,6 +259,7 @@ Naive A/B breaks because $\mu_i$ depends on spending in both arms together. If t
 - Advertisers do not react to the test. They keep the same budget and the same value per click.
 - Budget-Split halves every budget. A very small budget may behave differently once it is cut, which Liao et al. (2025) discuss.
 - Switchback has few days and Advertiser Cluster has few groups, so both have wide ranges and can miss a real gain.
+- The money figures count platform revenue only. They leave out the cost of building and running a test beyond the split itself, and assume a launched change keeps the same effect for the whole period.
 - Shared budgets misleading an A/B test is not our discovery.
 
 ## 7. Reproduce
@@ -220,13 +285,24 @@ The map of wrong calls needs both batches above. One market takes about 15 minut
 python -m scripts.decision_map --seeds 50 --workers 5 --root data/decision_map --exact data/official --uneven data/official_noise_0.5 --figures data/decision_map
 ```
 
+The split cost, then the money figures. The second command reuses the two large batches above:
+
+```powershell
+python -m scripts.split_cost --seeds 50 --workers 5 --out data/split_cost/numbers.json
+python -m scripts.decision_map --seeds 50 --workers 5 --root data/money_map --exact data/official --uneven data/official_noise_0.5
+python -m scripts.money --numbers data/money_map/numbers.json --out data/money_map/money.json --figure report/figures/money.png
+```
+
 ## References
 
+- Azevedo, E. M., Deng, A., Montiel Olea, J. L., Rao, J., & Weyl, E. G. (2020). A/B testing with fat tails. *Journal of Political Economy*, *128*(12). https://doi.org/10.1086/710607
 - Basse, G. W., Soufiani, H. A., & Lambert, D. (2016). Randomization and the pernicious effects of limited budgets on auction experiments. In *Proceedings of the 19th International Conference on Artificial Intelligence and Statistics* (Vol. 51, pp. 1412–1420). PMLR. https://proceedings.mlr.press/v51/basse16b.html ([free preprint](https://arxiv.org/abs/1605.09171))
 - Bojinov, I., Simchi-Levi, D., & Zhao, J. (2023). Design and analysis of switchback experiments. *Management Science*, *69*(7), 3759–3777. https://doi.org/10.1287/mnsc.2022.4583 ([free preprint](https://arxiv.org/abs/2009.00148))
+- Chou, W., Gray, C., Kallus, N., Bibaut, A., & Ejdemyr, S. (2025). Evaluating decision rules across many weak experiments. In *Proceedings of the 31st ACM SIGKDD Conference on Knowledge Discovery and Data Mining V.2* (pp. 4365–4374). https://doi.org/10.1145/3711896.3737217
 - Conitzer, V., Kroer, C., Panigrahi, D., Schrijvers, O., Stier-Moses, N. E., Sodomka, E., & Wilkens, C. A. (2022). Pacing equilibrium in first price auction markets. *Management Science*, *68*(12), 8515–8535. https://doi.org/10.1287/mnsc.2022.4310 ([free preprint](https://arxiv.org/abs/1811.07166))
 - Deng, A., Xu, Y., Kohavi, R., & Walker, T. (2013). Improving the sensitivity of online controlled experiments by utilizing pre-experiment data. In *Proceedings of the Sixth ACM International Conference on Web Search and Data Mining* (pp. 123–132). Association for Computing Machinery. https://doi.org/10.1145/2433396.2433413
 - Johari, R., Li, H., Murthy, A., & Weintraub, G. Y. (2024). *When does interference matter? Decision-making in platform experiments* (arXiv:2410.06580). arXiv. https://doi.org/10.48550/arXiv.2410.06580
 - Liao, L., Kroer, C., Leonenkov, S., Schrijvers, O., Shi, L., Stier-Moses, N., & Zhang, C. (2025). Interference among first-price pacing equilibria: A bias and variance analysis. In *The Thirteenth International Conference on Learning Representations*. https://openreview.net/forum?id=6bDJ3CIm5w ([free preprint](https://arxiv.org/abs/2402.07322))
 - Liu, M., Mao, J., & Kang, K. (2021). Trustworthy and powerful online marketplace experimentation with budget-split design. In *Proceedings of the 27th ACM SIGKDD Conference on Knowledge Discovery & Data Mining* (pp. 3319–3329). Association for Computing Machinery. https://doi.org/10.1145/3447548.3467193 ([free preprint](https://arxiv.org/abs/2012.08724))
 - Middleton, J. A., Scott, M. A., Diakow, R., & Hill, J. L. (2016). Bias amplification and bias unmasking. *Political Analysis*, *24*(3), 307–323. https://doi.org/10.1093/pan/mpw015
+- Sudijono, T., Ejdemyr, S., Lal, A., & Tingley, M. (2025). Optimizing returns from experimentation programs. In *Proceedings of the 26th ACM Conference on Economics and Computation* (p. 869). https://doi.org/10.1145/3736252.3742638

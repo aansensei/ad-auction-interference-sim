@@ -660,6 +660,38 @@ Quan sát:
 - **Loại:** chính thức, đo từ `seconds` trong 1.200 file `run.json` của R-011. Máy có làm việc khác cùng lúc.
 - **Dùng ở:** README.
 
+### R-023: giá của việc chia ví khi không có gì thay đổi, 50 seed
+
+Hai bản giống hệt nhau. Số là doanh thu sàn của Budget-Split so với không chia gì.
+
+- 100.000 đấu giá mỗi ngày, 50 sàn mỗi mức. Mức 0,4: -0,12%. 0,7: -0,12%. 0,9: -0,15%. 1,0: -0,89%. 1,1: -0,34%. 1,3: -0,07%. 2,0: -0,01%.
+- Mức 1,0, 10 sàn mỗi cỡ: 25.000 đấu giá -1,72%. 400.000 đấu giá -0,46%.
+- Giải thích (tiền thừa ở ví này không sang được ví kia) chưa được kiểm tra.
+- **Loại:** chính thức cho dòng 50 sàn, thử sớm cho hai cỡ 10 sàn.
+- **Lệnh:** `python -m scripts.split_cost --seeds 50 --workers 6 --out data/split_cost/numbers.json`.
+- **Chạy ngày, phiên bản:** 31/12/2026, nhánh `feat/money`.
+- **Dùng ở:** report.
+
+### R-024: cách test nào đem lại nhiều tiền nhất, 50 seed
+
+Doanh thu tăng trung bình so với không đổi gì. 900 lượt mỗi cách, 342 thay đổi tốt, 252 xấu.
+
+| Tính trong | 28 ngày | 90 ngày | 180 ngày | 365 ngày |
+| :--- | ---: | ---: | ---: | ---: |
+| Naive A/B | +0,91% | +1,21% | +1,28% | +1,32% |
+| Budget-Split | +0,78% | +1,24% | +1,34% | +1,39% |
+| Cluster | +0,82% | +1,17% | +1,25% | +1,29% |
+| Switchback 4h | +0,85% | +1,19% | +1,27% | +1,31% |
+| Ship hết, không test | +0,64% | +0,64% | +0,64% | +0,64% |
+
+- Tỷ lệ thay đổi xấu mà từ đó test lời hơn ship hết (Naive, Budget-Split, Cluster, Switchback): 28 ngày 29, 34, 34, 31%. 365 ngày 3, 4, 12, 3%.
+- **Không cách nào thắng ở mọi trường hợp.** Budget-Split trừ Naive sau 365 ngày: dương khi ví vừa (+0,248 điểm), ngân sách khớp (+0,182), thay đổi lẫn lộn (+0,254). Âm ở các trường hợp còn lại. Sau 28 ngày âm ở mọi trường hợp.
+- Chọn trên sàn 0 đến 24, chấm trên sàn 25 đến 49: cùng một cách thắng ở cả 4 độ dài.
+- **Loại:** thử sớm (thăm dò). Bộ thay đổi do mình đặt ra, số gộp phụ thuộc vào tỷ lệ các trường hợp.
+- **Lệnh:** `python -m scripts.decision_map --seeds 50 --workers 6 --root data/money_map --exact data/official --uneven data/official_noise_0.5` rồi `python -m scripts.money --numbers data/money_map/numbers.json --out data/money_map/money.json --figure report/figures/money.png`.
+- **Chạy ngày, phiên bản:** 31/12/2026 và 01/01/2027, nhánh `feat/money`. Loạt dừng hai lần và chạy tiếp từ sàn đã lưu.
+- **Dùng ở:** report.
+
 ## Đang chờ số
 
 Không còn số nào của DS đang chờ.

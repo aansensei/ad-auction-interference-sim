@@ -22,7 +22,7 @@ from matplotlib.patches import Patch
 from matplotlib.ticker import PercentFormatter
 
 from analytics.estimators import estimate
-from analytics.ground_truth import true_lift
+from analytics.ground_truth import revenue_gap, true_lift
 from analytics.inference import SHIP_THRESHOLD, interval
 from analytics.read import metrics_path
 from analytics.report import FALSE_COLOR, INK, LABELS, MISSED_COLOR, wilson
@@ -70,11 +70,17 @@ def run_case(base, wallets, budget, seed):
             row = {"wallets": wallets, "budget": budget, "seed": seed, "change": change}
             row["truth"] = true_lift(run(change, "global_treatment"), old)
             for design in TESTS:
-                est = estimate(run(change, design), design)
-                low, high = interval(est)
-                row[design] = {"lift": est.lift, "low": low, "high": high}
+                path = run(change, design)
+                row[design] = read_test(path, design, old)
             rows.append(row)
     return rows
+
+
+def read_test(path, design, old):
+    """What 1 test reports, and what the platform earned while it ran."""
+    est = estimate(path, design)
+    low, high = interval(est)
+    return {"lift": est.lift, "low": low, "high": high, "gap": revenue_gap(path, old)}
 
 
 def run_seed(base, seed, root):
@@ -82,7 +88,7 @@ def run_seed(base, seed, root):
     path = Path(root) / f"seed_{seed}.json"
     if path.exists():
         saved = json.loads(path.read_text(encoding="utf-8"))
-        if saved["config"] == base:
+        if saved["config"] == base and "gap" in saved["rows"][0][TESTS[0]]:
             return saved["rows"]
     rows = [r for w in WALLETS for b in BUDGETS for r in run_case(base, w, b, seed)]
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -101,9 +107,8 @@ def main_batch_rows(roots, seeds):
                             for arm in ("treatment", "control"))
                 row["truth"] = true_lift(new, old)
                 for design in TESTS:
-                    est = estimate(metrics_path(root, design, budget, seed), design)
-                    low, high = interval(est)
-                    row[design] = {"lift": est.lift, "low": low, "high": high}
+                    path = metrics_path(root, design, budget, seed)
+                    row[design] = read_test(path, design, old)
                 rows.append(row)
     return rows
 
