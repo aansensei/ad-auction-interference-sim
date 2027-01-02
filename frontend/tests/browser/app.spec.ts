@@ -44,7 +44,7 @@ test('disclaimer opens and closes from the footer with mouse and keyboard', asyn
 
 test('wallet follows pointer, limits, catches moving seam and keyboard', async ({ page }) => {
   await ready(page, '/');
-  const slider = page.getByRole('slider');
+  const slider = page.getByRole('slider', { name: 'Dollars the new version takes from the old version' });
   await expect(slider).toHaveAttribute('aria-valuetext', 'New version 55 dollars, old version 45 dollars');
   const card = page.locator('.wallet-grab');
   const b = (await card.boundingBox())!;
@@ -201,7 +201,7 @@ for (const path of routes) {
 test('reduced motion shows still cut and immediate result', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await ready(page, '/');
-  await expect(page.getByRole('slider')).toHaveAttribute('aria-valuetext', 'New version 55 dollars, old version 45 dollars');
+  await expect(page.getByRole('slider', { name: 'Dollars the new version takes from the old version' })).toHaveAttribute('aria-valuetext', 'New version 55 dollars, old version 45 dollars');
   await page.getByTestId('cut-story').evaluate(e => window.scrollTo(0, e.getBoundingClientRect().top + window.scrollY));
   await expect(page.locator('.cut-static .cut-stage')).toHaveCount(2);
   await ready(page, '/play');
@@ -215,7 +215,7 @@ test('touch swipes scroll vertically and move the seam horizontally', async ({ b
   const page = await context.newPage();
   const client = await context.newCDPSession(page);
   await ready(page, '/');
-  const slider = page.getByRole('slider');
+  const slider = page.getByRole('slider', { name: 'Dollars the new version takes from the old version' });
   await expect(slider).toHaveAttribute('aria-valuetext', 'New version 55 dollars, old version 45 dollars');
   const box = (await page.locator('.wallet-grab').boundingBox())!;
   async function swipe(dx: number, dy: number) {
@@ -253,7 +253,7 @@ test('typing a new address after scrolling opens the page at the top', async ({ 
   expect(await page.evaluate(() => window.scrollY)).toBe(0);
 });
 
-test('phone menu opens, closes and leads to the authors', async ({ page }) => {
+test('phone menu opens and closes, the footer leads to the authors', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 800 });
   await ready(page, '/');
   await page.getByRole('button', { name: 'Open menu' }).click();
@@ -263,8 +263,10 @@ test('phone menu opens, closes and leads to the authors', async ({ page }) => {
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog')).toBeHidden();
   await page.getByRole('button', { name: 'Open menu' }).click();
-  await page.getByRole('dialog').getByRole('link', { name: 'Authors' }).click();
+  await expect(page.getByRole('dialog').getByRole('link', { name: 'Authors' })).toHaveCount(0);
+  await page.getByRole('dialog').getByRole('link', { name: 'About' }).click();
   await expect(page.getByRole('dialog')).toBeHidden();
+  await page.getByRole('link', { name: 'Meet the authors' }).click();
   const main = page.getByRole('main');
   await expect(main.getByRole('heading', { level: 1 })).toHaveText(/Two authors/);
   await expect(main.getByRole('heading', { level: 1 })).toBeFocused();

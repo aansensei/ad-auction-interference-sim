@@ -22,7 +22,11 @@ export type PartialStop = typeof partialStops[number];
 export type PartStop = typeof partStops[number];
 export type TestedDesign = 'naive_user' | 'budget_split';
 export type ResultRow = { truth: number; naive_user: number; budget_split: number };
-export type Results = { version: 1; source: string; ship_threshold_pct: number; results: Record<Budget, ResultRow> };
+export const sliderTests = ['naive_user', 'switchback_4h', 'budget_split'] as const;
+export type SliderTest = typeof sliderTests[number];
+export type SliderRow = ResultRow & { switchback_4h: number; wrong_calls: Record<SliderTest, number> };
+export type BasicResults = { version: 1; source: string; ship_threshold_pct: number; results: Record<Budget, ResultRow> };
+export type Results = BasicResults & { seeds: number; results: Record<Budget, SliderRow> };
 export type PlanRow = { budget: Budget; leak: Leak; days: Days; design: Design; wrong_decision_rate: number; wrong_decision_se: number; bias_pct: number; rmse_pct: number };
 export type Plan = { version: 1; source: string; seeds: number; rows: PlanRow[] };
 export type BenchmarkRow = { estimator: string; bias_pct: number; rmse_pct: number; ci_coverage: number; wrong_decision_rate: number };
@@ -45,12 +49,28 @@ const sourceHeader = (v: Record<string, unknown>) => v.version === 1 && nonempty
 const hasSeeds = (v: Record<string, unknown>) => finite(v.seeds) && Number.isInteger(v.seeds) && v.seeds > 0;
 const includes = (values: readonly unknown[], value: unknown) => values.includes(value);
 
-export function validResults(v: unknown): v is Results {
+export function validBasicResults(v: unknown): v is BasicResults {
   if (!object(v) || !sourceHeader(v) || !finite(v.ship_threshold_pct) || !object(v.results)) return false;
   const rows = v.results;
   return budgets.every(b => {
     const row = rows[b];
     return object(row) && finite(row.truth) && finite(row.naive_user) && finite(row.budget_split);
+  });
+}
+
+export function validResults(v: unknown): v is Results {
+  if (!object(v) || !hasSeeds(v)) return false;
+  const seeds = v.seeds as number;
+  if (!validBasicResults(v)) return false;
+  const rows = v.results as Record<Budget, unknown>;
+  return budgets.every(b => {
+    const row = rows[b];
+    if (!object(row) || !finite(row.switchback_4h) || !object(row.wrong_calls)) return false;
+    const calls = row.wrong_calls;
+    return sliderTests.every(test => {
+      const count = calls[test];
+      return finite(count) && Number.isInteger(count) && count >= 0 && count <= seeds;
+    });
   });
 }
 
@@ -125,8 +145,8 @@ export function validMarkets(v: unknown): v is Markets {
   });
 }
 
-type SourceMap = { results: Results; uneven: Results; plan: Plan; benchmark: Benchmark; early: Early; markets: Markets };
-const validators: { [K in keyof SourceMap]: (v: unknown) => v is SourceMap[K] } = { results: validResults, uneven: validResults, plan: validPlan, benchmark: validBenchmark, early: validEarly, markets: validMarkets };
+type SourceMap = { results: Results; uneven: BasicResults; plan: Plan; benchmark: Benchmark; early: Early; markets: Markets };
+const validators: { [K in keyof SourceMap]: (v: unknown) => v is SourceMap[K] } = { results: validResults, uneven: validBasicResults, plan: validPlan, benchmark: validBenchmark, early: validEarly, markets: validMarkets };
 
 export async function loadSource<K extends keyof SourceMap>(name: K): Promise<SourceState<SourceMap[K]>> {
   let response: Response;

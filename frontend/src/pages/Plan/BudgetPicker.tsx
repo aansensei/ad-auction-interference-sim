@@ -11,7 +11,7 @@ const meaning: Record<Budget, string> = {
   tight: 'Advertisers spend everything they have.',
 };
 
-// results.json has these two designs only
+// The picker compares the two user-level designs.
 export default function BudgetPicker({ data, budget, onBudget }: { data: Results; budget: Budget; onBudget: (budget: Budget) => void }) {
   const row = data.results[budget];
   return <section className="picker" aria-labelledby="picker-title">

@@ -145,8 +145,10 @@ def fill(template, block):
 
 
 def play_numbers(results, source):
-    # Play shows 1 number per test, so it gets the average over seeds
+    # Play shows the average over seeds; the Overview compares per-market calls.
     rows = {}
+    tests = ("naive_user", "switchback_4h", "budget_split")
+    full = all(set(tests) <= results.get(budget, {}).keys() for budget, _ in BUDGETS)
     for budget, _ in BUDGETS:
         designs = results.get(budget, {})
         if not {"naive_user", "budget_split"} <= designs.keys():
@@ -156,9 +158,15 @@ def play_numbers(results, source):
             "naive_user": round(designs["naive_user"]["mean_lift"] * 100, 2),
             "budget_split": round(designs["budget_split"]["mean_lift"] * 100, 2),
         }
+        if full:
+            rows[budget]["switchback_4h"] = round(designs["switchback_4h"]["mean_lift"] * 100, 2)
+            rows[budget]["wrong_calls"] = {
+                test: round(designs[test]["wrong_rate"] * designs[test]["seeds"]) for test in tests
+            }
     return {
         "version": 1,
         "source": source,
+        **({"seeds": results["loose"]["naive_user"]["seeds"]} if full else {}),
         "ship_threshold_pct": SHIP_THRESHOLD * 100,
         "results": rows,
     }

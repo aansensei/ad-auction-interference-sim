@@ -193,6 +193,63 @@ def draw_wallet(new_spend=(50, 52, 55), phone=False):
     return page(width, height, label, defs, "".join(css), card + "".join(body) + side)
 
 
+def draw_architecture():
+    width, height = 1200, 510
+    ink, soft, silver, paper = "#1d1d1f", "#6e6e73", "#a0a0a5", "#f5f5f7"
+    x, y, w, h = 486, 168, 228, 144
+    defs = (
+        metal("silver", SILVER, w, h) + metal("orange", ORANGE, w, h)
+        + '<clipPath id="station"><rect width="228" height="144" rx="15"/></clipPath>'
+        + '<pattern id="brush" width="1" height="5" patternUnits="userSpaceOnUse">'
+        '<path d="M0 .5H1 M0 3.5H1" stroke="#fff" stroke-opacity=".22" stroke-width=".5"/>'
+        '<path d="M0 2H1" stroke="#1d1d1f" stroke-opacity=".07" stroke-width=".5"/></pattern>'
+    )
+    body = [
+        f'<rect width="{width}" height="{height}" rx="28" fill="{paper}"/>',
+        f'<path d="M48 44H72" stroke="{ink}" stroke-width="5" stroke-linecap="round"/>',
+        f'<text x="86" y="50" font-size="19" fill="{ink}">The numbers on this site</text>',
+        f'<path d="M48 465H72" stroke="{silver}" stroke-width="5" stroke-linecap="round"/>',
+        f'<text x="86" y="471" font-size="19" fill="{soft}">The experiment service</text>',
+    ]
+    rails = [
+        (ink, "M130 145H426L474 193H726L774 145H1090"),
+        (silver, "M90 335H426L474 287H726L774 335H1090"),
+    ]
+    for color, path in rails:
+        body.append(f'<path d="{path}" fill="none" stroke="{color}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>')
+    stops = [
+        (130, 145, ink, "A made up market", ("visitors, advertisers, budgets",)),
+        (900, 145, ink, "Analytics", ("each test against the truth",)),
+        (1090, 145, ink, "This website", ("reads saved numbers",)),
+        (90, 335, silver, "Send a setup", ("API",)),
+        (230, 335, silver, "Job queue", ("Postgres",)),
+        (365, 335, silver, "Worker", ("takes one run",)),
+        (1090, 335, silver, "Results", ("revenue lift per auction", "and range, if available")),
+    ]
+    for px, py, color, title, text in stops:
+        above = py == 145
+        ty = py - 41 if above else py + 41
+        body.append(f'<circle cx="{px}" cy="{py}" r="10" fill="#fff" stroke="{color}" stroke-width="5"/>')
+        body.append(f'<text x="{px}" y="{ty}" text-anchor="middle" font-size="22" fill="{ink}">{title}</text>')
+        for i, line in enumerate(text):
+            body.append(f'<text x="{px}" y="{ty + 24 + i * 19}" text-anchor="middle" font-size="15" font-weight="400" fill="{soft}">{line}</text>')
+    body.append(
+        f'<g transform="translate({x} {y})"><g clip-path="url(#station)">'
+        f'<rect width="{w}" height="{h}" fill="url(#silver)"/>'
+        f'<rect x="{w/2}" width="{w/2}" height="{h}" fill="url(#orange)"/>'
+        f'<rect width="{w}" height="{h}" fill="url(#brush)"/>'
+        f'<path d="M{w/2} 0V{h}" stroke="#fff" stroke-opacity=".7" stroke-width="2"/>'
+        f'<text x="{w/2}" y="70" text-anchor="middle" font-size="34" fill="{ink}">Simulator</text>'
+        f'<text x="{w/2}" y="96" text-anchor="middle" font-size="16" font-weight="400" fill="{ink}">two worlds, four tests</text></g></g>'
+    )
+    label = ("Site: made up market, simulator, analytics, website reading saved numbers. "
+             "Local service: setup API, Postgres queue, worker, the same simulator, results with lift and range if available.")
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" role="img" '
+            f'aria-label="{label}"><title>How Same Wallet is built</title><desc>{label}</desc><defs>{defs}</defs>'
+            f'<style>text{{font-family:{FONT};font-weight:600;letter-spacing:-.02em}}'
+            'text[font-weight="400"]{font-weight:400}</style>' + "".join(body) + '</svg>\n')
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--data", default="frontend/public/data")
@@ -201,6 +258,7 @@ def main(argv=None):
     read = lambda name: json.loads((Path(a.data) / name).read_text(encoding="utf-8"))  # noqa: E731
     markets, results, out = read("markets.json"), read("results.json"), Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
+    (out / "architecture.svg").write_text(draw_architecture(), encoding="utf-8", newline="\n")
     for phone, end in ((False, ""), (True, "-phone")):
         (out / f"main-finding{end}.svg").write_text(
             draw_wall(markets, results, phone), encoding="utf-8", newline="\n"

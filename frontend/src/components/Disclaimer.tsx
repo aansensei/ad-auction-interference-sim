@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
-import { intro, items, updated } from '../data/disclaimer';
+import { intro, items } from '../data/disclaimer';
 import './Disclaimer.css';
+
+declare const __DISCLAIMER_DATE__: string;
 
 export default function Disclaimer() {
   const [open, setOpen] = useState(false);
@@ -40,7 +42,7 @@ export default function Disclaimer() {
         <div className="disclaimer-items">
           {items.map(([title, text], i) => <div key={title} style={{ '--i': i } as CSSProperties}><h3>{title}</h3><p>{text}</p></div>)}
         </div>
-        <p className="disclaimer-date">Last updated: {updated}.</p>
+        {__DISCLAIMER_DATE__ && <p className="disclaimer-date">Last updated: {__DISCLAIMER_DATE__}.</p>}
       </div>
     </div>
   </section>;

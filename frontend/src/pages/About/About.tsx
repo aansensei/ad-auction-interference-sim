@@ -5,6 +5,7 @@ import WalletCard from '../../components/WalletCard/WalletCard';
 import { useSeen } from '../../motion/useSeen';
 import AuthorCards from './AuthorCards';
 import MoneyMoves from './MoneyMoves';
+import BuildMap from './BuildMap';
 import './About.css';
 
 const steps = [
@@ -12,7 +13,8 @@ const steps = [
   { state: 'done', title: 'Every kind of test, 50 markets', text: 'Three budget levels, with matching and with uneven budgets.' },
   { state: 'done', title: 'A test of the tests', text: 'With two identical versions, every kind of test reads close to zero.' },
   { state: 'done', title: 'Map of wrong calls', text: 'Four budget levels and three ways to set budgets. It is on the Plan page.' },
-  { state: 'now', title: 'Run it from a web service', text: 'Next. Send a setup, get the results back.' },
+  { state: 'done', title: 'Run it from a web service', text: 'Send a setup, get the results back. It runs on your own computer.' },
+  { state: 'now', title: 'Host the service', text: 'Next. Size limits, an access key and one command to start it.' },
 ];
 
 function Steps() {
@@ -45,6 +47,8 @@ export default function About() {
           </div>
         </div>
       </div>
+
+      <BuildMap />
 
       <div className="about-row">
         <h2 className="d3">Where it stands</h2>

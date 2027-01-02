@@ -2,7 +2,7 @@
 header, nav, button, .button, summary, label, legend, .skip-link,
 svg, img, canvas, figure, [role="img"], [aria-hidden="true"],
 .wallet-card, .empty-wallet, .empty-wallet-tilt, .empty-wallet-half, .empty-wallet-metal, .empty-wallet-control, .math-receipt, .receipt-door, .home-door, .why-doors, .play-page, .picker,
-.money, .market-wall, .axis-legend, .scale, .today-badge, .today-row,
+.money, .market-wall, .budget-slider-chart, .budget-slider-control, .budget-slider-wallets, .axis-legend, .scale, .today-badge, .today-row,
 .equation-top, .equation-box, .taste-figure, .method-index, .call-map, .balance-chart {
   -webkit-user-select: none;
   user-select: none;

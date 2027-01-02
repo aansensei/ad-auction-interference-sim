@@ -8,7 +8,10 @@ import { settle } from '../motion/springs';
 import './Axis.css';
 
 export function axisDomain(data: Results): [number, number] {
-  const values = budgets.flatMap(b => Object.values(data.results[b]));
+  const values = budgets.flatMap(b => {
+    const row = data.results[b];
+    return [row.truth, row.naive_user, row.budget_split];
+  });
   return [Math.min(0, ...values) - 1.5, Math.max(0, ...values) + 1.5];
 }
 type Mark = { kind: 'truth' | 'usual' | 'split'; value: number };
