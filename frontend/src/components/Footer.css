@@ -21,7 +21,7 @@
   .footer-brand { grid-column: 1 / -1; }
   .footer nav a { min-height: 44px; }
   .footer-legal { margin-top: 32px; }
-  .footer-card { margin-top: 32px; }
+  .footer-card { margin-top: 64px; }
 }
 
 @media (hover: hover) {
