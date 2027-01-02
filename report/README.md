@@ -231,6 +231,34 @@ These shares are pooled over all our cases. Inside one kind of case they can be 
 
 Picking the design that earns most on markets 0 to 24, then scoring it on markets 25 to 49, gives the same winner at every length (Naive A/B at 28 days, Budget-Split from 90 days). This guards against luck between markets, not against a different mix of cases.
 
+### Does it hold in a harsher market?
+
+Real platforms can have sharper daily peaks and a few very large advertisers. We reran the split cost and the decisions on 20 markets of each kind, and set them beside the same 20 seeds of the normal market:
+
+- **Sharp peaks:** the busiest hour has 30 times the traffic of the quietest one, not 3 times.
+- **Large advertisers:** the 10 advertisers (5%) whose clicks are worth most are worth 12 times more. Budgets follow past spending, so these also get large budgets.
+
+| Revenue lost by splitting, budget level | 0.4 | 0.9 | 1.0 | 1.1 | 2.0 |
+| :--- | ---: | ---: | ---: | ---: | ---: |
+| Normal | 0.12% | 0.15% | 0.88% | 0.34% | 0.01% |
+| Sharp peaks | 0.12% | 0.16% | 0.90% | 0.37% | 0.01% |
+| Large advertisers | 0.12% | 0.13% | 0.66% | 0.08% | 0.00% |
+
+The decisions use matched budgets, the three kinds of change and budget levels 0.4, 1.0 and 2.0: 180 tests of each design in each kind of market. Each cell is bad changes shipped, then good changes missed.
+
+| Design | Normal | Sharp peaks | Large advertisers |
+| :--- | ---: | ---: | ---: |
+| Naive A/B | 20 / 0 | 20 / 0 | 17 / 0 |
+| Budget-Split | 0 / 0 | 0 / 0 | 0 / 22 |
+| Advertiser Cluster | 0 / 1 | 0 / 2 | 0 / 29 |
+| Switchback, 4 hours | 20 / 0 | 19 / 0 | 18 / 0 |
+| Good and bad changes | 60 and 60 | 60 and 60 | 59 and 59 |
+
+- **Sharper peaks change very little.**
+- **With large advertisers Budget-Split stays safe but turns cautious.** It ships no bad change and misses 22 of 59 good ones, 20 of them at budget level 1.0. Its 95% interval is three times wider (half width 1.81 points against 0.60). The interval of Naive A/B widens as much (1.84): it misses no good change but ships 17 bad ones.
+- **Its lead over a year then disappears.** Budget-Split minus Naive A/B over 365 days is +0.19 points in the normal market, +0.18 with sharp peaks and +0.02 with large advertisers (two standard errors: 0.04). Over 28 days it earns less in all three (-0.10, -0.11, -0.13).
+- **The split cost still peaks at level 1.0, but level 1.1 no longer costs more than 0.9.** In the normal market 1.1 loses 0.19 points more than 0.9, with large advertisers 0.05 points less. So that shape depends on how advertiser sizes are spread.
+
 ## 5. Why budgets matter: the pacing equilibrium
 
 An advertiser $i$ values a click at $v_i$ and has a daily budget $B_i$. With predicted click probability $p_{ij}$ in auction $j$, it bids
@@ -260,6 +288,7 @@ Naive A/B breaks because $\mu_i$ depends on spending in both arms together. If t
 - Budget-Split halves every budget. A very small budget may behave differently once it is cut, which Liao et al. (2025) discuss.
 - Switchback has few days and Advertiser Cluster has few groups, so both have wide ranges and can miss a real gain.
 - The money figures count platform revenue only. They leave out the cost of building and running a test beyond the split itself, and assume a launched change keeps the same effect for the whole period.
+- The harsher markets have one setting of each kind, 20 markets and matched budgets only.
 - Shared budgets misleading an A/B test is not our discovery.
 
 ## 7. Reproduce
@@ -291,6 +320,12 @@ The split cost, then the money figures. The second command reuses the two large 
 python -m scripts.split_cost --seeds 50 --workers 5 --out data/split_cost/numbers.json
 python -m scripts.decision_map --seeds 50 --workers 5 --root data/money_map --exact data/official --uneven data/official_noise_0.5
 python -m scripts.money --numbers data/money_map/numbers.json --out data/money_map/money.json --figure report/figures/money.png
+```
+
+The harsher markets. This reads the split cost and money batches above:
+
+```powershell
+python -m scripts.stress --seeds 20 --workers 5
 ```
 
 ## References

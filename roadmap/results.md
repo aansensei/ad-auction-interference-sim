@@ -692,6 +692,33 @@ Doanh thu tăng trung bình so với không đổi gì. 900 lượt mỗi cách,
 - **Chạy ngày, phiên bản:** 31/12/2026 và 01/01/2027, nhánh `feat/money`. Loạt dừng hai lần và chạy tiếp từ sàn đã lưu.
 - **Dùng ở:** report.
 
+### R-025: sàn khó hơn thì kết luận nào còn đúng, 20 seed
+
+Hai kiểu sàn: dồn giờ (giờ đông gấp 30 lần giờ vắng, sàn thường gấp 3) và có ông lớn (10 advertiser đáng giá nhất được nhân giá trị 12 lần). So với cùng 20 seed của sàn thường.
+
+| Doanh thu mất khi chia ví, mức | 0,4 | 0,9 | 1,0 | 1,1 | 2,0 |
+| :--- | ---: | ---: | ---: | ---: | ---: |
+| Thường | 0,12% | 0,15% | 0,88% | 0,34% | 0,01% |
+| Dồn giờ | 0,12% | 0,16% | 0,90% | 0,37% | 0,01% |
+| Có ông lớn | 0,12% | 0,13% | 0,66% | 0,08% | 0,00% |
+
+Quyết định (ví khớp, 3 loại thay đổi, 3 mức ví, 180 lượt mỗi cách), số bản xấu ra mắt nhầm / số bản tốt bỏ lỡ:
+
+| Cách test | Thường | Dồn giờ | Có ông lớn |
+| :--- | ---: | ---: | ---: |
+| Naive A/B | 20 / 0 | 20 / 0 | 17 / 0 |
+| Budget-Split | 0 / 0 | 0 / 0 | 0 / 22 |
+| Cluster | 0 / 1 | 0 / 2 | 0 / 29 |
+| Switchback 4h | 20 / 0 | 19 / 0 | 18 / 0 |
+
+- Có ông lớn: nửa khoảng 95% của Budget-Split rộng 1,81 điểm (thường 0,60). 20 trong 22 bản bỏ lỡ ở mức ví 1,0.
+- Tiền 365 ngày, Budget-Split trừ Naive: +0,19 (thường), +0,18 (dồn giờ), +0,02 ± 0,04 (có ông lớn). Sau 28 ngày: -0,10, -0,11, -0,13.
+- Mức 1,1 trừ mức 0,9: thường mất thêm 0,19 điểm, có ông lớn mất ít hơn 0,05 điểm.
+- **Loại:** thử sớm (thăm dò). Mỗi kiểu sàn mới thử một mức, 20 sàn.
+- **Lệnh:** `python -m scripts.stress --seeds 20 --workers 9` (cần số của R-023 và R-024).
+- **Chạy ngày, phiên bản:** 01/01/2027, nhánh `feat/stress`. Đổi số luồng một lần và chạy tiếp từ việc đã lưu.
+- **Dùng ở:** report.
+
 ## Đang chờ số
 
 Không còn số nào của DS đang chờ.
