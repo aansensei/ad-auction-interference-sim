@@ -58,6 +58,16 @@
 .benchmark-results .cap { margin-top: 12px; }
 @media (max-width: 620px) { .benchmark-results table { font-size: 12px; } }
 .research-part { scroll-margin-top: 16px; }
+#findings { --findings-reserve: 148rem; }
+@media (min-width: 821px) and (max-width: 1100px) { #findings { --findings-reserve: 144rem; } }
+.findings-title { margin-top: 96px; max-width: 18ch; }
+.findings-space { min-height: var(--findings-reserve); margin-top: 32px; border-radius: 28px; background: var(--paper); }
+@media (max-width: 820px) {
+  .findings-title { margin-top: 64px; }
+  #findings { --findings-reserve: 135rem; }
+}
+@media (max-width: 560px) { #findings { --findings-reserve: 168rem; } }
+@media (max-width: 350px) { #findings { --findings-reserve: 184rem; } }
 .research-part h2:focus:not(:focus-visible) { outline: none; }
 /* the ball floats in the left margin, so the page keeps its full width and stays centred */
 .research-page .method-rail { position: fixed; z-index: 5; top: 50%; left: max(0px, calc((100% - var(--content)) / 2 - 62px)); translate: 0 -50%; transition: opacity .25s, visibility .25s; }

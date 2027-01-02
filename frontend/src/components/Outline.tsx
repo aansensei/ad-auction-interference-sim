@@ -5,6 +5,7 @@ const shapes = {
   'wall-space': { marks: 50, columns: 10, phone: 5, light: false },
   'call-map-space': { marks: 12, columns: 3, phone: 3, light: false },
   'balance-space': { marks: 7, columns: 6, phone: 6, light: true },
+  'findings-space': { marks: 4, columns: 4, phone: 4, light: true },
 };
 export type Space = keyof typeof shapes;
 
