@@ -216,7 +216,8 @@ def draw_architecture():
         (silver, "M90 335H426L474 287H726L774 335H1090"),
     ]
     for color, path in rails:
-        body.append(f'<path d="{path}" fill="none" stroke="{color}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>')
+        body.append(f'<path d="{path}" fill="none" stroke="{color}" stroke-width="6" '
+                    'stroke-linecap="round" stroke-linejoin="round"/>')
     stops = [
         (130, 145, ink, "A made up market", ("visitors, advertisers, budgets",)),
         (900, 145, ink, "Analytics", ("each test against the truth",)),
@@ -229,10 +230,13 @@ def draw_architecture():
     for px, py, color, title, text in stops:
         above = py == 145
         ty = py - 41 if above else py + 41
-        body.append(f'<circle cx="{px}" cy="{py}" r="10" fill="#fff" stroke="{color}" stroke-width="5"/>')
-        body.append(f'<text x="{px}" y="{ty}" text-anchor="middle" font-size="22" fill="{ink}">{title}</text>')
+        body.append(f'<circle cx="{px}" cy="{py}" r="10" fill="#fff" '
+                    f'stroke="{color}" stroke-width="5"/>')
+        body.append(f'<text x="{px}" y="{ty}" text-anchor="middle" '
+                    f'font-size="22" fill="{ink}">{title}</text>')
         for i, line in enumerate(text):
-            body.append(f'<text x="{px}" y="{ty + 24 + i * 19}" text-anchor="middle" font-size="15" font-weight="400" fill="{soft}">{line}</text>')
+            body.append(f'<text x="{px}" y="{ty + 24 + i * 19}" text-anchor="middle" '
+                        f'font-size="15" font-weight="400" fill="{soft}">{line}</text>')
     body.append(
         f'<g transform="translate({x} {y})"><g clip-path="url(#station)">'
         f'<rect width="{w}" height="{h}" fill="url(#silver)"/>'
@@ -240,12 +244,15 @@ def draw_architecture():
         f'<rect width="{w}" height="{h}" fill="url(#brush)"/>'
         f'<path d="M{w/2} 0V{h}" stroke="#fff" stroke-opacity=".7" stroke-width="2"/>'
         f'<text x="{w/2}" y="70" text-anchor="middle" font-size="34" fill="{ink}">Simulator</text>'
-        f'<text x="{w/2}" y="96" text-anchor="middle" font-size="16" font-weight="400" fill="{ink}">two worlds, four tests</text></g></g>'
+        f'<text x="{w/2}" y="96" text-anchor="middle" font-size="16" '
+        f'font-weight="400" fill="{ink}">two worlds, four tests</text></g></g>'
     )
     label = ("Site: made up market, simulator, analytics, website reading saved numbers. "
-             "Local service: setup API, Postgres queue, worker, the same simulator, results with lift and range if available.")
+             "Local service: setup API, Postgres queue, worker, the same simulator, "
+             "results with lift and range if available.")
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" role="img" '
-            f'aria-label="{label}"><title>How Same Wallet is built</title><desc>{label}</desc><defs>{defs}</defs>'
+            f'aria-label="{label}"><title>How Same Wallet is built</title>'
+            f'<desc>{label}</desc><defs>{defs}</defs>'
             f'<style>text{{font-family:{FONT};font-weight:600;letter-spacing:-.02em}}'
             'text[font-weight="400"]{font-weight:400}</style>' + "".join(body) + '</svg>\n')
 
