@@ -218,6 +218,12 @@ def draw_architecture():
     for color, path in rails:
         body.append(f'<path d="{path}" fill="none" stroke="{color}" stroke-width="6" '
                     'stroke-linecap="round" stroke-linejoin="round"/>')
+    # one small wallet rides each line and passes under the simulator card
+    for (_, path), seconds in zip(rails, (7, 9), strict=True):
+        body.append('<g class="go"><rect x="-14" y="-9" width="28" height="18" rx="4" '
+                    'fill="url(#silver)" stroke="#8e9197" stroke-width="1.5"/>'
+                    '<rect y="-9" width="14" height="18" rx="4" fill="url(#orange)"/>'
+                    f'<animateMotion dur="{seconds}s" repeatCount="indefinite" path="{path}"/></g>')
     stops = [
         (130, 145, ink, "A made up market", ("visitors, advertisers, budgets",)),
         (900, 145, ink, "Analytics", ("each test against the truth",)),
@@ -254,7 +260,9 @@ def draw_architecture():
             f'aria-label="{label}"><title>How Same Wallet is built</title>'
             f'<desc>{label}</desc><defs>{defs}</defs>'
             f'<style>text{{font-family:{FONT};font-weight:600;letter-spacing:-.02em}}'
-            'text[font-weight="400"]{font-weight:400}</style>' + "".join(body) + '</svg>\n')
+            'text[font-weight="400"]{font-weight:400}'
+            '@media (prefers-reduced-motion:reduce){.go{display:none}}</style>'
+            + "".join(body) + '</svg>\n')
 
 
 def main(argv=None):
