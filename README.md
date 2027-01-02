@@ -147,6 +147,20 @@ GitHub also builds APA and BibTeX from [CITATION.cff](CITATION.cff) through "Cit
 
 A student project for learning and research. The data is simulated, nothing here is professional advice, and everything is provided as is, without warranty. Read the full [disclaimer](DISCLAIMER.md) before you rely on it.
 
+## Built with
+
+From the simulator to the live site.
+
+| Part | Tools |
+| --- | --- |
+| Market simulator | <img src=".github/images/tech/python.svg" width="16" height="16" align="absmiddle" alt=""> Python&nbsp;3.11, <img src=".github/images/tech/numpy.svg" width="16" height="16" align="absmiddle" alt=""> NumPy, runs spread over several processes |
+| Data | <img src=".github/images/tech/parquet.svg" width="16" height="16" align="absmiddle" alt=""> Parquet with <img src=".github/images/tech/pyarrow.svg" width="16" height="16" align="absmiddle" alt=""> PyArrow, <img src=".github/images/tech/duckdb.svg" width="16" height="16" align="absmiddle" alt=""> DuckDB, <img src=".github/images/tech/json.svg" width="16" height="16" align="absmiddle" alt=""> JSON |
+| Statistics and figures | <img src=".github/images/tech/numpy.svg" width="16" height="16" align="absmiddle" alt=""> NumPy, <img src=".github/images/tech/scipy.svg" width="16" height="16" align="absmiddle" alt=""> SciPy, <img src=".github/images/tech/matplotlib.svg" width="16" height="16" align="absmiddle" alt=""> Matplotlib |
+| Experiment service (runs locally) | <img src=".github/images/tech/fastapi.svg" width="16" height="16" align="absmiddle" alt=""> FastAPI, Uvicorn, <img src=".github/images/tech/pydantic.svg" width="16" height="16" align="absmiddle" alt=""> Pydantic, <img src=".github/images/tech/postgresql.svg" width="16" height="16" align="absmiddle" alt=""> PostgreSQL with psycopg |
+| Web app | <img src=".github/images/tech/react.svg" width="16" height="16" align="absmiddle" alt=""> React, <img src=".github/images/tech/typescript.svg" width="16" height="16" align="absmiddle" alt=""> TypeScript, <img src=".github/images/tech/vite.svg" width="16" height="16" align="absmiddle" alt=""> Vite, <img src=".github/images/tech/react-router.svg" width="16" height="16" align="absmiddle" alt=""> React&nbsp;Router, <img src=".github/images/tech/motion.svg" width="16" height="16" align="absmiddle" alt=""> Motion, <img src=".github/images/tech/d3.svg" width="16" height="16" align="absmiddle" alt=""> D3&nbsp;scales, KaTeX, Inter |
+| Tests and code checks | <img src=".github/images/tech/pytest.svg" width="16" height="16" align="absmiddle" alt=""> pytest, HTTPX, <img src=".github/images/tech/ruff.svg" width="16" height="16" align="absmiddle" alt=""> Ruff, <img src=".github/images/tech/vitest.svg" width="16" height="16" align="absmiddle" alt=""> Vitest, <img src=".github/images/tech/playwright.svg" width="16" height="16" align="absmiddle" alt=""> Playwright, axe |
+| Automation and hosting | <img src=".github/images/tech/github-actions.svg" width="16" height="16" align="absmiddle" alt=""> GitHub&nbsp;Actions, <img src=".github/images/tech/cloudflare-pages.svg" width="16" height="16" align="absmiddle" alt=""> Cloudflare&nbsp;Pages, Wrangler |
+
 ## References
 
 APA 7th edition. The note under each source is our own summary of what this project took from it.
