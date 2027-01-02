@@ -218,7 +218,7 @@ These shares are pooled over all our cases. Inside one kind of case they can be 
 | :--- | ---: | ---: |
 | Loose budgets | -0.060 | -0.005 |
 | Medium budgets | -0.240 | +0.248 |
-| Tight budgets | -0.072 | -0.022 |
+| Tight budgets | -0.071 | -0.022 |
 | Matched budgets | -0.109 | +0.182 |
 | Uneven budgets | -0.139 | -0.034 |
 | Mixed change | -0.060 | +0.254 |
