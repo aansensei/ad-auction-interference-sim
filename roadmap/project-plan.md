@@ -60,7 +60,8 @@ Web app là trang tĩnh trong `frontend/`, deploy bằng Cloudflare, nên chạy
 - [x] Hàm đấu giá first-price (C1).
 - [x] Simulator có ví ngân sách, pacing và hai ví cho Budget-Split (C2 đến C6).
 - [x] Batch 50 seed (C7) với ví khít và ví lệch, kèm test A/A.
-- [x] Web app: bản đầu trong `frontend/`, chưa deploy. Overview, Play và phần đầu của Plan dùng bảng chính 50 seed. Phần còn lại của Plan và bảng benchmark chờ batch riêng.
+- [x] Web app trong `frontend/`: đang chạy ở https://same-wallet.pages.dev, dùng số từ simulator đầy đủ.
+- [x] Experiment service (C12, C13): API, hàng đợi Postgres và worker, chạy ở máy, chưa đưa lên mạng.
 - [x] Analytics (D6 đến D9), đã chấm trên batch chính. Model CTR (D13) có code và test.
 - [x] Report (D11): có cách đo, bảng chính, biểu đồ và giới hạn.
 
