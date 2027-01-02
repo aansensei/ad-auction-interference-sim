@@ -41,7 +41,7 @@ See the [full report](report/README.md#4-results) and [results log](roadmap/resu
 - **Check and Plan:** check your own test for signs of moved money, explore daily budgets and compare experiment designs.
 - **Research:** read the methods, inspect the simulated results and score a custom estimator using the [benchmark](benchmark/README.md).
 
-The web app is not online yet. Run it locally using the steps below.
+The web app is live at [same-wallet.pages.dev](https://same-wallet.pages.dev). To run it on your own computer, use the steps below.
 
 ## Designs compared
 
@@ -95,7 +95,7 @@ python -m pytest -q
 | Simulator | Market, traffic, first-price auction, budgets, pacing, treatment and split wallets |
 | Analytics | Estimators, confidence intervals, sample ratio check, batch runner and report |
 | Research | Main runs, uneven budgets, test length, A/A check, wrong-call map, click model and estimator benchmark |
-| Website | Runs locally with saved numbers and sources for each chart |
+| Website | Live at [same-wallet.pages.dev](https://same-wallet.pages.dev), with saved numbers and sources for each chart |
 | Experiment service | Local FastAPI, Postgres queue and worker; not hosted |
 
 ## What this does not claim
