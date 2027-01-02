@@ -37,5 +37,3 @@ Papers, company names, product names and trademarks belong to their owners. We n
 ## Corrections and removal requests
 
 If you find a mistake, or something here is yours and you want it credited, changed or removed, open an issue on GitHub. We will look into it.
-
-Last updated: December 24, 2026.

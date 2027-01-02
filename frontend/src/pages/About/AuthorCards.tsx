@@ -2,6 +2,7 @@ import { useState, type CSSProperties } from 'react';
 import WalletCard from '../../components/WalletCard/WalletCard';
 import { useSeen } from '../../motion/useSeen';
 import an from './an.webp';
+import toan from './toan.svg';
 import './AuthorCards.css';
 
 type Author = { first: string; last: string; study: string; built: string; bio?: string; photo?: string; links: [string, string][] };
@@ -9,14 +10,15 @@ type Author = { first: string; last: string; study: string; built: string; bio?:
 // a third person is one more entry, the fan and the graphite card are ready
 const authors: Author[] = [
   {
-    first: 'An', last: 'Nguyen', study: 'Data Science and Economics', photo: an,
+    first: 'An', last: 'Nguyen', study: 'Data Science and Economics (Math\u00a0Emphasis)', photo: an,
     built: 'Experiment design, statistics and this website.',
     bio: 'From Ho Chi Minh City, now in Madison, Wisconsin.',
     links: [['Portfolio', 'https://aansensei.dev'], ['LinkedIn', 'https://www.linkedin.com/in/cao-thien-an-nguyen'], ['GitHub', 'https://github.com/aansensei']],
   },
   {
-    first: 'Toan', last: 'Nguyen', study: 'Computer Science and Mathematics',
+    first: 'Toan', last: 'Nguyen', study: 'Computer Science and Mathematics', photo: toan,
     built: 'Auctions, budget pacing and the simulator.',
+    bio: 'Student at UW Madison.',
     links: [['GitHub', 'https://github.com/kitgcoat118']],
   },
 ];

@@ -24,6 +24,8 @@ it('agrees with the averages in results.json', () => {
     expect(Math.abs(mean(block.truth_pct) - row.truth)).toBeLessThan(0.011);
     expect(Math.abs(mean(block.naive_user.lift_pct) - row.naive_user)).toBeLessThan(0.011);
     expect(Math.abs(mean(block.budget_split.lift_pct) - row.budget_split)).toBeLessThan(0.011);
+    expect(row.wrong_calls.naive_user).toBe(wrongCalls(real, b, 'naive_user'));
+    expect(row.wrong_calls.budget_split).toBe(wrongCalls(real, b, 'budget_split'));
   }
 });
 

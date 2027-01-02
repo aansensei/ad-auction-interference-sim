@@ -1,0 +1,67 @@
+.build-map { grid-column: 1 / -1; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); background: var(--paper); border-radius: 28px; padding: 36px 36px 28px; }
+.build-map-route.button { position: relative; justify-self: start; gap: 10px; text-align: left; font-weight: 600; padding: 8px 10px; background: transparent; border-radius: 12px; min-height: 44px; }
+.build-map-route.numbers { grid-row: 1; color: var(--ink); }
+.build-map-route.service { grid-row: 3; color: var(--soft); }
+.build-map-route.button:hover, .build-map-route.button[aria-pressed="true"] { background: transparent; }
+.build-map-route:focus-visible { outline-color: var(--ink); }
+.build-map-key { flex: 0 0 36px; height: 7px; display: flex; align-items: center; }
+.build-map-key::before { content: ''; width: 24px; height: 5px; border-radius: 4px; background: var(--rail); }
+.build-map-route[aria-pressed="true"] .build-map-key::before { width: 36px; height: 7px; }
+.build-map .numbers { --rail: var(--ink); }
+.build-map .service { --rail: color-mix(in srgb, var(--soft) 50%, var(--line)); }
+.build-map-stage { position: relative; grid-row: 2; min-width: 0; height: 350px; }
+.build-map-list { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; pointer-events: none; }
+.build-map-stop { position: absolute; left: var(--x); width: 16%; transform: translateX(-50%); display: grid; justify-items: center; min-width: 0; }
+.build-map-list.numbers .build-map-stop { top: 73px; }
+.build-map-list.service .build-map-stop { bottom: 73px; }
+.build-map-stop[data-map-stop="market"] { width: 23%; }
+.build-map-stop[data-map-stop="results"] { width: 19%; }
+.build-map-dot { width: 18px; height: 18px; }
+.build-map-label { position: absolute; z-index: 2; left: 0; right: 0; text-align: center; overflow-wrap: anywhere; line-height: 1.2; }
+.build-map-list.numbers .build-map-label { bottom: calc(100% + 9px); min-height: 61px; }
+.build-map-list.service .build-map-label { top: calc(100% + 9px); }
+.build-map-label b { display: block; font-weight: 600; font-size: clamp(1rem, 1.6vw, 1.24rem); margin-bottom: 4px; }
+.build-map-list.quiet .build-map-label b { color: var(--soft); }
+.build-map-label .cap { display: block; font-size: .875rem; }
+.build-map-art { position: absolute; z-index: 1; inset: 0; pointer-events: none; }
+.build-map-art.quiet { opacity: .32; }
+.build-map-rail-reveal { position: absolute; inset: 0; }
+.build-map-rail { stroke: var(--rail); stroke-width: 5; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.build-map-ring { fill: var(--white); stroke: var(--rail); stroke-width: 4; }
+.build-map-traveler { position: absolute; top: 0; left: 0; width: 25px; }
+.build-map-traveler .wallet-card { transform: translate(-50%, -50%); border-radius: 4px; outline: 1px solid var(--rail); }
+.build-map-transfer { position: absolute; z-index: 3; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 204px; }
+.build-map-card.wallet-card { display: grid; place-items: center; border-radius: 13px; min-height: 7.5rem; }
+.build-map-card-copy { position: relative; z-index: 1; text-align: center; color: var(--ink); padding: 14px; overflow-wrap: anywhere; min-width: 0; }
+.build-map-card-copy b { display: block; font-size: clamp(1.5rem, 2.6vw, 2rem); font-weight: 600; line-height: 1.12; letter-spacing: -.04em; }
+.build-map-card-copy span { display: block; font-size: .875rem; margin-top: 6px; }
+.build-map-note { grid-row: 4; margin: 18px 10px 0; padding-top: 18px; border-top: 1px solid var(--line); }
+
+@media (max-width: 1040px) {
+  .build-map { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px 8px; padding: 20px 14px; }
+  .build-map-route.button { justify-self: stretch; padding: 8px 4px; align-items: flex-start; justify-content: flex-start; font-size: .875rem; line-height: 1.3; overflow-wrap: anywhere; min-width: 0; }
+  .build-map-route.numbers { grid-row: 1; grid-column: 1; }
+  .build-map-route.service { grid-row: 1; grid-column: 2; }
+  .build-map-key { flex-basis: 24px; margin-top: .45em; }
+  .build-map-key::before { width: 14px; }
+  .build-map-route[aria-pressed="true"] .build-map-key::before { width: 24px; }
+  .build-map-stage { grid-row: 2; grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: repeat(3, minmax(0, auto)) auto repeat(2, minmax(0, auto)); gap: 16px 8px; height: auto; padding: 8px 0; }
+  .build-map-list { position: relative; display: grid; grid-template-rows: subgrid; grid-row: 1 / 7; min-width: 0; }
+  .build-map-list.numbers { grid-column: 1; }
+  .build-map-list.service { grid-column: 2; }
+  .build-map-list.numbers .build-map-stop, .build-map-list.service .build-map-stop { position: relative; inset: auto; transform: none; width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) 18px; align-items: center; gap: 8px; }
+  .build-map-list.service .build-map-stop { grid-template-columns: 18px minmax(0, 1fr); }
+  .build-map-list.numbers .build-map-dot { grid-column: 2; grid-row: 1; }
+  .build-map-list.service .build-map-dot { grid-column: 1; grid-row: 1; }
+  .build-map-list.numbers .build-map-label, .build-map-list.service .build-map-label { position: relative; inset: auto; grid-row: 1; min-width: 0; min-height: 0; }
+  .build-map-list.numbers .build-map-label { grid-column: 1; text-align: right; }
+  .build-map-list.service .build-map-label { grid-column: 2; text-align: left; }
+  .build-map-label b { font-size: 1rem; }
+  .build-map-label .cap { font-size: .875rem; }
+  .build-map-transfer { position: relative; grid-row: 4; grid-column: 1 / -1; inset: auto; transform: none; width: min(76%, 11rem); justify-self: center; align-self: center; margin: 10px 0; }
+  .build-map-card.wallet-card { min-height: 6rem; }
+  .build-map-card-copy { padding: 10px; }
+  .build-map-card-copy b { font-size: 1.5rem; }
+  .build-map-card-copy span { font-size: .875rem; }
+  .build-map-note { grid-column: 1 / -1; grid-row: 3; margin: 0; padding-top: 16px; }
+}

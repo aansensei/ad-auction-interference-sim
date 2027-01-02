@@ -11,6 +11,15 @@ it('validates the results and computes the trusting score', () => {
   expect(shouldShip(.5, .5)).toBe(false);
   expect(validResults({ ...results, version: 2 })).toBe(false);
 });
+it('requires all slider measurements and integer counts within the seed count', () => {
+  const withMedium = (row: unknown) => ({ ...results, results: { ...results.results, medium: row } });
+  const row = results.results.medium;
+  expect(validResults(withMedium({ ...row, switchback_4h: undefined }))).toBe(false);
+  expect(validResults(withMedium({ ...row, wrong_calls: { ...row.wrong_calls, switchback_4h: 49.5 } }))).toBe(false);
+  expect(validResults(withMedium({ ...row, wrong_calls: { ...row.wrong_calls, naive_user: results.seeds + 1 } }))).toBe(false);
+  expect(validResults(withMedium({ ...row, wrong_calls: { naive_user: 0, budget_split: 0 } }))).toBe(false);
+  expect(validResults({ ...results, seeds: 0 })).toBe(false);
+});
 it('validates test-only plan and benchmark files', () => {
   expect(validPlan(plan)).toBe(true);
   expect(validBenchmark(benchmark)).toBe(true);

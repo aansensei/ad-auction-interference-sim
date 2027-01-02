@@ -1,11 +1,11 @@
-import { durations, type Early, type MapRatio, type Plan, type Results } from '../../data/source';
+import { durations, type Early, type MapRatio, type Plan, type BasicResults } from '../../data/source';
 import { percent } from '../../lib/format';
 
 export type Row = { label: string; value: number; text: string };
 export type Answer = { answer: string; rows: Row[]; note: string };
 const gain = (label: string, value: number): Row => ({ label, value, text: percent(value) });
 
-export function unevenBudgets(matched: Results, uneven: Results): Answer {
+export function unevenBudgets(matched: BasicResults, uneven: BasicResults): Answer {
   const before = matched.results.medium.truth, after = uneven.results.medium.truth;
   return {
     answer: before < 0 && after > 0 ? 'The loss turns into a gain.' : 'The size of the gain.',

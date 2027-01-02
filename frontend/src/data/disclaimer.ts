@@ -1,5 +1,4 @@
 // DISCLAIMER.md holds the same words, a test keeps the two in step
-export const updated = "December 24, 2026";
 export const intro = "Same Wallet, an ad auction A/B test simulator, is a student project by An Nguyen and Toan Nguyen. Please read this before you rely on anything here.";
 export const items: [string, string][] = [
   ["For learning and research", "This is a personal project. It is not a commercial product or service, and it is not affiliated with, sponsored by or endorsed by any university, employer, ad platform or other company."],

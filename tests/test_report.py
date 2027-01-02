@@ -23,8 +23,8 @@ def write_market(root, budget, seed, truth, lift, design="naive_user"):
     )
     write_rows(
         metrics_path(root, design, budget, seed),
-        [(0, 0, b, 0, 50, 50.0) for b in (0, 1)]
-        + [(0, 1, b, 0, 50, 50 * (1 + lift)) for b in (0, 1)],
+        [(b, 0, b, 0, 50, 50.0) for b in (0, 1)]
+        + [(b, 1, b, 0, 50, 50 * (1 + lift)) for b in (0, 1)],
     )
 
 
@@ -72,6 +72,8 @@ def test_build_writes_report_charts_and_play_numbers(tmp_path):
         for seed in range(2):
             write_market(root, budget, seed, truth, 0.05)
             write_market(root, budget, seed, truth, truth, design="budget_split")
+            write_market(root, budget, seed, truth, 0.04 if seed == 0 else truth,
+                         design="switchback_4h")
     report.main(["--root", str(root), "--seeds", "2", "--source", "Test run", "--out", str(out)])
 
     text = (out / "README.md").read_text(encoding="utf-8")
@@ -88,7 +90,12 @@ def test_build_writes_report_charts_and_play_numbers(tmp_path):
 
     play = json.loads((out / "results.json").read_text(encoding="utf-8"))
     assert play["ship_threshold_pct"] == 0.5
-    assert play["results"]["medium"] == {"truth": -3.0, "naive_user": 5.0, "budget_split": -3.0}
+    assert play["seeds"] == 2
+    assert play["results"]["medium"] == {
+        "truth": -3.0, "naive_user": 5.0, "budget_split": -3.0,
+        "switchback_4h": 0.5,
+        "wrong_calls": {"naive_user": 2, "switchback_4h": 1, "budget_split": 0},
+    }
     assert play["results"]["tight"]["truth"] == 0.0
 
 

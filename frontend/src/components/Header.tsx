@@ -37,7 +37,7 @@ export default function Header({ dark, going }: { dark: boolean; going: string }
         <svg viewBox="0 0 20 20" width="20" height="20" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true"><path d="M4 4l12 12M16 4 4 16" /></svg>
       </button>
       <nav aria-label="Menu">
-        {[...routes, ['/authors', 'Authors']].map(([path, name]) => nav(path, name, close))}
+        {routes.map(([path, name]) => nav(path, name, close))}
       </nav>
     </dialog>
   </header>;

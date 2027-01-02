@@ -13,7 +13,7 @@ async function ready(page: Page, path: string) {
   await page.goto(path);
   await expect(page.locator('main h1')).toBeVisible();
   if (path === '/play') await expect(page.getByRole('button', { name: 'Ship it', exact: true })).toBeVisible();
-  if (path === '/') await expect(page.getByRole('slider')).toHaveAttribute('aria-valuetext', 'New version 55 dollars, old version 45 dollars');
+  if (path === '/') await expect(page.getByRole('slider', { name: 'Dollars the new version takes from the old version' })).toHaveAttribute('aria-valuetext', 'New version 55 dollars, old version 45 dollars');
 }
 
 async function layout(page: Page, largeText = false) {
@@ -54,7 +54,7 @@ async function layout(page: Page, largeText = false) {
 
 async function openDisclaimer(page: Page) {
   await page.getByRole('button', { name: /^Disclaimer/ }).tap();
-  await expect(page.getByText('Last updated:')).toBeVisible();
+  await expect(page.getByText('Limit of liability', { exact: true })).toBeVisible();
   await layout(page);
 }
 
@@ -178,6 +178,37 @@ test('short landscape cut uses both still states', async ({ page }) => {
   await expect(page.locator('.cut-static .cut-stage')).toHaveCount(2);
   await expect(page.getByTestId('cut-reported').first()).toHaveText(percent(data.results.medium.naive_user));
   await expect(page.getByTestId('cut-reported').last()).toHaveText(percent(data.results.medium.budget_split));
+});
+
+test('About metro map reads both routes in order at 320px', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 852 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await ready(page, '/about');
+  await expect(page.getByRole('heading', { name: 'How it is built' })).toBeVisible();
+  for (const [name, titles] of [
+    ['The numbers on this site', ['A made up market', 'Simulator', 'Analytics', 'This website']],
+    ['The experiment service', ['Send a setup', 'Job queue', 'Worker', 'Simulator', 'Results']],
+  ] as const) {
+    const lane = page.getByRole('list', { name, exact: true });
+    await expect(lane).toHaveJSProperty('tagName', 'OL');
+    await expect(lane.getByRole('listitem')).toHaveCount(titles.length);
+    await expect(lane.locator('li b')).toHaveText([...titles]);
+    const positions = await lane.locator('.build-map-stop').evaluateAll(items => items.map(item => item.getBoundingClientRect().top));
+    expect(positions.every((top, i) => i === 0 || top > positions[i - 1])).toBe(true);
+    const button = page.getByRole('button', { name, exact: true });
+    const keySize = () => button.locator('.build-map-key').evaluate(el => {
+      const style = getComputedStyle(el, '::before');
+      return [parseFloat(style.width), parseFloat(style.height)];
+    });
+    const resting = await keySize();
+    await button.tap();
+    await expect(button).toHaveAttribute('aria-pressed', 'true');
+    await expect(button).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+    const pressed = await keySize();
+    expect(pressed[0]).toBeGreaterThan(resting[0]);
+    expect(pressed[1]).toBeGreaterThan(resting[1]);
+  }
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 
 for (const [width,height] of [[393,852],[852,393]]) {

@@ -31,7 +31,7 @@ engine + algorithms  ->  data/*.parquet  ->  analytics  ->  frontend/public/data
 | `public/data/markets.json` | `scripts/export_markets.py` | Overview, the wall of 50 cards | Main run, 50 seeds |
 | `public/data/early.json` | `scripts/export_early.py`, from early 10-seed simulator runs | Plan call map, Research split-wallet chart, Overview answer card | Early version |
 | `public/data/plan.json` | `analytics/plan.py` | Plan, the cards by test length, Overview answer card | 28-day runs, 10 seeds |
-| `public/data/benchmark.json` | `analytics/`, after the full batch | Research | Not yet |
+| `public/data/benchmark.json` | `analytics/`, after the full batch | Research | Uneven budgets, 50 seeds |
 
 A missing `benchmark.json` is normal. The page then says what it is waiting for. Without `plan.json`, the Plan page leaves out the cards.
 
@@ -49,14 +49,17 @@ A missing `benchmark.json` is normal. The page then says what it is waiting for.
 {
   "version": 1,
   "source": "Full simulator, 50 seeds",
+  "seeds": 50,
   "ship_threshold_pct": 0.5,
   "results": {
-    "loose":  { "truth": 5.91,  "naive_user": 6.03, "budget_split": 5.86 },
-    "medium": { "truth": -1.91, "naive_user": 4.95, "budget_split": -1.4 },
-    "tight":  { "truth": 0.02,  "naive_user": 4.76, "budget_split": 0.02 }
+    "loose":  { "truth": 5.91,  "naive_user": 6.03, "budget_split": 5.86, "switchback_4h": 5.94, "wrong_calls": { "naive_user": 0, "switchback_4h": 0, "budget_split": 0 } },
+    "medium": { "truth": -1.91, "naive_user": 4.95, "budget_split": -1.4, "switchback_4h": 4.25, "wrong_calls": { "naive_user": 50, "switchback_4h": 50, "budget_split": 0 } },
+    "tight":  { "truth": 0.02,  "naive_user": 4.76, "budget_split": 0.02, "switchback_4h": 4.33, "wrong_calls": { "naive_user": 50, "switchback_4h": 50, "budget_split": 0 } }
   }
 }
 ```
+
+The Overview slider uses these three measured stops and the per-market wrong call counts from the report. The separate `uneven.json` file can use the smaller format without `seeds`, `switchback_4h` or `wrong_calls`; its answer card only uses the original three averages.
 
 ### markets.json
 

@@ -1,22 +1,41 @@
 {
   "version": 1,
   "source": "Full simulator, 50 seeds",
+  "seeds": 50,
   "ship_threshold_pct": 0.5,
   "results": {
     "loose": {
       "truth": 5.91,
       "naive_user": 6.03,
-      "budget_split": 5.86
+      "budget_split": 5.86,
+      "switchback_4h": 5.94,
+      "wrong_calls": {
+        "naive_user": 0,
+        "switchback_4h": 0,
+        "budget_split": 0
+      }
     },
     "medium": {
       "truth": -1.91,
       "naive_user": 4.95,
-      "budget_split": -1.4
+      "budget_split": -1.4,
+      "switchback_4h": 4.25,
+      "wrong_calls": {
+        "naive_user": 50,
+        "switchback_4h": 50,
+        "budget_split": 0
+      }
     },
     "tight": {
       "truth": 0.02,
       "naive_user": 4.76,
-      "budget_split": 0.02
+      "budget_split": 0.02,
+      "switchback_4h": 4.33,
+      "wrong_calls": {
+        "naive_user": 50,
+        "switchback_4h": 50,
+        "budget_split": 0
+      }
     }
   }
 }

@@ -3,6 +3,7 @@ import type { Results, SourceState } from '../../data/source';
 import { sourceMessage, useSource } from '../../data/source';
 import Outline from '../../components/Outline';
 import Answers from './Answers';
+import BudgetSlider from './BudgetSlider';
 import MarketWall from './MarketWall/MarketWall';
 import { wrongCalls } from './MarketWall/marketWallModel';
 import './Findings.css';
@@ -19,6 +20,7 @@ export default function Findings({ result }: { result: SourceState<Results> }) {
       <MarketWall data={markets.data} results={result.data} />
       <p className="cap finding-source">{markets.data.source}, budgets based on past spending. Other ways to set budgets can turn the loss into a gain. <Link className="calculation-link" to="/methodology#early">How this is calculated</Link></p>
     </> : bad ? <p role="status" className="cap finding-source">{sourceMessage(bad)}</p> : <div role="status"><span className="sr-only">{sourceMessage('loading')}</span><Outline space="wall-space" /></div>}
+    <BudgetSlider result={result} />
     <h3 className="d3 answers-title">Three more questions, answered</h3>
     <Answers />
   </div></section>;
