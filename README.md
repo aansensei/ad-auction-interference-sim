@@ -121,7 +121,7 @@ python -m pytest -q
 | `scripts/` | Feasibility check and utilities |
 | `tests/` | Unit and integration tests |
 | `report/` | Technical report: method, main table, charts, limits |
-| `frontend/` | Static web app, to be deployed on Cloudflare |
+| `frontend/` | Static web app, on Cloudflare Pages |
 | `data/` | Simulation output (not tracked) |
 
 For more background: [project roadmap](roadmap/README.md), [glossary](roadmap/glossary.md), [research notes](roadmap/references.md) and [reading guides](reference/README.md).
@@ -130,7 +130,7 @@ For more background: [project roadmap](roadmap/README.md), [glossary](roadmap/gl
 
 | | Studies | Built so far | Next |
 | :--- | :--- | :--- | :--- |
-| **An Nguyen**<br/>[GitHub](https://github.com/aansensei) · [Portfolio](https://aansensei.dev) | Data Science and Economics | Market and traffic, treatment router, estimators and inference, click model, benchmark, report, web app, map of wrong calls | Deploy |
+| **An Nguyen**<br/>[GitHub](https://github.com/aansensei) · [Portfolio](https://aansensei.dev) | Data Science and Economics | Market and traffic, treatment router, estimators and inference, click model, benchmark, report, web app, map of wrong calls, deployment | Stretch goals in the roadmap |
 | **Toan Nguyen**<br/>[GitHub](https://github.com/kitgcoat118) | Computer Science and Mathematics | Auction, simulator, budgets and pacing, batch runner, experiment service | Reproduce script, service limits and deploy |
 
 ## Cite this project

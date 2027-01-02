@@ -120,13 +120,13 @@ Không đọc reference vẫn code được tuần 1, nhưng sẽ không trả l
 **Web app** không cần service: Play đọc `frontend/public/data/results.json` tính sẵn, Check tính tại chỗ, Plan và Research đọc JSON do `analytics/` xuất. Mẫu từng file nằm trong `frontend/README.md`. Service dành cho thí nghiệm lớn (nhiều seed, nhiều auction).
 
 **Deploy**
-- Web app: **Cloudflare** (Workers static assets), gói miễn phí, file tĩnh không tính lượt tải. DS làm chủ project, thư mục build là `frontend`. Chưa nối, làm ở task D12 sau khi có số 50 seed. Cấu hình đã có trong `frontend/wrangler.jsonc`, các ô cần điền trên Cloudflare nằm ở [frontend/README.md](../frontend/README.md).
+- Web app: **Cloudflare Pages** (project `same-wallet`), đang chạy ở https://same-wallet.pages.dev. Job `deploy` trong `ci.yml` build `frontend/` rồi đẩy `frontend/dist` lên, token và account id nằm trong GitHub secrets.
 - Service: cần chỗ chạy container và Postgres. Chọn nhà cung cấp ở task C15 và xem giá lúc đó. `docker compose up` chạy được ở máy là bắt buộc, deploy công khai là phần cộng thêm.
 
 ## 4. CI/CD
 
 - **CI** (`ci.yml`): mỗi push và pull request vào `main` chạy `ruff check` và `pytest`. Với `frontend/` thì chạy thêm typecheck, test và build.
-- **CD:** Cloudflare tự deploy `frontend/` khi `main` thay đổi, sau khi nối project.
+- **CD:** job `deploy` đẩy web lên Cloudflare Pages khi `main` thay đổi và các job test đã xanh.
 - Chỉ merge khi CI xanh.
 
 ## 5. Branch
@@ -161,14 +161,13 @@ Xong thì mở pull request vào `main`, người kia review, merge, xóa branch
 
 ## 6. Task
 
-**Tiến độ (29/12/2026)**
+**Tiến độ (02/01/2027)**
 
 | Trạng thái | Task |
 | :--- | :--- |
-| Xong, nằm trên `main` | C1 đến C8 (đã có ví, hai cách pacing và runner), D1 đến D9, D11 (có bảng chính), D12 (bản đầu, chưa deploy), D14 (50 seed, R-019), D15 (10 seed, R-014), D16 (R-018), D10 (R-017), D17 (50 seed, R-022), D18 (50 seed, R-020), D19 (50 seed, R-021), D20, D21 (R-015, R-016) |
+| Xong, nằm trên `main` | C1 đến C8 (đã có ví, hai cách pacing và runner), C12 và C13 (API, hàng đợi, worker), D1 đến D9, D11 (có bảng chính), D12 (đã deploy), D13 (chạy trên simulator đầy đủ ở R-019), D14 (50 seed, R-019), D15 (10 seed, R-014), D16 (R-018), D10 (R-017), D17 (50 seed, R-022), D18 (50 seed, R-020), D19 (50 seed, R-021), D20, D21 (R-015, R-016) |
 | Đạt | **Mốc 2** và phần số của **Mốc 3**: bảng chính 50 seed với ví khít (R-011) và ví lệch (R-016). Test A/A sát 0, giữ 0 từ 93,4% đến 100% (R-015) |
-| Trên `main`, mới chạy trên dữ liệu giả | D13 |
-| Tiếp theo | CM: C12, C13. DS: deploy (D12) |
+| Còn lại | CM: C9 (chỉ khi batch quá chậm), C10, C14, C15 |
 
 ### Số chính thức: chạy những gì
 

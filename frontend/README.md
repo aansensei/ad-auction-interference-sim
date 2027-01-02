@@ -160,19 +160,13 @@ All loading goes through `src/data/source.ts`. Only that file changes when a res
 
 ## Deploy on Cloudflare
 
-`wrangler.jsonc` tells Cloudflare to serve `dist/` as plain files, with `404.html` and a real 404 status for unknown addresses. `public/_headers` lets browsers keep the files in `assets/` for a year, since their names change with their content.
+The site is live at [same-wallet.pages.dev](https://same-wallet.pages.dev), a Cloudflare Pages project named `same-wallet`.
 
-In the dashboard: Workers & Pages, Create application, GitHub, then this repository.
+A push to `main` runs the tests, then the `deploy` job in `.github/workflows/ci.yml` builds this folder with `SITE_URL` set and uploads `dist/` with `wrangler pages deploy`. The job needs two repository secrets, `CLOUDFLARE_API_TOKEN` (Cloudflare Pages edit only) and `CLOUDFLARE_ACCOUNT_ID`.
 
-| Setting | Value |
-| :--- | :--- |
-| Project name | `same-wallet`, the same as in `wrangler.jsonc` |
-| Root directory | `frontend` |
-| Build command | `npm run build` |
-| Deploy command | `npx wrangler deploy` |
-| Build variable | `SITE_URL`, the public address |
+`404.html` gives unknown addresses a real 404 status. `public/_headers` lets browsers keep the files in `assets/` for a year, since their names change with their content, and asks search engines not to index the site. `wrangler.jsonc` describes the same files for a Workers deploy and is not used by this job.
 
-On launch day:
+When the site is opened to search engines (remove `noindex` from `public/_headers`):
 
 1. Deploy, then open `/robots.txt` and `/sitemap.xml` on the real domain.
 2. Add the site in Google Search Console, submit the sitemap and ask for indexing of the home page.
