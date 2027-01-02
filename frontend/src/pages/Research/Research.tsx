@@ -17,11 +17,13 @@ import ReceiptDoor from './ReceiptDoor';
 import './Research.css';
 
 const SplitBalance = lazy(() => import('./SplitBalance/SplitBalance'));
+const Findings = lazy(() => import('./Findings'));
 
 type RefItem = { short: string; entry: ReactNode; pdf?: string; learned: string };
 
 // APA 7, sorted by first author
 const references: RefItem[] = [
+  { short: 'Azevedo et al., 2020', entry: <>Azevedo, E. M., Deng, A., Montiel Olea, J. L., Rao, J., &amp; Weyl, E. G. (2020). A/B testing with fat tails. <i>Journal of Political Economy</i>, <i>128</i>(12). <a target="_blank" rel="noreferrer" href="https://doi.org/10.1086/710607">https://doi.org/10.1086/710607</a></>, learned: 'The value of running an experiment depends on the distribution of the effects being tested.' },
   { short: 'Basse et al., 2016', entry: <>Basse, G. W., Soufiani, H. A., &amp; Lambert, D. (2016). Randomization and the pernicious effects of limited budgets on auction experiments. In <i>Proceedings of the 19th International Conference on Artificial Intelligence and Statistics</i> (Vol. 51, pp. 1412–1420). PMLR. <a target="_blank" rel="noreferrer" href="https://proceedings.mlr.press/v51/basse16b.html">https://proceedings.mlr.press/v51/basse16b.html</a></>, pdf: 'https://arxiv.org/pdf/1605.09171', learned: 'Budgets can badly bias an auction test, and giving each group its own pot of money reduces that. It is an early form of the split wallet.' },
   { short: 'Bojinov et al., 2023', entry: <>Bojinov, I., Simchi-Levi, D., &amp; Zhao, J. (2023). Design and analysis of switchback experiments. <i>Management Science</i>, <i>69</i>(7), 3759–3777. <a target="_blank" rel="noreferrer" href="https://doi.org/10.1287/mnsc.2022.4583">https://doi.org/10.1287/mnsc.2022.4583</a></>, pdf: 'https://arxiv.org/pdf/2009.00148', learned: 'A version can keep having an effect after it is switched off, so the length of each time block matters. That is why we compare blocks of 1, 4 and 12 hours.' },
   { short: 'Conitzer et al., 2022', entry: <>Conitzer, V., Kroer, C., Panigrahi, D., Schrijvers, O., Stier-Moses, N. E., Sodomka, E., &amp; Wilkens, C. A. (2022). Pacing equilibrium in first price auction markets. <i>Management Science</i>, <i>68</i>(12), 8515–8535. <a target="_blank" rel="noreferrer" href="https://doi.org/10.1287/mnsc.2022.4310">https://doi.org/10.1287/mnsc.2022.4310</a></>, pdf: 'https://arxiv.org/pdf/1811.07166', learned: 'When every advertiser paces a budget in first-price auctions, the market settles on one outcome, and it can be computed. Our toy model computes it.' },
@@ -30,10 +32,12 @@ const references: RefItem[] = [
   { short: 'Liao et al., 2025', entry: <>Liao, L., Kroer, C., Leonenkov, S., Schrijvers, O., Shi, L., Stier-Moses, N., &amp; Zhang, C. (2025). Interference among first-price pacing equilibria: A bias and variance analysis. In <i>The Thirteenth International Conference on Learning Representations</i>. <a target="_blank" rel="noreferrer" href="https://openreview.net/forum?id=6bDJ3CIm5w">https://openreview.net/forum?id=6bDJ3CIm5w</a></>, pdf: 'https://arxiv.org/pdf/2402.07322', learned: 'Budgets cut into very small pieces make a test work worse. Testing inside nearly separate submarkets helps, but any leak between them brings some bias back.' },
   { short: 'Liu et al., 2021', entry: <>Liu, M., Mao, J., &amp; Kang, K. (2021). Trustworthy and powerful online marketplace experimentation with budget-split design. In <i>Proceedings of the 27th ACM SIGKDD Conference on Knowledge Discovery &amp; Data Mining</i> (pp. 3319–3329). Association for Computing Machinery. <a target="_blank" rel="noreferrer" href="https://doi.org/10.1145/3447548.3467193">https://doi.org/10.1145/3447548.3467193</a></>, pdf: 'https://arxiv.org/pdf/2012.08724', learned: 'Splitting both the users and every budget creates two markets that share no money. In their own tests, the usual approach typically overstated the effect.' },
   { short: 'Middleton et al., 2016', entry: <>Middleton, J. A., Scott, M. A., Diakow, R., &amp; Hill, J. L. (2016). Bias amplification and bias unmasking. <i>Political Analysis</i>, <i>24</i>(3), 307–323. <a target="_blank" rel="noreferrer" href="https://doi.org/10.1093/pan/mpw015">https://doi.org/10.1093/pan/mpw015</a></>, learned: 'Removing one of two opposite errors can make the answer worse. That is why splitting only some wallets can be a trap.' },
-];
+  { short: 'Chou et al., 2025', entry: <>Chou, W., Gray, C., Kallus, N., Bibaut, A., &amp; Ejdemyr, S. (2025). Evaluating decision rules across many weak experiments. In <i>Proceedings of the 31st ACM SIGKDD Conference on Knowledge Discovery and Data Mining V.2</i> (pp. 4365-4374). <a target="_blank" rel="noreferrer" href="https://doi.org/10.1145/3711896.3737217">https://doi.org/10.1145/3711896.3737217</a></>, learned: 'Compare decision rules across experiments, not only the accuracy of individual estimates.' },
+  { short: 'Sudijono et al., 2025', entry: <>Sudijono, T., Ejdemyr, S., Lal, A., &amp; Tingley, M. (2025). Optimizing returns from experimentation programs. In <i>Proceedings of the 26th ACM Conference on Economics and Computation</i> (p. 869). <a target="_blank" rel="noreferrer" href="https://doi.org/10.1145/3736252.3742638">https://doi.org/10.1145/3736252.3742638</a></>, learned: 'Judge an experimentation program by its returns, including the cost of experimentation.' },
+].sort((a, b) => a.short.localeCompare(b.short)) as RefItem[];
 
 const parts = [
-  ['twice', 'The same day twice'], ['designs', 'The four designs'], ['repair', 'Half a repair'], ['check', 'How Check works'],
+  ['twice', 'The same day twice'], ['designs', 'The four designs'], ['repair', 'Half a repair'], ['findings', 'What we found next'], ['check', 'How Check works'],
   ['limits', 'What this does not show'], ['estimator', 'Test your estimator'], ['cite', 'Cite this project'], ['references', 'References'],
 ] as const;
 
@@ -112,6 +116,10 @@ export default function Research() {
         </div>
         <div className="research-part" id="repair">
           {early.status === 'ready' ? <Stand><NearScreen placeholder="balance-space"><SplitBalance data={early.data} /></NearScreen></Stand> : early.status !== 'loading' && <p className="cap early-status" role="status">{sourceMessage(early.status)}</p>}
+        </div>
+        <div className="research-part" id="findings">
+          <h2 tabIndex={-1} className="d2 findings-title">Testing has a price. We measured it.</h2>
+          <NearScreen placeholder="findings-space"><Findings /></NearScreen>
         </div>
         <div className="research-part" id="check">
           <div className="research-row">

@@ -29,7 +29,7 @@ for (const width of [1180, 1280, 1920]) {
     await page.mouse.wheel(0, 120);
     await expect.poll(level).toBeGreaterThan(before + .05);
     await page.locator('#check').evaluate(e => e.scrollIntoView());
-    await expect.poll(shown).toEqual([3]);
+    await expect.poll(shown).toEqual([4]);
     await rail.getByRole('link', { name: 'Test your estimator' }).hover();
     await expect.poll(() => rail.locator('.rail-label').evaluateAll(all => all.filter(e => getComputedStyle(e).opacity === '1').map(e => e.textContent))).toEqual(['Test your estimator']);
     await rail.getByRole('link', { name: 'Cite this project' }).click();
@@ -47,7 +47,7 @@ test('on a phone the contents button opens the list and goes there', async ({ pa
   await page.locator('#designs').evaluate(e => e.scrollIntoView());
   await pill.click();
   const sheet = page.locator('.contents-sheet');
-  await expect(sheet.locator('li')).toHaveCount(8);
+  await expect(sheet.locator('li')).toHaveCount(9);
   await sheet.getByRole('link', { name: 'References' }).click();
   await expect(sheet).toBeHidden();
   await expect(page.locator('#references h2')).toBeFocused();
