@@ -21,6 +21,16 @@ async function scrollCut(page: Page, progress: number) {
   await page.waitForTimeout(800);
 }
 
+test('the back to top button shows after one screen and returns to the top', async ({ page }) => {
+  await ready(page, '/methodology');
+  const button = page.getByRole('button', { name: 'Back to top' });
+  await expect(button).toBeHidden();
+  await page.evaluate(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }));
+  await button.click();
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+  await expect(button).toBeHidden();
+});
+
 test('disclaimer opens and closes from the footer with mouse and keyboard', async ({ page }) => {
   for (const path of ['/about', '/play']) {
     await ready(page, path);
