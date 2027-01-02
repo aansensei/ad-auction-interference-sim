@@ -149,10 +149,11 @@ A student project for learning and research. The data is simulated, nothing here
 
 ## Built with
 
-From the simulator to the live site.
+A stubborn faith that this would actually work. And these:
 
 | Part | Tools |
 | --- | --- |
+| Idea, plan and architecture | Roadmap and reading guides in Markdown, a GitHub Projects board, Mermaid diagrams |
 | Market simulator | <img src=".github/images/tech/python.svg" width="16" height="16" align="absmiddle" alt=""> Python&nbsp;3.11, <img src=".github/images/tech/numpy.svg" width="16" height="16" align="absmiddle" alt=""> NumPy, runs spread over several processes |
 | Data | <img src=".github/images/tech/parquet.svg" width="16" height="16" align="absmiddle" alt=""> Parquet with <img src=".github/images/tech/pyarrow.svg" width="16" height="16" align="absmiddle" alt=""> PyArrow, <img src=".github/images/tech/duckdb.svg" width="16" height="16" align="absmiddle" alt=""> DuckDB, <img src=".github/images/tech/json.svg" width="16" height="16" align="absmiddle" alt=""> JSON |
 | Statistics and figures | <img src=".github/images/tech/numpy.svg" width="16" height="16" align="absmiddle" alt=""> NumPy, <img src=".github/images/tech/scipy.svg" width="16" height="16" align="absmiddle" alt=""> SciPy, <img src=".github/images/tech/matplotlib.svg" width="16" height="16" align="absmiddle" alt=""> Matplotlib |
